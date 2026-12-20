@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z2-9]{4}$/)",
+        "meta": {
+          ".write": "$code.matches(/^[A-Z2-9]{4}$/) && (!data.exists() || data.child('started').val() !== true)",
+          ".validate": "newData.hasChildren(['host', 'started'])"
+        },
+        "players": {
+          "$slot": {
+            ".write": "$slot.matches(/^[0-3]$/) && root.child('rooms').child($code).child('meta').exists() && root.child('rooms').child($code).child('meta').child('started').val() !== true",
+            ".validate": "!newData.exists() || (newData.child('cid').isString() && newData.child('name').isString() && newData.child('name').val().length <= 20)"
+          }
+        },
+        "actions": {
+          "$n": {
+            ".write": "!data.exists() && newData.exists() && root.child('rooms').child($code).child('meta').child('started').val() === true"
+          }
+        }
+      }
+    }
+  }
+}

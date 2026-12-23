@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#3fa9b8">
+<title>ヌサンタラ鉄道 Kereta Nusantara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#fffdf8;--edge:#d9ccb4;--ink:#22413c;--mute:#5f7570;--line:#e6ddcb;--red:#cf4231;--red2:#8f2417;--green:#1f6f66;--green2:#124a43;--blue:#2d66c4;--gold:#f0b52c;--gold2:#b27c0c;--card:var(--paper);--bg:#f4efe4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#3fa9b8;color:var(--ink);font:500 15px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,select,input{font:inherit;color:inherit}input,select{user-select:text;-webkit-user-select:text}
+[hidden]{display:none!important}
+button{cursor:pointer;border:0;border-radius:14px;padding:9px 14px 11px;min-height:46px;background:#e9f3ee;box-shadow:inset 0 -4px 0 #bcd3c9;font-weight:800;line-height:1.2}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 -1px 0 #bcd3c9}
+button.main{background:var(--red);color:#fff;box-shadow:inset 0 -5px 0 var(--red2)}button.main:active:not(:disabled){box-shadow:inset 0 -2px 0 var(--red2)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sub{color:var(--mute);font-size:12.5px;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#map{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* ---- top: date, destination, money ---- */
+#hud{position:fixed;z-index:3;top:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:calc(8px + env(safe-area-inset-top)) 8px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.panel{background:var(--paper);border-radius:16px;box-shadow:0 4px 0 var(--edge),0 8px 14px rgba(20,60,60,.22)}
+.top{display:flex;gap:6px;align-items:stretch}
+#when{background:var(--green);color:#fff;border-radius:16px;box-shadow:0 4px 0 var(--green2),0 8px 14px rgba(20,60,60,.22);padding:5px 12px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;font-weight:800;line-height:1.1;white-space:nowrap}
+#when b{font-size:21px;font-weight:900}#when span{font-size:11.5px;opacity:.92}
+#dest{flex:1;display:flex;align-items:center;gap:4px;padding:3px 10px 5px 6px;text-align:left;min-height:0}
+#dest svg{width:46px;height:46px;flex:none;margin:-4px 0}
+#dest .nm{font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dest .lb{font-size:11px;font-weight:800;color:var(--red);line-height:1.2}
+#dest .far{margin-left:auto;text-align:right;font-weight:800;font-size:11px;white-space:nowrap;line-height:1}#dest .far b{font-size:24px;font-weight:900;color:var(--red)}
+#players{display:grid;gap:5px}
+.pl{display:block;text-align:left;padding:3px 7px 5px;min-height:0;border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--edge);border-left:6px solid var(--c);line-height:1.15;position:relative;overflow:hidden}
+.pl .n{font-size:11.5px;font-weight:800;display:flex;gap:3px;align-items:center;white-space:nowrap;overflow:hidden}.pl .n i{overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.pl .m{font-size:14px;font-weight:900;white-space:nowrap;letter-spacing:-.02em}.pl .m.neg{color:var(--red)}
+.pl.cur{background:#fff3c8;box-shadow:0 3px 0 var(--gold2),0 0 0 2.5px var(--gold)}
+.pl svg{width:19px;height:20px;flex:none;margin:-3px 0}
+/* ---- side buttons ---- */
+#side{position:fixed;z-index:3;right:max(8px,calc(50% - 272px));bottom:calc(var(--dock,160px) + 10px);display:flex;flex-direction:column;gap:8px}
+#side button{width:52px;height:52px;padding:0 0 3px;border-radius:17px;background:var(--paper);box-shadow:inset 0 -4px 0 var(--edge),0 4px 10px rgba(20,60,60,.25);font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#side svg{width:22px;height:22px}
+/* ---- bottom: commands ---- */
+#act{position:fixed;z-index:4;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);padding:0 8px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+.say{padding:9px 14px 11px;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.say .dot{width:15px;height:15px;border-radius:50%;background:var(--c);flex:none}.say .r{margin-left:auto;font-size:12px;color:var(--mute);font-weight:700;text-align:right}
+.cmd{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;align-items:end}
+.cmd button{height:72px;font-size:16px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;box-shadow:inset 0 -6px 0 #bcd3c9,0 5px 12px rgba(20,60,60,.28)}
+.cmd button.main{height:88px;font-size:20px;box-shadow:inset 0 -7px 0 var(--red2),0 6px 14px rgba(20,60,60,.32)}
+.cmd svg{width:30px;height:30px;flex:none}.cmd .main svg{width:40px;height:40px}
+.badge{position:absolute;top:-6px;right:6px;background:var(--gold);color:#4b3200;border-radius:99px;min-width:24px;padding:1px 6px;font-size:13px;font-weight:900;border:2px solid #fff}
+.flybtn{background:#dbeafc;box-shadow:inset 0 -4px 0 #a8c4e6;align-self:center}
+/* direction pad */
+.pad{display:grid;grid-template-columns:1fr 178px 1fr;align-items:center;gap:8px}
+.left{justify-self:center;text-align:center;width:88px;height:88px;border-radius:50%;background:var(--gold);box-shadow:inset 0 -6px 0 var(--gold2),0 5px 12px rgba(20,60,60,.3);color:#4b3200;font-weight:800;font-size:12px;line-height:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:5px}
+.left b{font-size:38px;font-weight:900;line-height:.95}
+.dirs{position:relative;width:178px;height:158px}
+.dirs button{position:absolute;width:62px;height:56px;padding:0 0 4px;display:grid;place-items:center;background:var(--paper);box-shadow:inset 0 -5px 0 var(--edge),0 4px 10px rgba(20,60,60,.28);border-radius:18px}
+.dirs button svg{width:30px;height:30px}.dirs button.back{background:#dfe7e4;box-shadow:inset 0 -5px 0 #b3c1bc}.dirs button.goal{background:#ffe27a;box-shadow:inset 0 -5px 0 var(--gold2)}
+.dirs .u{left:58px;top:0}.dirs .d{left:58px;bottom:0}.dirs .l{left:0;top:51px}.dirs .r{right:0;top:51px}.dirs button:disabled{opacity:.28;box-shadow:none}
+.dirs .mid{position:absolute;left:67px;top:62px;width:44px;height:34px;display:grid;place-items:center}
+.padr{display:flex;flex-direction:column;gap:8px;justify-self:stretch}.padr button{padding:6px 6px 9px;font-size:14px;min-height:50px;box-shadow:inset 0 -4px 0 #bcd3c9,0 4px 10px rgba(20,60,60,.25)}.padr button[aria-pressed=true]{background:#ffe27a;box-shadow:inset 0 -4px 0 var(--gold2)}
+/* sheets */
+.sheet{padding:12px 12px 12px;display:flex;flex-direction:column;gap:8px;max-height:min(62svh,560px)}
+.sheet .hd{display:flex;gap:10px;align-items:center}.sheet .hd svg{width:74px;height:74px;flex:none;margin:-12px 0 -8px -4px}
+.hd h2{margin:0;font-size:21px;font-weight:900;line-height:1.15}.scroll{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 3px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;background:#f6f1e4;border-radius:13px;padding:7px 9px;font-size:14.5px}
+.item .ic{grid-row:1/3;font-size:23px;width:32px;text-align:center}.item .sub{grid-column:2}.item>button,.item>.end{grid-row:1/3;grid-column:3;min-height:42px}.item b{font-weight:800;line-height:1.25}.item .end{min-height:0;text-align:right;font-weight:800;font-size:12.5px}
+.item.own{background:color-mix(in srgb,var(--c) 14%,#fffdf8);box-shadow:inset 4px 0 0 var(--c)}
+.list{display:flex;flex-direction:column;gap:6px}.opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left;font-size:14.5px;display:flex;gap:8px;align-items:center}.opts button span.r{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--mute);text-align:right}
+.sec{font-size:13px;color:var(--mute);font-weight:800;margin-top:6px}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.nums button{font-size:22px;padding:8px 0 12px}
+.foot{display:flex;gap:8px}.foot button{flex:1}
+.cic{flex:none;width:38px;height:46px;border-radius:9px;display:grid;place-items:center;font-size:22px;border:3px solid #fff;box-shadow:0 2px 5px rgba(20,60,60,.25)}
+.g-move{background:#cfe2fb}.g-attack{background:#f9d2cb}.g-money{background:#fbe6ae}.g-tuyul{background:#dccdf2}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px;background:rgba(18,58,58,.45)}
+.dialog{background:var(--paper);border-radius:22px;box-shadow:0 6px 0 var(--edge),0 18px 40px rgba(10,40,40,.35);padding:18px;width:min(520px,100%);max-height:88svh;overflow:auto;overscroll-behavior:contain}
+.dialog h2{margin:0 0 10px;font-size:21px;font-weight:900;line-height:1.3}
+#modal.bottom{place-items:end center;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+#modal.talk{place-items:end center;background:none;padding:8px 8px calc(12px + env(safe-area-inset-bottom));cursor:pointer}
+#modal.talk .dialog{width:min(560px,100%);padding:14px 16px 26px;border:4px solid var(--green);box-shadow:0 5px 0 var(--green2),0 16px 34px rgba(10,40,40,.4);position:relative;overflow:visible;min-height:128px;display:flex;gap:12px;align-items:center;animation:up .18s ease-out}
+.talk .pic{flex:none;width:98px;height:104px;display:grid;place-items:center;font-size:56px;line-height:1}.talk .pic svg{width:108px;height:108px;margin:-4px}
+.talk h2{font-size:18.5px;margin:0 0 3px}.talk p{margin:0;font-weight:700;font-size:15px}
+.talk .nx{position:absolute;right:16px;bottom:5px;color:var(--red);font-weight:900;font-size:13px;animation:bob .6s infinite alternate}
+@keyframes bob{to{transform:translateY(3px)}}@keyframes up{from{transform:translateY(26px);opacity:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes roll{to{transform:rotate(360deg)}}
+.news{text-align:center}
+.fx{position:fixed;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center;align-content:center}
+#diceFx{gap:14px;grid-auto-flow:column}#diceFx svg{width:104px;height:104px;filter:drop-shadow(0 10px 10px rgba(10,40,40,.35))}#diceFx.go svg{animation:roll .32s linear infinite}
+#turnFx div{animation:slide 1.25s ease both;width:100vw;text-align:center;color:#fff;font-size:27px;font-weight:900;padding:15px 0 18px;box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.18),0 10px 22px rgba(10,40,40,.3)}
+@keyframes slide{0%{transform:translateX(-100%)}16%,82%{transform:none}100%{transform:translateX(100%)}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button{min-height:60px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:42px;padding:6px 6px 9px;font-size:13.5px}.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:inset 0 -4px 0 var(--green2)}
+.tabs{margin:10px 0 12px}.tabs button{flex:1;font-size:14px;padding:8px 6px 11px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:11px;font-weight:700;font-size:14px}.field input,.field select{font-size:16px;padding:9px 11px;border-radius:12px;border:2px solid var(--line);background:#fff;min-height:46px;width:100%}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}.code{font-size:56px;font-weight:900;letter-spacing:.18em;line-height:1.1;margin:4px 0;user-select:text;-webkit-user-select:text}.tag{display:none}.msg{font-weight:700}
+#log div{border-bottom:1px dashed var(--line);padding:4px 0;font-size:13.5px}.tests div{font-size:12.5px;padding:2px 0}
+#setup{background:linear-gradient(#8fdccb,#3fa9b8)}#titleArt{display:block;width:100%;height:auto;margin:-6px 0 4px}
+.title{text-align:center;font-size:29px!important;color:var(--red);margin:0 0 2px!important;letter-spacing:.02em}.title span{display:block;font-size:14px;color:var(--green);font-weight:800}
+@media(max-height:700px){.cmd svg{width:22px;height:22px}.cmd .main svg{width:28px;height:28px}.dirs{transform:scale(.86);margin:-10px -12px}.cmd button{height:58px}.cmd button.main{height:70px}.talk .pic{width:76px;height:80px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="game" hidden>
+  <canvas id="map" role="img" aria-label="Map"></canvas>
+  <div id="hud"><div class="top"><div id="when"></div><button id="dest" class="panel"></button></div><div id="players"></div></div>
+  <div id="side"><button id="zAll"></button><button id="zMe"></button></div>
+  <div id="act"></div>
+</main>
+<div class="overlay" id="setup"><div class="dialog">
+  <div id="titleArt"></div>
+  <h2 class="title">ヌサンタラ鉄道<span>Kereta Nusantara</span></h2>
+  <div class="seg" id="langs2"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div>
+  <div class="row tabs"><button id="tabLocal"></button><button id="tabOnline"></button></div>
+  <div id="paneLocal">
+    <button class="main" id="resumeBtn" hidden style="width:100%;margin-bottom:12px"></button>
+    <div class="names"><div class="field"><label for="nPlayers" id="lPlayers"></label><select id="nPlayers"><option>2</option><option>3</option><option>4</option></select></div>
+    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option></select></div></div>
+    <div class="field"><span id="lNames"></span><div class="names" id="names"></div></div>
+    <div class="field"><label for="nDice" id="lDice"></label><select id="nDice"><option value="1" selected>1</option><option value="2">2</option></select></div>
+    <button class="main" id="startBtn" style="width:100%"></button>
+  </div>
+  <div id="paneOnline" hidden>
+    <p class="sub" id="oIntro"></p>
+    <button class="main" id="rejoinBtn" hidden style="margin-bottom:12px;width:100%"></button>
+    <div class="field"><label for="oName" id="lOName"></label><input id="oName" maxlength="10" autocomplete="nickname"></div>
+    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option></select></div>
+    <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div>
+    <button class="main" id="createBtn" style="width:100%"></button>
+    <div class="field" style="margin-top:16px"><label for="oCode" id="lOCode"></label><div class="row" style="flex-wrap:nowrap"><input id="oCode" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-size:22px"><button id="joinBtn" style="flex:none"></button></div></div>
+    <p id="oErr" style="color:var(--red);font-weight:800"></p>
+  </div>
+  <div id="paneLobby" hidden><div id="lobby" style="text-align:center"></div></div>
+</div></div>
+<div class="fx" id="diceFx" hidden></div><div class="fx" id="turnFx" hidden></div>
+<div class="overlay" id="modal" hidden><div class="dialog" id="modalBody"></div></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+const E = Engine;
+/*TEXT*/
+/*ART*/
+let S = null, busy = false, anim = null, shownSettle = 0, newsQ = [];
+/*MAP*/
+/*UI*/
+/*ONLINE*/
+renderSetup(); render();
+}
+</script>
+</body>
+</html>

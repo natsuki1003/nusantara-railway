@@ -147,7 +147,7 @@ function startFromMeta(meta, players) {
   shownSettle = 0; newsQ = []; ON.applied = 0;
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
-  if (ON.replaying) ON.catchT = setTimeout(endCatchUp, 1200); else setTimeout(() => openModal(rulesHtml()), 50);
+  if (ON.replaying) ON.catchT = setTimeout(endCatchUp, 1200); else setTimeout(() => (typeof intro === 'function' ? intro() : openModal(rulesHtml())), 50);
   pump();
 }
 
@@ -242,7 +242,7 @@ function renderLobby() {
   $('lobby').innerHTML = `<p class="sub" style="margin:0">${tx('roomCode')}</p><div class="code">${esc(ON.code)}</div><p class="sub">${tx('shareTxt')}</p>` +
     `<div class="row" style="justify-content:center"><button id="shareBtn">${tx('share')}</button></div>` +
     `<div class="sec">${tx('playersH')} (${ps.length}/4)</div>` +
-    ps.map((p, i) => `<div class="item" style="grid-template-columns:auto 1fr"><span class="dot" style="background:${['#e4572e', '#2e86de', '#20a35a', '#9b59b6'][i]};width:14px;height:14px;border-radius:50%;display:inline-block"></span><b>${esc(p.name)}${p.cid === myCid ? ` (${tx('you')})` : ''}${ON.meta && ON.meta.host === p.cid ? ` ・ ${tx('host')}` : ''}</b></div>`).join('') +
+    ps.map((p, i) => `<div class="item" style="grid-template-columns:auto 1fr"><span class="dot" style="background:${(typeof PCOL !== 'undefined' ? PCOL : ['#e4572e', '#2e86de', '#20a35a', '#9b59b6'])[i]};width:14px;height:14px;border-radius:50%;display:inline-block"></span><b>${esc(p.name)}${p.cid === myCid ? ` (${tx('you')})` : ''}${ON.meta && ON.meta.host === p.cid ? ` ・ ${tx('host')}` : ''}</b></div>`).join('') +
     (ON.meta ? `<p class="sub">${tx('years')}: ${ON.meta.years} ・ ${tx('dice')}: ${ON.meta.dice}</p>` : '') +
     `<div class="row">${host ? `<button class="main" id="goBtn" ${ps.length < 2 ? 'disabled' : ''}>${tx('startOnline', [ps.length])}</button>` : `<p class="msg">⏳ ${tx('waitingHost')}</p>`}<button id="leaveBtn">${tx('leave')}</button></div>` +
     (host && ps.length < 2 ? `<p class="sub">${tx('needTwo')}</p>` : '');
@@ -258,6 +258,7 @@ async function shareRoom() {
 }
 // while it's someone else's turn: buttons are shown but can't be pressed
 function lockIfNotMine() {
+  if (typeof mapHints === 'function') return; // the new screen draws its own waiting message
   if (!ON || !S || S.phase === 'over') return;
   const el = $('act');
   const bar = `<p class="sub" style="margin:0 0 6px">🌐 ${tx('roomCode')} <b>${esc(ON.code)}</b> ・ ${ON.conn ? tx('online') : `<b style="color:var(--red)">${tx('offline')}</b>`}</p>`;

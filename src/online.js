@@ -6,6 +6,7 @@
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
+const GAME_V = 8; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL ? (sessionStorage.nusaCid = sessionStorage.nusaCid || Math.random().toString(36).slice(2, 10)) : (() => { let c = store.get('cid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set('cid', c); } return c; })();
@@ -47,9 +48,10 @@ async function firebaseNet() {
       const r = await ref(`rooms/${code}/actions/${akey(n)}`).transaction((cur) => (cur === null ? rec : undefined));
       return r.committed;
     },
+    ui(code, rec) { ref(`rooms/${code}/actions/u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`).set(rec).catch(() => {}); }, // small "screen" messages next to the moves
     watch(code, h) {
       const m = ref(`rooms/${code}/meta`), p = ref(`rooms/${code}/players`), a = ref(`rooms/${code}/actions`), c = ref('.info/connected');
-      const fm = (s) => h.meta(s.val()), fp = (s) => h.players(s.val() || {}), fa = (s) => h.action(+s.key.slice(1), s.val()), fc = (s) => h.conn(!!s.val());
+      const fm = (s) => h.meta(s.val()), fp = (s) => h.players(s.val() || {}), fa = (s) => (s.key[0] === 'u' ? h.ui(s.val()) : h.action(+s.key.slice(1), s.val())), fc = (s) => h.conn(!!s.val());
       m.on('value', fm); p.on('value', fp); a.on('child_added', fa); c.on('value', fc);
       return () => { m.off('value', fm); p.off('value', fp); a.off('child_added', fa); c.off('value', fc); };
     },
@@ -73,6 +75,7 @@ function localNet() {
     async freeSlot(code, slot) { await wait(); const d = load(); delete room(d, code).players[slot]; saveDb(d); },
     async setMeta(code, patch) { await wait(); const d = load(), r = room(d, code); r.meta = Object.assign({}, r.meta, patch); saveDb(d); },
     async push(code, n, rec) { await wait(); const d = load(), r = room(d, code); if (r.actions[akey(n)]) return false; r.actions[akey(n)] = rec; saveDb(d); return true; },
+    ui(code, rec) { const d = load(), r = room(d, code); r.actions['u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = rec; saveDb(d); },
     watch(code, h) {
       const seen = new Set(); let lastM = '', lastP = '';
       const f = () => {
@@ -80,7 +83,7 @@ function localNet() {
         const m = JSON.stringify(r.meta || null), p = JSON.stringify(r.players || {});
         if (m !== lastM) { lastM = m; h.meta(r.meta || null); }
         if (p !== lastP) { lastP = p; h.players(r.players || {}); }
-        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); h.action(+k.slice(1), r.actions[k]); } });
+        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); if (k[0] === 'u') h.ui(r.actions[k]); else h.action(+k.slice(1), r.actions[k]); } });
       };
       listeners.add(f); setTimeout(() => { h.conn(true); f(); }, 0);
       return () => listeners.delete(f);
@@ -98,6 +101,7 @@ let ON = null;
 function canAct() { return !ON || (S && ON.order && ON.order[S.cur] === myCid); }
 
 function act(a) {
+  if (TUT && !tutAllow(a)) return;
   if (!ON) return applyLocal(a);
   if (!canAct() || ON.sending || !ON.started) return;
   try { E.apply(S, a); } catch (e) { console.warn(e.message); return; } // don't send what the engine would reject
@@ -106,6 +110,9 @@ function act(a) {
     .catch(() => showNetErr())
     .finally(() => { if (ON) ON.sending = false; });
 }
+
+function sendUi(u) { getNet().then((net) => net.ui(ON.code, { u: { ...u, q: S.seq }, cid: myCid })).catch(() => {}); }
+function gotUi(rec) { if (!ON || !rec || !rec.u || rec.cid === myCid) return; if (rec.u.k === 'adv') ON.adv = Math.max(ON.adv || 0, ON.replaying || !S ? rec.u.id : 0); if (S && !ON.replaying) onUi(rec.u); }
 
 // actions arrive here (also our own); applied strictly in index order
 function onAction(n, rec) {
@@ -118,11 +125,14 @@ function endCatchUp() { if (!ON) return; ON.replaying = false; newsQ = []; shown
 function pump() {
   if (!ON || ON.pumping || !S) return;
   const rec = ON.buf[ON.applied];
+  ON.late = rec ? Object.keys(ON.buf).length : 0;
   if (!rec) return;
+  if (!ON.replaying && !ctrlMe() && (nowId || newsQ.length)) { if (nowId && !talkLock) autoClose(ON.late > 3 ? 400 : 1200); else if (!nowId) showNews(); return; } // let the viewer finish the message first
   delete ON.buf[ON.applied];
   ON.pumping = true;
   const done = () => {
     ON.applied++; ON.pumping = false; ON.sending = false;
+    ON.ctrl = rec.cid;
     if (ON.replaying) { try { S = E.apply(S, rec.a); } catch (e) {} } else applyLocal(rec.a);
     pump();
   };
@@ -143,8 +153,9 @@ function animatePath(path, done) {
 function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed });
-  shownSettle = 0; newsQ = []; ON.applied = 0;
+  const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult });
+  shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
   if (ON.replaying) ON.catchT = setTimeout(endCatchUp, 1200); else setTimeout(() => (typeof intro === 'function' ? intro() : openModal(rulesHtml())), 50);
@@ -158,20 +169,29 @@ async function enterRoom(code, rejoin) {
   store.set('online', { code });
   ON.unwatch = net.watch(code, {
     meta: (m) => { if (!ON) return; ON.meta = m; if (m && m.started && !ON.started && Object.keys(ON.players).length) startFromMeta(m, ON.players); renderLobby(); },
-    players: (p) => { if (!ON) return; ON.players = p; if (ON.meta && ON.meta.started && !ON.started) startFromMeta(ON.meta, p); renderLobby(); },
+    ui: gotUi,
+    players: (p) => { if (!ON) return; ON.players = p; fixColour(); if (ON.meta && ON.meta.started && !ON.started) startFromMeta(ON.meta, p); renderLobby(); },
     action: onAction,
     conn: (c) => { if (!ON) return; ON.conn = c; if (S && !$('game').hidden) render(); },
   });
   renderLobby();
 }
 
+// colour + vehicle of this device; if somebody in a lower seat already has my colour, take a free one
+let myLook = okLook(store.get('look')) ? store.get('look') : { c: 0, v: 'kereta' };
+const meRec = (name) => ({ cid: myCid, name, c: myLook.c, v: myLook.v });
+const mySlot = () => Object.keys(ON.players || {}).find((k) => ON.players[k] && ON.players[k].cid === myCid);
+const takenCols = (below) => Object.keys(ON.players || {}).filter((k) => ON.players[k] && ON.players[k].cid !== myCid && (below === undefined || k < below)).map((k) => ON.players[k].c);
+function setLook(l) { myLook = l; store.set('look', l); const k = mySlot(); if (k !== undefined && !ON.started) getNet().then((net) => net.claimSlot(ON.code, +k, meRec(ON.players[k].name))); }
+function fixColour() { const k = mySlot(); if (k === undefined || ON.started || (ON.meta && ON.meta.started)) return; const me = ON.players[k]; if (takenCols(k).includes(me.c)) { const all = takenCols(), c = COLS.findIndex((_, i) => !all.includes(i)); if (c >= 0) setLook({ c, v: me.v || 'kereta' }); } }
+
 async function createRoom() {
   const name = $('oName').value.trim() || 'Player'; store.set('myName', name);
   setOErr('');
   try {
     const net = await getNet();
-    const code = await net.createRoom({ host: myCid, started: false, map: 'nusantara', years: +$('oYears').value, dice: +$('oDice').value, created: Date.now() });
-    await net.claimSlot(code, 0, { cid: myCid, name });
+    const code = await net.createRoom({ host: myCid, started: false, map: 'nusantara', years: +$('oYears').value, dice: +$('oDice').value, adult: $('oAdult').value === '1', v: GAME_V, created: Date.now() });
+    await net.claimSlot(code, 0, meRec(name));
     await enterRoom(code, false);
   } catch (e) { console.warn(e); setOErr(tx(netReady() ? 'netErr' : 'notReady')); }
 }
@@ -184,14 +204,16 @@ async function joinRoom(codeIn, rejoin) {
     const net = await getNet();
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
+    if (meta.v !== GAME_V) return setOErr(tx('oldVer'));
     const players = await net.getPlayers(code);
+    const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
     if (meta.started) { // only people already in the game can come back
       if (!meta.order.includes(myCid)) return setOErr(tx('full'));
       return enterRoom(code, true);
     }
-    if (mine) { await net.claimSlot(code, +mine[0], { cid: myCid, name }); return enterRoom(code, rejoin); }
-    for (let s = 0; s < 4; s++) if (!players[s] && await net.claimSlot(code, s, { cid: myCid, name })) return enterRoom(code, rejoin);
+    if (mine) { await net.claimSlot(code, +mine[0], meRec(name)); return enterRoom(code, rejoin); }
+    for (let s = 0; s < 4; s++) if (!players[s] && await net.claimSlot(code, s, meRec(name))) return enterRoom(code, rejoin);
     setOErr(tx('full'));
   } catch (e) { console.warn(e); setOErr(tx(netReady() ? 'netErr' : 'notReady')); }
 }
@@ -221,7 +243,7 @@ function renderOnlineSetup() {
   $('paneLocal').hidden = tab !== 'local';
   const inLobby = tab === 'online' && ON && !ON.started;
   $('paneOnline').hidden = tab !== 'online' || !!inLobby;
-  $('paneLobby').hidden = !inLobby;
+  $('paneLobby').hidden = !inLobby; $('tutRow').hidden = !!inLobby;
   $('lOName').innerHTML = tx('yourName'); $('lOYears').innerHTML = tx('years'); $('lODice').innerHTML = tx('dice');
   $('createBtn').innerHTML = tx('create'); $('lOCode').innerHTML = tx('orJoin'); $('joinBtn').innerHTML = tx('join');
   $('oCode').placeholder = lang === 'id' ? 'ABCD' : 'ABCD';
@@ -236,17 +258,17 @@ function renderOnlineSetup() {
 function renderLobby() {
   if (!$('paneLobby') || !ON || ON.started) return;
   if (tab !== 'online') { tab = 'online'; renderSetup(); return; }
-  $('paneOnline').hidden = true; $('paneLobby').hidden = false;
+  $('paneOnline').hidden = true; $('paneLobby').hidden = false; $('tutRow').hidden = true;
   const ps = Object.keys(ON.players).sort().map((k) => ON.players[k]).filter(Boolean);
   const host = ON.meta && ON.meta.host === myCid;
   $('lobby').innerHTML = `<p class="sub" style="margin:0">${tx('roomCode')}</p><div class="code">${esc(ON.code)}</div><p class="sub">${tx('shareTxt')}</p>` +
     `<div class="row" style="justify-content:center"><button id="shareBtn">${tx('share')}</button></div>` +
     `<div class="sec">${tx('playersH')} (${ps.length}/4)</div>` +
-    ps.map((p, i) => `<div class="item" style="grid-template-columns:auto 1fr"><span class="dot" style="background:${(typeof PCOL !== 'undefined' ? PCOL : ['#e4572e', '#2e86de', '#20a35a', '#9b59b6'])[i]};width:14px;height:14px;border-radius:50%;display:inline-block"></span><b>${esc(p.name)}${p.cid === myCid ? ` (${tx('you')})` : ''}${ON.meta && ON.meta.host === p.cid ? ` ・ ${tx('host')}` : ''}</b></div>`).join('') +
-    (ON.meta ? `<p class="sub">${tx('years')}: ${ON.meta.years} ・ ${tx('dice')}: ${ON.meta.dice}</p>` : '') +
+    ps.map((p) => `<div class="item own" style="--c:${COLS[p.c || 0]};text-align:left"><span class="ic" style="width:66px">${vehPic(p.v || 'kereta', COLS[p.c || 0])}</span><b>${esc(p.name)}${p.cid === myCid ? ` (${tx('you')})` : ''}</b><span class="sub">${esc(txt('look.' + (p.v || 'kereta')))}${ON.meta && ON.meta.host === p.cid ? ` ・ ${tx('host')}` : ''}</span>${p.cid === myCid ? `<button id="lookBtn">${tx('vehicle')}</button>` : ''}</div>`).join('') +
+    (ON.meta ? `<p class="sub">${tx('years')}: ${ON.meta.years} ・ ${tx('dice')}: ${ON.meta.dice} ・ ${tx('adult')}: ${tx(ON.meta.adult ? 'on' : 'off')}</p>` : '') +
     `<div class="row">${host ? `<button class="main" id="goBtn" ${ps.length < 2 ? 'disabled' : ''}>${tx('startOnline', [ps.length])}</button>` : `<p class="msg">⏳ ${tx('waitingHost')}</p>`}<button id="leaveBtn">${tx('leave')}</button></div>` +
     (host && ps.length < 2 ? `<p class="sub">${tx('needTwo')}</p>` : '');
-  $('shareBtn').onclick = shareRoom;
+  $('shareBtn').onclick = shareRoom; if ($('lookBtn')) $('lookBtn').onclick = () => pickLook(ON.players[mySlot()], takenCols(), setLook);
   if ($('goBtn')) $('goBtn').onclick = startOnline;
   $('leaveBtn').onclick = leaveRoom;
 }
@@ -279,4 +301,4 @@ $('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) joinRoom(
   const m = location.search.match(/[?&]room=([A-Za-z0-9]{4})/);
   if (m) { tab = 'online'; $('oCode').value = m[1].toUpperCase(); }
 }
-window.__nusaState = () => ({ S, ON: ON && { code: ON.code, applied: ON.applied, started: ON.started } }); // for tests
+window.__nusaState = () => ({ S, ON: ON && { code: ON.code, applied: ON.applied, started: ON.started, adv: ON.adv, ctrl: ON.ctrl }, nowId, q: newsQ.length }); // for tests

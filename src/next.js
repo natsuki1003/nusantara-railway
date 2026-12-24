@@ -3,8 +3,10 @@ Object.assign(TX.ja, { cCard: 'カード', cDice: 'サイコロ', cMore: 'その
 Object.assign(TX.id, { cCard: 'Kartu', cDice: 'Dadu', cMore: 'Lainnya', cFly: 'Naik pesawat', all: 'Peta', here: 'Posisi', left: 'Sisa', sqs: 'petak', can: 'Bisa ke mana?', bk: 'Mundur', stopHere: 'Berhenti di sini', bulk: (a) => `Borong ${a}`, fin: 'Selesai belanja', nextT: 'Lanjut', wait: (n) => `Giliran ${n}`, nextDest: 'Tujuan berikutnya…', destIs: (c) => `${c}!`, myInfo: 'Info pemain', hist: 'Kejadian', walkQ: 'Pilih arah jalan', canQ: 'Ketuk petak yang menyala', myCards: 'Kartumu', cardRule: 'Pakai 1 kartu sebelum lempar dadu', used: 'Giliran ini sudah pakai kartu', bought: (n) => `${n} sedang belanja…`, rolling: 'Dadu dilempar…', boss: (n) => `Giliran Bos ${n}!`, farL: 'Sisa', noMoney: 'Uang tidak cukup', legend: 'Arti petak', view: 'Properti di sini' });
 const t2 = (k, a) => `<span>${tx(k, a)}</span>`;
 function txt(k, a = [], l = L1()) { const v = k.split('.').reduce((o, q) => o && o[q], TX[l]); return typeof v === 'function' ? v(...a) : v; }
-const pic = (svg, box = '-60 -98 120 122') => `<svg viewBox="${box}" aria-hidden="true">${svg}</svg>`;
-const tuyulPic = (lv) => pic(Art.tuyul(lv), ['-17 -34 34 40', '-19 -40 40 46', '-29 -65 60 72'][lv]);
+const pic = (svg, box = '-60 -98 120 122', w = 120) => { const b = box.split(' ').map(Number); return pimg(svg, b, w, Math.round(w * b[3] / b[2]), '', 'pi'); };
+const tuyulPic = (lv) => pic(Art.tuyul(lv), Art.TU_BOX[lv].join(' '));
+const vehPic = (v, c) => pic(Art.vehicle(v, c), '-46 -52 92 70');
+let talkLock = false;
 const I = { // small line icons
   card: '<svg viewBox="0 0 32 32"><rect x="5" y="7" width="15" height="20" rx="3" fill="#f0b52c" transform="rotate(-10 12 17)"/><rect x="12" y="5" width="15" height="20" rx="3" fill="#fff" stroke="#22413c" stroke-width="2.4" transform="rotate(8 19 15)"/><path d="M20 10l1.700 3.400 3.700.5-2.700 2.600.7 3.700-3.400-1.700-3.300 1.700.6-3.700-2.700-2.600 3.700-.5z" fill="#cf4231"/></svg>',
   more: '<svg viewBox="0 0 32 32" fill="#22413c"><rect x="4" y="6" width="24" height="4.500" rx="2.200"/><rect x="4" y="14" width="24" height="4.500" rx="2.200"/><rect x="4" y="22" width="24" height="4.500" rx="2.200"/></svg>',
@@ -16,7 +18,7 @@ const I = { // small line icons
 const nameOf = (i) => S.players[i].name;
 
 // ---------- applying actions ----------
-function save() { if (!ON) store.set('game', S); }
+function save() { if (!ON && !TUT) store.set('game', S); }
 const queue = []; // several actions in a row (buy everything); waits for the network
 function acts(list) { queue.push(...list); pumpQ(); }
 function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || ON.pumping)) || !canAct()) return setTimeout(pumpQ, 60); const a = queue.shift(); try { E.apply(S, a); } catch (e) { return pumpQ(); } act(a); setTimeout(pumpQ, 40); }
@@ -25,13 +27,15 @@ function applyLocal(a) {
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx();
-  S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + Math.abs(Math.round(d)).toLocaleString('id-ID'), d > 0 ? '#2d66c4' : '#cf4231'); });
-  newsQ.push(...S.news);
-  if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; newsQ.push({ k: '_settle' }); }
-  if (S.dest !== pd && S.phase !== 'over') newsQ.push({ k: '_dest', city: S.dest });
-  if (S.cur !== pc && S.phase !== 'over') { if (newsQ.length) newsQ.push({ k: '_turn' }); else turnFx(); }
+  S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
+  const q = S.news.map((e) => ({ ...e }));
+  if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; q.push({ k: '_settle' }); }
+  if (S.dest !== pd && S.phase !== 'over') q.push({ k: '_dest', city: S.dest });
+  if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
+  q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
+  if (a.type === 'FLY' || (a.type === 'HELI' && a.to)) NEXT_FLY[pc] = 'heli';
   render();
-  if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || S.phase === 'landed') follow(S.players[S.cur].pos, a.type === 'STEP');
+  if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || a.type === 'HELI' || S.phase === 'landed' || S.phase === 'done') follow(S.players[S.cur].pos, a.type === 'STEP');
   if (a.type === 'TARGET') follow(S.players[a.pl].pos);
   showNews();
 }
@@ -47,20 +51,20 @@ function jump(to) { // walk there by itself
   const step = () => { anim = { pi: S.cur, pos: path[i] }; renderMap(); follow(path[i], true); if (++i < path.length) setTimeout(step, reduced() ? 0 : 200); else setTimeout(() => { anim = null; busy = false; act({ type: 'MOVE', to }); }, reduced() ? 0 : 200); };
   step(); renderAct();
 }
-function dirMap() { // up/right/down/left -> neighbour square, choosing the best overall fit
-  const here = S.players[S.cur].pos, p = wpos(here), back = E.stepBack(S), fw = E.stepOptions(S), ids = [...new Set([...fw, ...(back ? [back] : [])])], ang = [-90, 0, 90, 180];
+function dirMap() { // direction -> neighbour square, choosing the best overall fit
+  const here = S.players[S.cur].pos, p = wpos(here), back = E.stepBack(S), fw = E.stepOptions(S), ids = [...new Set([...fw, ...(back ? [back] : [])])], ang = ids.length > 4 ? [-90, 0, 90, 180, -135, -45, 45, 135] : [-90, 0, 90, 180];
   const cost = ids.map((id) => { const q = wpos(id), a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; return ang.map((d) => { const x = Math.abs(((a - d) % 360 + 540) % 360 - 180); return x * x; }); });
-  let best = null, bc = 1e18; const rec = (i, used, c) => { if (c >= bc) return; if (i === ids.length) { bc = c; best = used.slice(); return; } for (let d = 0; d < 4; d++) if (used[d] === undefined) { used[d] = ids[i]; rec(i + 1, used, c + cost[i][d]); used[d] = undefined; } if (ids.length > 4) rec(i + 1, used, c + 9e4); };
-  rec(0, [undefined, undefined, undefined, undefined], 0); return { m: best || [], back: back && !fw.includes(back) ? back : null };
+  let best = [], bc = 1e18; const used = []; const rec = (i, c) => { if (c >= bc) return; if (i === ids.length) { bc = c; best = used.slice(); return; } for (let d = 0; d < ang.length; d++) if (used[d] === undefined) { used[d] = ids[i]; rec(i + 1, c + cost[i][d]); used[d] = undefined; } };
+  rec(0, 0); return { m: best, back: back && !fw.includes(back) ? back : null };
 }
 function onTap(x, y) {
   if (!S) return; const id = nodeAt(x, y); if (!id) return;
   if (myMove()) { if (canMode) { if (S.options[id]) return jump(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
-  if (E.CITY[id]) openModal(stationSheet(id), 'bottom');
+  if (E.CITY[id]) openView('st:' + id);
 }
 document.addEventListener('keydown', (e) => {
   if (!S || $('game').hidden || !$('setup').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = e.key;
-  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && $('modal').classList.contains('talk')) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk')) closeModal(); return; }
+  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && /talk|change/.test($('modal').className)) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk')) closeModal(); return; }
   const d = { ArrowUp: 'u', ArrowRight: 'r', ArrowDown: 'd', ArrowLeft: 'l' }[k]; if (d) { const b = document.querySelector('.dirs .' + d); if (b) { e.preventDefault(); if (!b.disabled) b.click(); } }
   if ((k === 'Enter' || k === ' ') && document.activeElement.tagName !== 'BUTTON') { const b = document.querySelector('#act button.main'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
   if (k === 'Backspace' || k === 'Escape') { const b = $('bBack') || $('bCancel'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
@@ -68,43 +72,49 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- bottom panel ----------
 const stripTags = (h) => h.replace(/<[^>]*>/g, '');
-function posName(pos, l) { const n = E.board(S).nodes[pos]; return n.type === 'city' ? cityName(pos, l) : TX[l === 'id' || (!l && lang === 'id') ? 'id' : 'ja'].sq[n.type]; }
-const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || PCOL[S.cur]}"><span class="dot"></span><span>${h}</span>${r ? `<span class="r">${r}</span>` : ''}</div>`;
+function posName(pos, l) { const n = E.board(S).nodes[pos]; const T = TX[l || lang]; return n.type === 'city' ? cityName(pos, l) : n.type === 'heli' ? ((l || lang) === 'id' ? `Helipad ${cityName(n.near, l)}` : `${cityName(n.near, l)}のヘリポート`) : T.near(cityName(n.near, l)); }
+const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || pcol(S.cur)}"><span class="dot"></span><span>${h}</span>${r ? `<span class="r">${r}</span>` : ''}</div>`;
 const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${CARD_IC[k]}</span>`;
 function cardItem(k, btn) { return `<div class="item"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span>${btn}</div>`; }
 const cityHead = (id, sub) => `<div class="hd">${pic(Art.station(id))}<div><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`;
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
-function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city || id.split(':')[0]), m = E.propMult(S, pr) / (mono ? 2 : 1);
-  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${PCOL[o]}` : ''}"><span class="ic">${TAG_IC[pr.tag]}</span><b>${both(pr.ja, pr.idn)}</b><span class="sub">${money(pr.price)} ・ ${tx('yield', [pr.rate])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${o >= 0 ? `<span class="end" style="color:${PCOL[o]}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>'}</div>`; }
+function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
+  const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
+  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic">${TAG_IC[pr.tag]}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
+  el.className = '';
   if (S.phase === 'over') {
     const r = E.ranking(S);
-    el.innerHTML = `<div class="panel sheet"><h2 style="margin:0;text-align:center;font-size:22px">${tx('overTitle')}</h2><div style="text-align:center;font-weight:900;font-size:19px;color:var(--red)">🏆 ${tx('winner', [r[0].name])}</div>` + r.map((x, k) => `<div class="item own" style="--c:${PCOL[S.players.findIndex((q) => q.name === x.name)] || PCOL[k]}"><span class="ic">${['🥇', '🥈', '🥉', '4'][k]}</span><b>${esc(x.name)}</b><span class="sub">${tx('assets')}</span><span class="end" style="font-size:15px">${money(x.assets)}</span></div>`).join('') + `<button class="main" id="bNew">${tx('newGame')}</button></div>`;
+    el.innerHTML = `<div class="panel sheet"><h2 style="margin:0;text-align:center;font-size:22px">${tx('overTitle')}</h2><div style="text-align:center;font-weight:900;font-size:19px;color:var(--red)">🏆 ${tx('winner', [r[0].name])}</div>` + r.map((x, k) => `<div class="item own" style="--c:${pcol(x.i)}"><span class="ic">${['🥇', '🥈', '🥉', '4'][k]}</span><b>${esc(x.name)}</b><span class="sub">${tx('assets')}</span><span class="end" style="font-size:15px">${money(x.assets)}</span></div>`).join('') + `<button class="main" id="bNew">${tx('newGame')}</button></div>`;
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
-  if (!mine) { // someone else is playing on their own phone
+  const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
+  if (!mine && !watch) { // someone else is moving: their map and steps are shown live
     const what = S.phase === 'choose' && S.walk ? `${tx('left')} <b style="font-size:20px;color:var(--red)">${S.walk.left}</b> ${tx('sqs')}` : net;
-    el.innerHTML = say(S.phase === 'landed' && B.nodes[p.pos].type === 'city' ? tx('bought', [p.name]) : tx('waitTurn', [p.name]), what); return;
+    el.className = ''; el.innerHTML = say(tx('waitTurn', [p.name]), what); return;
   }
+  el.className = watch ? 'mirror' : '';
   if (S.phase === 'skipped') {
     const ny = S.log.length && S.log[S.log.length - 1].k === 'skipNyepi';
     el.innerHTML = say(`${ny ? '🕯️' : '🚗'} ${tx('skipped', [ny ? 'nyepi' : 'macet'], true)}`, net) + `<button class="main" id="bPass">${tx('next')}</button>`; $('bPass').onclick = () => act({ type: 'PASS' });
-  } else if (S.phase === 'fly') {
-    const free = S.pending === 'garuda', dd = E.distances(B, S.dest);
-    el.innerHTML = `<div class="panel sheet"><div class="hd"><h2>✈ ${tx('flyTitle')}</h2></div><div class="scroll opts">` + E.airports(S).filter((c) => c !== p.pos).sort((a, b) => dd[a] - dd[b]).map((c) => { const f = free ? 0 : E.flightFare(S, p.pos, c); return `<button data-fly="${c}" ${f > p.cash ? 'disabled' : ''}><b>${esc(cityName(c))}</b><span class="r">${tx('flyDist', [dd[c]])}<br>${free ? tx('free') : money(f)}</span></button>`; }).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
-    on('[data-fly]', (d) => act({ type: 'FLY', to: d.fly }));
+  } else if (S.phase === 'done') {
+    el.innerHTML = say(tx('wait', [p.name]), net) + `<button class="main" id="bNext">${tx('doneT')} ▶</button>`; $('bNext').onclick = () => act({ type: 'NEXT' });
+  } else if (S.phase === 'heli' || S.phase === 'fly') {
+    const dd = E.distances(B, S.dest), list = (S.phase === 'heli' ? S.heliTo : E.heliports(S).filter((c) => c !== p.pos)).slice().sort((a, b) => dd[a] - dd[b]), t = S.phase === 'heli' ? 'HELI' : 'FLY';
+    el.innerHTML = `<div class="panel sheet"><div class="hd">${pic(Art.heli(pcol(S.cur)), '-46 -40 96 66')}<div><h2 style="font-size:18px">${tx(t === 'HELI' ? 'heliTitle' : 'flyTitle')}</h2><div class="sub">${t === 'HELI' ? tx('heliSub') : ''}</div></div></div><div class="scroll opts">` + list.map((c) => `<button data-fly="${c}"><b>${esc(posName(c))}</b><span class="r" style="font-weight:900;color:${dd[c] < dd[p.pos] ? 'var(--blue)' : 'var(--mute)'}">${tx('flyDist', [dd[c]])}</span></button>`).join('') + `</div>${t === 'HELI' ? `<button id="bStay">${tx('stay')} <span class="sub">（${tx('flyDist', [dd[p.pos]])}）</span></button>` : `<button id="bCancel">${tx('cancel')}</button>`}</div>`;
+    on('[data-fly]', (d) => act({ type: t, to: d.fly })); if ($('bStay')) $('bStay').onclick = () => act({ type: 'HELI', to: null });
   } else if (S.phase === 'pickN') {
     el.innerHTML = `<div class="panel sheet"><b>📱 ${tx('pickN')}</b><div class="nums">` + [1, 2, 3, 4, 5, 6].map((n) => `<button data-n="${n}">${n}${E.reachable(B, p.pos, n, S.dest)[S.dest] ? '⭐' : ''}</button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
     on('[data-n]', (d) => act({ type: 'PICKN', n: +d.n }));
   } else if (S.phase === 'target') {
-    el.innerHTML = `<div class="panel sheet"><div style="display:flex;gap:10px;align-items:center;font-weight:800">${cIcon(S.pending)}<span>${tx('targetTitle', [cardName(S.pending)])}</span></div><div class="opts">` + S.players.map((q, i) => i === S.cur ? '' : `<button data-pl="${i}" ${E.targetOk(S, S.pending, i) ? '' : 'disabled'}><span style="width:14px;height:14px;border-radius:50%;background:${PCOL[i]}"></span><b>${esc(q.name)}</b><span class="r">${esc(posName(q.pos))}<br>${money(q.cash)}</span></button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
+    el.innerHTML = `<div class="panel sheet"><div style="display:flex;gap:10px;align-items:center;font-weight:800">${cIcon(S.pending)}<span>${tx('targetTitle', [cardName(S.pending)])}</span></div><div class="opts">` + S.players.map((q, i) => i === S.cur ? '' : `<button data-pl="${i}" ${E.targetOk(S, S.pending, i) ? '' : 'disabled'}><span style="width:14px;height:14px;border-radius:50%;background:${pcol(i)}"></span><b>${esc(q.name)}</b><span class="r">${esc(posName(q.pos))}<br>${money(q.cash)}</span></button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
     on('[data-pl]', (d) => act({ type: 'TARGET', pl: +d.pl }));
   } else if (S.phase === 'start') {
-    el.innerHTML = (E.canFly(S) ? `<button class="flybtn" id="bFly">✈ ${tx('cFly')}</button>` : '') + say(tx('wait', [p.name]), net) +
+    el.innerHTML = say(tx('wait', [p.name]), net) +
       `<div class="cmd"><button id="bCards">${I.card}${t2('cCard')}<span class="badge">${p.cards.length}</span></button><button class="main" id="bRoll">${I.die(5)}${t2('cDice')}</button><button id="bMore">${I.more}${t2('cMore')}</button></div>`;
-    $('bRoll').onclick = () => act({ type: 'ROLL' }); $('bCards').onclick = () => openCards(); if ($('bFly')) $('bFly').onclick = () => act({ type: 'OPEN_FLY' });
+    $('bRoll').onclick = () => act({ type: 'ROLL' }); $('bCards').onclick = () => openCards();
   } else if (S.phase === 'choose') {
     if (busy) { el.innerHTML = say(S.dice.length ? tx('rolling') : '…', net); return; }
     if (E.mustStop(S)) {
@@ -112,16 +122,16 @@ function renderAct() {
       el.innerHTML = say(`${tx('stopQ', [stripTags(c ? cityName(p.pos) : txt('sq.' + B.nodes[p.pos].type))])}${p.pos === S.dest ? ' ⭐' : ''}`, net) + `<div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bBack">${t2('bk')}</button><button class="main" id="bStop">${t2('stopHere')}</button></div>`;
       $('bStop').onclick = () => act({ type: 'STOP' });
     } else {
-      const D = dirMap(), names = ['u', 'r', 'd', 'l'];
-      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${['↑', '→', '↓', '←'][i]}">${I.up(i * 90)}</button>`).join('') + `<div class="mid">${pic(Art.train(PCOL[S.cur]), '-36 -34 74 50')}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
-      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
+      const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
+      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${vehPic(pveh(S.cur), pcol(S.cur))}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
   } else { // landed
     const last = S.last || {}, n = B.nodes[p.pos];
     if (n.type === 'city') {
       const ids = E.PROPS[p.pos].map((_, i) => p.pos + ':' + i), free = ids.filter((id) => E.owner(S, id) < 0), sum = free.reduce((s, id) => s + E.PROP[id].price, 0), mono = E.isMonopoly(S, p.pos);
-      el.innerHTML = `<div class="panel sheet">${cityHead(p.pos, mono ? `<b style="color:var(--red)">🏆 ${tx('mono')}</b>` : cityFeat(p.pos))}<div class="scroll">` + ids.map((id) => propRow(id, `<button data-buy="${id}" ${E.PROP[id].price > p.cash ? 'disabled' : ''}>${t2('buy')}</button>`)).join('') + shopHtml(p) + `</div><div class="foot">${free.length > 1 && sum <= p.cash ? `<button id="bBulk">${t2('bulk', [money(sum)])}</button>` : ''}<button class="main" id="bEnd">${free.length && free.some((id) => E.PROP[id].price <= p.cash) ? t2('fin') : t2('endTurn')}</button></div></div>`;
+      el.innerHTML = `<div class="panel sheet">${cityHead(p.pos, mono ? `<b style="color:var(--red)">🏆 ${tx('mono')}</b>` : cityFeat(p.pos))}<div class="scroll">` + ids.map((id) => propRow(id, `<button data-buy="${id}" ${E.buyPrice(S, id) > p.cash ? 'disabled' : ''}>${t2('buy')}</button>`)).join('') + shopHtml(p) + `</div><div class="foot">${free.length > 1 && sum <= p.cash && !p.disc ? `<button id="bBulk">${t2('bulk', [money(sum)])}</button>` : ''}<button class="main" id="bEnd">${free.length && free.some((id) => E.buyPrice(S, id) <= p.cash) ? t2('fin') : t2('endTurn')}</button></div></div>`;
       if ($('bBulk')) $('bBulk').onclick = () => acts(free.map((id) => ({ type: 'BUY', prop: id })));
     } else if (E.isShop(S, p.pos)) {
       el.innerHTML = `<div class="panel sheet"><div class="hd"><h2>🛒 ${tx('shop')}</h2><span class="sub" style="margin-left:auto">${money(p.cash)}</span></div><div class="scroll">${shopHtml(p)}</div><div class="foot"><button class="main" id="bEnd">${tx('fin')}</button></div></div>`;
@@ -129,19 +139,21 @@ function renderAct() {
       let m = '';
       if (last.kind === 'plus') m = `<span style="color:var(--blue)">${tx('landed.plus', [money(last.amt)])}</span>`; if (last.kind === 'minus') m = `<span style="color:var(--red)">${tx('landed.minus', [money(-last.amt)])}</span>`;
       if (last.kind === 'card') m = last.card ? `${CARD_IC[last.card]} ${tx('landed.card', [cardName(last.card)])}<div class="sub">${cardDesc(last.card)}</div>` : tx('sq.card');
-      if (last.kind === 'event') { const ev = E.EVENTS[last.ev]; m = `${tx('landed.event')}<div style="font-weight:700;font-size:14.5px">${both(ev[0], ev[1])}</div><b style="color:var(--${last.amt >= 0 ? 'blue' : 'red'})">${last.amt >= 0 ? '+' : ''}${money(last.amt)}</b>`; }
-      el.innerHTML = say(m || esc(posName(p.pos)), net, SQ[n.type]) + `<button class="main" id="bEnd">${tx('endTurn')}</button>`;
+      if (last.kind === 'prize') m = esc(PRZ[L1()][last.v]); if (last.kind === 'heli') m = '🚁 ' + esc(posName(p.pos));
+      if (last.kind === 'event') { m = `${tx('landed.event')} <b style="color:var(--${last.amt >= 0 ? 'blue' : 'red'})">${last.amt >= 0 ? '+' : ''}${money(last.amt)}</b>`; }
+      el.innerHTML = say(m || esc(posName(p.pos)), net, last.x ? SQ.redx : SQ[n.type]) + `<button class="main" id="bEnd">${tx('endTurn')}</button>`;
     }
-    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-bc]', (d) => act({ type: 'BUY_CARD', card: d.bc })); on('[data-sc]', (d) => act({ type: 'SELL_CARD', card: d.sc })); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
+    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-up]', (d) => act({ type: 'UPGRADE', prop: d.up })); on('[data-bc]', (d) => act({ type: 'BUY_CARD', card: d.bc })); on('[data-sc]', (d) => act({ type: 'SELL_CARD', card: d.sc })); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
   }
   if ($('bCancel')) $('bCancel').onclick = () => act({ type: 'CANCEL' });
   if ($('bMore')) $('bMore').onclick = openMenu;
+  if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
 function shopHtml(p) {
   if (!E.isShop(S, p.pos)) return '';
-  return (E.board(S).nodes[p.pos].type === 'city' ? `<div class="sec">🛒 ${tx('shop')}</div>` : '') + E.shopCards(S, p.pos).map((k) => cardItem(k, `<button data-bc="${k}" ${E.CARDS[k].price > p.cash || p.cards.length >= E.HAND_MAX ? 'disabled' : ''}>${money(E.CARDS[k].price)}</button>`)).join('') +
-    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => cardItem(k, `<button data-sc="${k}">+${money(E.CARDS[k].price / 2)}</button>`)).join('') : '');
+  return (E.board(S).nodes[p.pos].type === 'city' ? `<div class="sec">🛒 ${tx('shop')}</div>` : '') + E.shopCards(S, p.pos).map((k) => cardItem(k, `<button data-bc="${k}" ${E.cardPrice(S, k) > p.cash || p.cards.length >= E.HAND_MAX ? 'disabled' : ''}>${money(E.cardPrice(S, k))}</button>`)).join('') +
+    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => cardItem(k, `<button data-sc="${k}">+${money(E.cardPrice(S, k) / 2)}</button>`)).join('') : '');
 }
 function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
 
@@ -153,8 +165,8 @@ function renderSide() {
   const left = E.distances(E.board(S), S.dest)[S.players[S.cur].pos];
   $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ ${money(S.destBonus)}</div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
   $('players').style.gridTemplateColumns = `repeat(${n},1fr)`;
-  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${PCOL[i]}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? '🐌' : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
-  $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openModal(playerSheet(+d.dataset.pi), 'bottom')));
+  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? '🐌' : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
+  $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
 $('dest').onclick = () => { if (S) follow(S.dest); };
@@ -170,21 +182,31 @@ function render() {
 new ResizeObserver(() => { const h = $('act').offsetHeight, t = $('hud').offsetHeight; if (!h) return; document.documentElement.style.setProperty('--dock', h + 'px'); const ch = Math.abs(h - view.bottom) > 30; view.bottom = h; view.top = t; if (ch && S && !busy && S.phase === 'landed') follow(S.players[S.cur].pos, true); redraw(); }).observe($('act'));
 
 // ---------- setup ----------
+const okLook = (l) => l && COLS[l.c] && Art.VEH.includes(l.v);
+let looks = (store.get('looks') || []).filter(okLook); if (looks.length !== 4 || new Set(looks.map((l) => l.c)).size !== 4) looks = [{ c: 0, v: 'kereta' }, { c: 2, v: 'angkot' }, { c: 1, v: 'bajaj' }, { c: 4, v: 'gerobak' }];
+// colour + vehicle picker: a colour someone else has cannot be chosen
+function pickLook(cur, taken, cb) {
+  let l = { ...cur }, picked = false; const draw = () => { openModal(`<h2>${tx('noPick')}</h2><div class="sec">${tx('color')}</div><div class="swatches">${COLS.map((c, i) => `<button data-c="${i}" style="--c:${c}" aria-pressed="${l.c === i}" ${taken.includes(i) ? 'disabled' : ''}>${taken.includes(i) ? '×' : ''}</button>`).join('')}</div><div class="sec">${tx('vehicle')}</div><div class="vehs">${Art.VEH.map((v) => `<button data-v="${v}" aria-pressed="${l.v === v}">${vehPic(v, COLS[l.c])}${esc(txt('look.' + v))}</button>`).join('')}</div><button class="main" id="mOk" style="width:100%;margin-top:12px">OK</button>`, 'bottom');
+    $('modalBody').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { picked = true; l.c = +b.dataset.c; cb({ ...l }); draw(); })); $('modalBody').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { l.v = b.dataset.v; const typ = { angkot: 2, bajaj: 1 }[l.v]; if (!picked && typ !== undefined && !taken.includes(typ)) l.c = typ; cb({ ...l }); draw(); })); };
+  draw();
+}
 function renderSetup() {
-  $('titleArt').innerHTML = `<svg viewBox="0 0 440 112" style="display:block;width:100%"><rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(290 84) scale(.6)">${Art.station('komodo')}</g><g transform="translate(142 80) scale(.62)">${Art.station('jakarta')}</g><g transform="translate(216 92) scale(1.300)">${Art.train(PCOL[0])}</g></svg>`;
-  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('resumeBtn').innerHTML = tx('resume');
+  if (!$('titleArt').firstChild) $('titleArt').innerHTML = pimg(`<rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(300 92) scale(.52)">${Art.komo()}</g><g transform="translate(138 80) scale(.62)">${Art.station('jakarta')}</g><g transform="translate(222 95) scale(.98)">${Art.vehicle('kereta', COLS[0])}</g>`, [0, 0, 440, 112], 440, 112, 'display:block;width:100%;height:auto;border-radius:16px');
+  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
+  document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
-  box.innerHTML = Array.from({ length: n }, (_, i) => `<input id="name${i}" maxlength="10" value="${esc(old[i] || (lang === 'id' ? 'Pemain ' : 'プレイヤー') + (i + 1))}" style="border-left:9px solid ${PCOL[i]}">`).join('');
-  const sv = store.get('game'); $('resumeBtn').hidden = !(sv && sv.v === 7 && sv.phase !== 'over' && E.BOARDS[sv.map]);
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="prow"><button class="lookbtn" data-look="${i}" style="--c:${COLS[looks[i].c]}" aria-label="${esc(txt('vehicle'))}">${vehPic(looks[i].v, COLS[looks[i].c])}</button><input id="name${i}" maxlength="10" value="${esc(old[i] || (lang === 'id' ? 'Pemain ' : 'プレイヤー') + (i + 1))}"></div>`).join('');
+  box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
+  const sv = store.get('game'); $('resumeBtn').hidden = !(sv && sv.v === 8 && sv.phase !== 'over' && E.BOARDS[sv.map]);
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
 }
-$('nPlayers').addEventListener('change', renderSetup);
+$('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
 function begin() { $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => {
-  S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
+  S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();
 });
-function intro() { newsQ = [{ k: '_dest', city: S.dest }, { k: '_turn' }]; setTimeout(showNews, 30); }
+function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
 $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
 
 // ---------- effects ----------
@@ -193,91 +215,108 @@ function rollFx() {
   const t = setInterval(() => { if (++k > 7) { clearInterval(t); el.className = 'fx'; show(fin); setTimeout(() => { el.hidden = true; busy = false; render(); }, 620); } else show(fin.map(() => 1 + Math.floor(Math.random() * 6))); }, 90);
 }
 let turnT = 0;
-function turnFx() { const el = $('turnFx'); el.innerHTML = `<div style="background:${PCOL[S.cur]}">${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1230); }
+function turnFx() { const el = $('turnFx'); el.innerHTML = `<div style="background:${pcol(S.cur)}">${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1230); }
 
 // ---------- windows & messages ----------
-function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
-function closeModal() { $('modal').hidden = true; $('act').style.visibility = ''; showNews(); }
+// Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.
+const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
+const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
+let nowId = 0, autoT = 0, helpT = 0;
+function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
+function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); talkLock = false; $('modal').hidden = true; $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
+function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
+// sheets the acting player opens are mirrored to the others
+let myView = null, mirror = null;
+function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
+function onUi(u) { // from the acting player
+  if (!S || $('game').hidden) return;
+  if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
+  if (canAct() || (u.q || 0) < S.seq - 2) return;
+  if (u.k === 'cam' && performance.now() - lastTouch > 4000) return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
+  if (u.k === 'can') { canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
+  if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
+}
 const okBtn = () => `<button class="main" id="mOk" style="width:100%;margin-top:12px">${esc(txt('close'))}</button>`;
 let talkAt = 0;
-function talk(picHtml, a, b, sub) { talkAt = performance.now(); openModal(`<div class="pic">${picHtml}</div><div style="flex:1"><h2>${a}</h2>${b ? `<p>${b}</p>` : ''}${sub || ''}</div><span class="nx">${tx('nextT')} ▼</span>`, 'talk'); }
-function talkNext() { if (performance.now() - talkAt < 220) return; closeModal(); }
-const TUY = new Set(['tCome', 'tPass', 'tSteal', 'tCard', 'tShop', 'tSleep', 'tTreat', 'kSteal', 'kProp', 'kCards', 'kShop', 'bToy', 'bCry', 'bGift', 'bSteal', 'jamu']);
-function newsPic(e, ic) {
-  if (TUY.has(e.k)) return tuyulPic(e.p && e.p.lv !== undefined ? e.p.lv : e.k[0] === 'k' ? 2 : e.k[0] === 'b' ? 0 : S.tuyul.level === 2 && e.k !== 'tCome' ? 2 : 1);
-  const c = e.p && e.p.city; if (c && E.CITY[c] && ['arrive', 'local', 'festLand', 'buy', 'kopdar', 'pindah'].includes(e.k)) return pic(Art.station(c));
-  return ic;
+function talk(e, picHtml, a, b, sub) {
+  talkAt = performance.now(); const has = stage(e), mine = ctrlMe();
+  openModal(`${has ? '' : `<div class="pic">${picHtml}</div>`}<div style="flex:1;${has ? 'text-align:center' : ''}"><h2>${a}</h2>${b ? `<p>${b}</p>` : ''}${sub || ''}</div><span class="nx">${mine ? `${tx('nextT')} ▼` : esc(txt('tapWait', [ON && S.players[ON.order.indexOf(ON.ctrl)] ? S.players[ON.order.indexOf(ON.ctrl)].name : '']))}</span>`, 'talk');
+  gate(e);
 }
+// viewers: the message closes when the acting player taps; if it is already gone there, show it briefly
+function gate(e) { nowId = e.id || 0; clearTimeout(helpT); if (ctrlMe()) return; if (nowId <= (ON.adv || 0) || ON.late) { e.auto = true; if (!talkLock) autoClose(ON.late > 3 ? 500 : 1400); } else helpT = setTimeout(() => { if (nowId === e.id && ON) { ON.free = e.id; const n = document.querySelector('#modal .nx'); if (n) n.innerHTML = `${tx('nextT')} ▼`; } }, 15000); }
+function talkNext() { if (talkLock || performance.now() - talkAt < 260) return; if (!ctrlMe() && !(ON.free && ON.free === nowId)) return; closeModal(); }
 function showNews() {
-  if (!$('modal').hidden || !newsQ.length || !S) return;
+  if (!$('modal').hidden || !S) return;
+  if (!newsQ.length) { if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
-  if (e.k === '_settle') return showSettlement();
-  if (e.k === 'tRoulette') return showRoulette(e);
-  if (e.k === '_dest') { follow(e.city); return talk(pic(Art.station(e.city)), `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
-  const fn = (l) => TX[l].news[e.k](fmtP(e, l)), a = fn(lang === 'id' ? 'id' : 'ja');
-  if (e.p && e.p.city && E.CITY[e.p.city] && ['arrive', 'festLand', 'pindah', 'kopdar'].includes(e.k)) follow(e.p.city);
-  talk(newsPic(e, a[0]), esc(a[1]), esc(a[2] || ''));
+  if (e.k === '_settle') { showSettlement(); return gate(e); }
+  if (e.k === 'tChange') { nowId = e.id; e.auto = !ctrlMe() && (e.id <= (ON.adv || 0)); showChange(e); if (!ctrlMe() && !e.auto) gate(e); return; }
+  if (e.k === '_dest') { follow(e.city); return talk(e, '', `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
+  const a = TX[L1()].news[e.k](fmtP(e, L1()));
+  const at = { arrive: 1, festLand: 1, festMonth: 1, pindah: 1, angin: 1, kopdar: 1, warp: 1, local: 1, rent: 1, kTown: 1 }[e.k] && e.p.city; if (at && wpos(e.p.city)) follow(e.p.city);
+  talk(e, a[0] || '📣', esc(a[1]), esc(a[2] || ''));
 }
 function showSettlement() {
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]), max = Math.max(1, ...now.assets);
   openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
-    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div style="width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${PCOL[i]};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
-}
-function showRoulette(e) {
-  const to = e.p.to, opts = e.p.from === 1 ? [0, 1, 2] : [0, 1];
-  openModal(`<div class="news"><h2>${tx('rouletteT')}</h2><p style="margin:0;font-weight:800">${esc(nameOf(e.p.pl))}</p><div style="display:flex;gap:8px;margin:12px 0">${opts.map((lv) => `<div data-lv="${lv}" style="flex:1;border:5px solid var(--line);border-radius:16px;padding:8px 4px;font-weight:800"><div style="height:92px">${tuyulPic(lv).replace('<svg', '<svg style="height:100%"')}</div>${esc(TX[L1()].rl[lv])}</div>`).join('')}</div><div id="rlRes" style="min-height:92px"></div></div>`);
-  const cells = [...$('modalBody').querySelectorAll('[data-lv]')], done = () => { if (!$('rlRes')) return; cells.forEach((c) => (c.style.borderColor = +c.dataset.lv === to ? 'var(--red)' : 'var(--line)')); $('rlRes').innerHTML = `<h2 style="font-size:19px">${esc(TX[L1()].news.tRoulette(fmtP(e, L1()))[1])}</h2><button class="main" id="mOk">OK</button>`; };
-  if (reduced()) return done(); let k = 0, delay = 70; const n = opts.length, total = 14 + ((opts.indexOf(to) - 14 % n) + n) % n;
-  (function spin() { cells.forEach((c, j) => (c.style.borderColor = j === k % n ? 'var(--gold)' : 'var(--line)')); if (k >= total) return setTimeout(done, 300); k++; delay *= 1.12; setTimeout(spin, delay); })();
+    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div style="width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
 function fmtP(e, l) {
   const p = Object.assign({}, e.p); p._city = e.p.city;
   if (e.k === 'local') p.text = E.LOCAL[e.p.city][e.p.i][l === 'id' ? 1 : 0];
-  if (e.k === 'festMonth') p.list = e.p.idx.map((i) => { const f = E.FESTIVALS[i]; return `${cityName(f.city, l)}：${l === 'id' ? f.idn : f.ja}`; }).join(' / ');
+  if (e.k === 'festMonth') { const f = E.FESTIVALS[e.p.i]; p.fest = l === 'id' ? f.idn : f.ja; }
   if (e.k === 'festLand') { const f = E.FESTIVALS.find((x) => x.city === e.p.city && x.m === e.m); p.fest = f ? (l === 'id' ? f.idn : f.ja) : ''; }
+  if (e.k === 'tChange') p.lvTo = e.p.to; if (e.k === 'tBack') p.lvFrom = e.p.from; p.neg = e.p.amt < 0; p.amt0 = e.p.amt;
+  if (e.p.dice && e.p.dice.length) { p.sum = e.p.dice.reduce((a, b) => a + b, 0); p.prod = e.p.dice.reduce((a, b) => a * b, 1); p.dstr = e.p.dice.join(e.k === 'nekat' ? ' と ' : '×'); if (l === 'id' && e.k === 'nekat') p.dstr = e.p.dice.join(' & '); }
+  if (e.p.path) p.steps = e.p.path.length - 1;
+  if (e.p.lost) p.list = e.p.lost.length ? e.p.lost.slice(0, 3).map(([o, id]) => `${nameOf(o)}${l === 'id' ? ': ' : 'の'}${propName(id, l)}`).join(l === 'id' ? ', ' : '、') + (e.p.lost.length > 3 ? (l === 'id' ? ` +${e.p.lost.length - 3}` : ` ほか${e.p.lost.length - 3}件`) : '') : '';
   if (e.k === 'season') p.text = E.SEASONS[e.p.i][l === 'id' ? 'idn' : 'ja'];
-  for (const k of e.k === 'tRoulette' ? ['pl'] : ['pl', 'to']) if (typeof p[k] === 'number') p[k] = nameOf(p[k]);
+  for (const k of e.k === 'tChange' ? ['pl'] : ['pl', 'to']) if (typeof p[k] === 'number') p[k] = nameOf(p[k]);
   if (p.city) p.city = E.CITY[p.city] ? cityName(p.city, l) : posName(p.city, l);
-  if (e.k === 'fly') p.from = posName(p.from, l); if (typeof p.to === 'string' && E.CITY[p.to]) p.to = cityName(p.to, l);
+  if (e.k === 'fly') { p.from = posName(e.p.from, l); p.to = posName(e.p.to, l); }
   if (p.prop) p.prop = propName(p.prop, l); if (p.card) p.card = cardName(p.card, l); if (p.ev !== undefined && e.k === 'event') p.ev = E.EVENTS[p.ev][l === 'id' ? 1 : 0];
   if (e.k === 'month') p.text = E.MONTH_EVENTS.find((x) => x.k === p.ev)[l === 'id' ? 'idn' : 'ja'](p.city || '');
-  for (const k of ['amt', 'bonus']) if (p[k] !== undefined) p[k] = money(p[k]); if (p.dice) p.dice = p.dice.join('+'); return p;
+  for (const k of ['amt', 'bonus']) if (p[k] !== undefined) p[k] = money(p[k], l); if (p.dice) p.dice = [].concat(p.dice).join('+'); return p;
 }
 function logLine(e) { const f = (l) => { const fn = TX[l].log[e.k] || TX[l].news[e.k]; if (!fn) return e.k; const r = fn(fmtP(e, l)); return Array.isArray(r) ? r[1] + ' ' + r[2] : r; }; return `<div><span class="sub">${e.y}-${e.m}</span> ${esc(f(L1()))}</div>`; }
 
 // ---------- sheets ----------
-function openCards() {
-  const p = S.players[S.cur], ok = canAct() && S.phase === 'start' && !S.cardUsed;
-  openModal(`<h2>${tx('myCards')} <span class="sub">${p.cards.length}/${E.HAND_MAX}</span></h2><p class="sub" style="margin:0 0 8px">${S.cardUsed ? tx('used') : tx('cardRule')}</p><div class="list">` + (p.cards.length ? p.cards.map((k) => cardItem(k, E.CARDS[k].kind === 'passive' ? `<span class="end sub">${tx('passive')}</span>` : `<button data-card="${k}" ${ok && !(k === 'jamu' && S.tuyul.holder !== S.cur) ? '' : 'disabled'}>${t2('use')}</button>`)).join('') : `<span class="sub">${tx('noCards')}</span>`) + `</div>${okBtn()}`, 'bottom');
-  $('modalBody').querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { $('modal').hidden = true; act({ type: 'USE_CARD', card: b.dataset.card }); }));
+function openCards(mir) {
+  if (ON && !mir) { myView = 'cards'; uiSend({ k: 'view', v: 'cards' }); }
+  const p = S.players[S.cur], ok = !mir && canAct() && S.phase === 'start' && !S.cardUsed;
+  openModal(`<h2>${tx('myCards')} <span class="sub">${p.cards.length}/${E.HAND_MAX}</span></h2><p class="sub" style="margin:0 0 8px">${S.cardUsed ? tx('used') : tx('cardRule')}</p><div class="list">` + (p.cards.length ? p.cards.map((k) => cardItem(k, E.CARDS[k].kind === 'passive' ? `<span class="end sub">${tx('passive')}</span>` : `<button data-card="${k}" ${ok && E.cardOk(S, k) ? '' : 'disabled'}>${t2('use')}</button>`)).join('') : `<span class="sub">${tx('noCards')}</span>`) + `</div>${okBtn()}`, 'bottom');
+  $('modalBody').querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { $('modal').hidden = true; if (myView) { myView = null; uiSend({ k: 'view', v: null }); } act({ type: 'USE_CARD', card: b.dataset.card }); }));
 }
 function stationSheet(id) {
   const fs = E.FESTIVALS.filter((f) => f.city === id), who = S.players.filter((p) => p.pos === id).map((p) => esc(p.name)).join('・'), d = E.distances(E.board(S), id)[S.players[S.cur].pos];
-  return `<div class="sheet" style="padding:0;max-height:none">${cityHead(id, `${cityFeat(id)}${cityFeat(id) ? '<br>' : ''}${id === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b> ・ ` : ''}${tx('farL')} ${d} ${tx('sqs')}${E.CITY[id].airport ? ` ・ ✈ ${tx('airport')}` : ''}${who ? ` ・ 🚃 ${who}` : ''}`)}${fs.map((f) => `<div class="sub">🎉 ${lang === 'id' ? `Bulan ${f.m}:` : `${f.m}月`} ${both(f.ja, f.idn)}</div>`).join('')}<div class="list">${E.PROPS[id].map((_, i) => propRow(id + ':' + i)).join('')}</div></div>${okBtn()}`;
+  return `<div class="sheet" style="padding:0;max-height:none">${cityHead(id, `${cityFeat(id)}${cityFeat(id) ? '<br>' : ''}${id === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b> ・ ` : ''}${tx('farL')} ${d} ${tx('sqs')}${E.AIRPORTS.includes(id) ? ` ・ ✈ ${tx('airport')}` : ''}${who ? ` ・ 🚃 ${who}` : ''}`)}${fs.map((f) => `<div class="sub">🎉 ${lang === 'id' ? `Bulan ${f.m}:` : `${f.m}月`} ${both(f.ja, f.idn)}</div>`).join('')}<div class="list">${E.PROPS[id].map((_, i) => propRow(id + ':' + i)).join('')}</div></div>${okBtn()}`;
 }
 function playerSheet(i) {
   const p = S.players[i], own = Object.keys(S.owners).filter((k) => S.owners[k] === i), by = {}; own.forEach((k) => (by[k.split(':')[0]] = by[k.split(':')[0]] || []).push(k)); setTimeout(() => follow(p.pos), 0);
-  return `<div class="hd" style="margin-bottom:8px">${pic(Art.train(PCOL[i]), '-36 -34 74 50')}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="sub">📍 ${esc(posName(p.pos))}</div></div></div><div class="names" style="margin-bottom:8px"><div class="item" style="display:block"><span class="sub">${lang === 'id' ? 'Uang' : '持ち金'}</span><br><b>${money(p.cash)}</b></div><div class="item" style="display:block"><span class="sub">${tx('assets')}</span><br><b>${money(E.assets(S, i))}</b></div></div>` +
+  return `<div class="hd" style="margin-bottom:8px">${vehPic(p.v, pcol(i))}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="sub">📍 ${esc(posName(p.pos))}</div></div></div><div class="names" style="margin-bottom:8px"><div class="item" style="display:block"><span class="sub">${lang === 'id' ? 'Uang' : '持ち金'}</span><br><b>${money(p.cash)}</b></div><div class="item" style="display:block"><span class="sub">${tx('assets')}</span><br><b>${money(E.assets(S, i))}</b></div></div>` +
     `<div class="sec">${tx('cards', [p.cards.length])}</div><div class="row" style="margin:4px 0">${p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—'}</div><div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
 }
-function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', 'tuyul'].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.CARDS[k].price)}</span>`)).join('') + '</div>').join('') + okBtn(); }
-function propCatalog() { const B = E.board(S), R = {}; B.cities.forEach((c) => (R[STATION[c].region] = R[STATION[c].region] || []).push(c)); return `<h2>${tx('catProps')}</h2>` + Object.entries(R).map(([r, cs]) => `<div class="sec">${esc(lang === 'id' ? REGION_ID[r] : r)}</div><div class="names" style="margin-top:4px">${cs.map((c) => { const n = E.PROPS[c].length, o = E.PROPS[c].map((_, i) => E.owner(S, c + ':' + i)); return `<button data-st="${c}" style="text-align:left;font-size:13.5px;padding:6px 8px 9px">${esc(cityName(c))}<span style="display:flex;gap:3px;margin-top:3px">${o.map((x) => `<i style="width:10px;height:10px;border-radius:50%;background:${x >= 0 ? PCOL[x] : '#c9d6d0'}"></i>`).join('')}</span></button>`; }).join('')}</div>`).join('') + okBtn(); }
-function rulesHtml() { const r = (l) => TX[l].rulesBody.map((x) => `<li style="margin-bottom:6px">${esc(x)}</li>`).join(''); return `<h2>${tx('rules')}</h2><ol style="padding-left:20px;margin:0">${r(L1())}</ol><div class="sec">${tx('legend')}</div>${['plus', 'minus', 'card', 'event', 'shop'].map((k) => `<div style="font-size:14px"><i style="display:inline-block;width:16px;height:12px;border-radius:50%;background:${SQ[k]};margin-right:6px"></i>${tx('lg.' + k)}</div>`).join('')}${okBtn()}`; }
+function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', 'tuyul'].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.cardPrice(S, k))}</span>`)).join('') + '</div>').join('') + okBtn(); }
+function propCatalog() { const B = E.board(S), R = {}; B.cities.forEach((c) => (R[STATION[c].region] = R[STATION[c].region] || []).push(c)); return `<h2>${tx('catProps')}</h2>` + Object.entries(R).map(([r, cs]) => `<div class="sec">${esc(lang === 'id' ? REGION_ID[r] : r)}</div><div class="names" style="margin-top:4px">${cs.map((c) => { const n = E.PROPS[c].length, o = E.PROPS[c].map((_, i) => E.owner(S, c + ':' + i)); return `<button data-st="${c}" style="text-align:left;font-size:13.5px;padding:6px 8px 9px">${esc(cityName(c))}<span style="display:flex;gap:3px;margin-top:3px">${o.map((x) => `<i style="width:10px;height:10px;border-radius:50%;background:${x >= 0 ? pcol(x) : '#c9d6d0'}"></i>`).join('')}</span></button>`; }).join('')}</div>`).join('') + okBtn(); }
+function rulesHtml() { const r = (l) => TX[l].rulesBody.map((x) => `<li style="margin-bottom:6px">${esc(x)}</li>`).join(''); return `<h2>${tx('rules')}</h2><ol style="padding-left:20px;margin:0">${r(L1())}</ol><div id="lgd"><div class="sec">${tx('legend')}</div>${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'prize'].map((k) => `<div style="font-size:14px"><i style="display:inline-block;width:16px;height:12px;border-radius:50%;background:${SQ[k]};margin-right:6px"></i>${tx('lg.' + k)}</div>`).join('')}<div style="font-size:14px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
-  openModal(`<h2>${tx('cMore')}</h2><div class="menu"><button id="mInfo">🧑‍💼 ${tx('myInfo')}</button><button id="mProps">${tx('catProps')}</button><button id="mCards">${tx('catCards')}</button><button id="mHist">📰 ${tx('hist')}</button><button id="mRules">${tx('rules')}</button><button id="mNew">🚉 ${ON ? tx('leave') : tx('newGame')}</button></div><div class="seg" id="mLang" style="margin-top:12px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
+  openModal(`<h2>${tx('cMore')}</h2><div class="menu"><button id="mInfo">🧑‍💼 ${tx('myInfo')}</button><button id="mProps">${tx('catProps')}</button><button id="mCards">${tx('catCards')}</button><button id="mHist">📰 ${tx('hist')}</button><button id="mRules">${tx('rules')}</button><button id="mNew">🚉 ${ON ? tx('leave') : tx('newGame')}</button></div>${ON || TUT ? '' : `<button id="mTut" style="width:100%;margin-top:8px">${tx('tutMenu')}</button>`}<div class="seg" id="mLang" style="margin-top:12px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
   $('mInfo').onclick = () => openModal(playerSheet(S.cur), 'bottom'); $('mCards').onclick = () => openModal(cardCatalog(), 'bottom'); $('mRules').onclick = () => openModal(rulesHtml(), 'bottom'); $('mProps').onclick = () => openModal(propCatalog(), 'bottom');
   $('mHist').onclick = () => openModal(`<h2>${tx('hist')}</h2><div id="log">${S.log.slice(-80).reverse().map(logLine).join('')}</div>${okBtn()}`, 'bottom');
   $('mNew').onclick = () => { openModal(`<h2>${tx('confirmNew')}</h2><div class="foot"><button class="main" id="y">${tx('yes')}</button><button id="mOk">${tx('no')}</button></div>`); $('y').onclick = () => { $('modal').hidden = true; if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; renderSetup(); }; };
+  if ($('mTut')) $('mTut').onclick = () => startTutorial();
   $('mTest').onclick = () => { $('tests').innerHTML = E.selfTest().map((r) => `<div>${r.ok ? '✅' : '❌'} ${esc(r.name)} <span class="sub">${esc(r.msg)}</span></div>`).join(''); };
   $('mLang').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.l === lang); b.onclick = () => { setLang(b.dataset.l); openMenu(); }; });
 }
 function setLang(l) { lang = l; store.set('lang', l); renderSetup(); render(); redraw(); }
 $('langs2').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) setLang(b.dataset.l); });
 $('modal').addEventListener('click', (e) => {
-  if ($('modal').classList.contains('talk')) return talkNext();
+  if ($('modal').classList.contains('talk') || $('modal').classList.contains('change')) return talkNext();
+  if (nowId && !ctrlMe()) return;
   if (e.target.closest('#mOk') || (e.target.id === 'modal' && $('modal').classList.contains('bottom'))) return closeModal();
-  const s = e.target.closest('[data-st]'); if (s) { follow(s.dataset.st); openModal(stationSheet(s.dataset.st), 'bottom'); }
+  const s = e.target.closest('[data-st]'); if (s) { follow(s.dataset.st); openView('st:' + s.dataset.st); }
 });
 if (document.fonts) document.fonts.ready.then(redraw);
 document.addEventListener('visibilitychange', redraw);

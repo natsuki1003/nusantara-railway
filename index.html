@@ -2031,6 +2031,7 @@ async function joinRoom(codeIn, rejoin) {
     const net = await getNet();
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
+    if (meta.v) return setOErr('この部屋は新しい版の部屋です / Room versi baru: …/next/');
     const players = await net.getPlayers(code);
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
     if (meta.started) { // only people already in the game can come back

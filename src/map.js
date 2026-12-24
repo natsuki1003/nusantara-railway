@@ -2,20 +2,19 @@
 // World units: board x*1.3, y*1.14 (slightly tilted). cam = centre of the view + zoom.
 const WX = 1.3, WY = 1.14;
 const cv = $('map'), cx2 = cv.getContext('2d');
-const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#2a9455', card: '#f0b52c', shop: '#8e5bd0' };
-const PCOL = ['#e2503f', '#3f7fe0', '#2f9f5f', '#9a5bd0']; // train colours by seat
+const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#2a9455', card: '#f0b52c', shop: '#8e5bd0', heli: '#f7f3e8', prize: '#f08ab0', redx: '#b01f1f' };
+const COLS = ['#e2503f', '#3f7fe0', '#2f9f5f', '#9a5bd0', '#f0862c', '#e0659a', '#1f9aa0', '#8a6a4c']; // colours players can pick
+const pcol = (i) => COLS[S && S.players[i] ? S.players[i].c : i]; const pveh = (i) => (S && S.players[i] ? S.players[i].v : 'kereta');
 let cam = null, camTo = null, view = { w: 0, h: 0, dpr: 1, top: 120, bottom: 150 }, dirty = true, W3 = null, fxList = [], tokens = [], raf = 0;
 const redraw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
 
 // ---------- sprites: SVG art -> bitmap, made only when first seen ----------
-const SPR = new Map();
+const SPR = new Map(); let spriteGen = 0;
 function sprite(key, make) { // make() -> [svg, x, y, w, h]
   let s = SPR.get(key);
   if (!s) {
-    const [svg, x, y, w, h] = make(), q = Math.min(3, view.dpr * 1.25); s = { x, y, w, h, c: null }; SPR.set(key, s);
-    const im = new Image();
-    im.onload = () => { const c = document.createElement('canvas'); c.width = Math.ceil(w * q); c.height = Math.ceil(h * q); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s.c = c; redraw(); };
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.wrap(svg, x, y, w, h, Math.ceil(w * q)));
+    const m = make(), q = Math.min(3.4, view.dpr * 1.35); s = { x: m[1], y: m[2], w: m[3], h: m[4], c: null }; SPR.set(key, s);
+    PAINT.render(m, q, key === 'fest').then((c) => { s.c = c; spriteGen++; redraw(); }).catch(() => {});
   }
   return s;
 }
@@ -28,6 +27,7 @@ function smoothPath(pts, k = 0.17) {
   for (let i = 0; i < n; i++) { const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], d = pts[(i + 2) % n]; p.bezierCurveTo(b[0] + (c[0] - a[0]) * k, b[1] + (c[1] - a[1]) * k, c[0] - (d[0] - b[0]) * k, c[1] - (d[1] - b[1]) * k, c[0], c[1]); }
   p.closePath(); return p;
 }
+const inside = (x, y, pts) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) if ((pts[i][1] > y) !== (pts[j][1] > y) && x < (pts[j][0] - pts[i][0]) * (y - pts[i][1]) / (pts[j][1] - pts[i][1]) + pts[i][0]) r = !r; return r; };
 function world() {
   if (W3) return W3;
   const B = E.BOARDS.nusantara, P = {}; for (const n of Object.values(B.nodes)) P[n.id] = [n.x * WX, n.y * WY];
@@ -39,15 +39,26 @@ function world() {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     return { k, pts, path: smoothPath(pts), dry: /lombok|sumbawa|flores|komodo|padar|moyo/.test(k), lush: /kalimantan|sumatra|bangka|belitung/.test(k), box: [Math.min(...xs) - 60, Math.min(...ys) - 60, Math.max(...xs) + 60, Math.max(...ys) + 60] };
   });
-  const seaN = new Set(Object.keys(P)); B.edges.forEach((e) => { if (e.mode !== 'sea') { seaN.delete(e.a); seaN.delete(e.b); } }); B.cities.forEach((c) => seaN.delete(c));
-  const seg = B.edges.map((e) => ({ a: P[e.a], b: P[e.b], sea: e.mode === 'sea' }));
-  const inside = (x, y, pts) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) if ((pts[i][1] > y) !== (pts[j][1] > y) && x < (pts[j][0] - pts[i][0]) * (y - pts[i][1]) / (pts[j][1] - pts[i][1]) + pts[i][0]) r = !r; return r; };
+  const seaN = new Set(Object.keys(P).filter((id) => !B.nodes[id].air)); B.edges.forEach((e) => { if (e.mode !== 'sea') { seaN.delete(e.a); seaN.delete(e.b); } }); B.cities.forEach((c) => seaN.delete(c));
+  const seg = B.edges.map((e) => ({ a: P[e.a], b: P[e.b], sea: e.mode === 'sea', air: e.mode === 'air' }));
+  const landSeg = seg.filter((s) => !s.air);
   // scenery, kept away from tracks and stations
   const cell = 220, grid = {}; const put1 = (x, y, o) => { const g = (grid[Math.floor(x / cell) + ',' + Math.floor(y / cell)] = grid[Math.floor(x / cell) + ',' + Math.floor(y / cell)] || []); g.push(o); };
-  seg.forEach((s) => { const n = Math.ceil(Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / 60); for (let i = 0; i <= n; i++) put1(s.a[0] + (s.b[0] - s.a[0]) * i / n, s.a[1] + (s.b[1] - s.a[1]) * i / n, s); });
+  landSeg.forEach((s) => { const n = Math.ceil(Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / 60); for (let i = 0; i <= n; i++) put1(s.a[0] + (s.b[0] - s.a[0]) * i / n, s.a[1] + (s.b[1] - s.a[1]) * i / n, s); });
   B.cities.forEach((c) => put1(P[c][0], P[c][1], { city: P[c] }));
   const free = (x, y, d) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of grid[(gx + i) + ',' + (gy + j)] || []) { if (s.city) { if (Math.hypot(x - s.city[0], (y + 26 - s.city[1])) < 46 + d) return false; continue; } const vx = s.b[0] - s.a[0], vy = s.b[1] - s.a[1], t = Math.max(0, Math.min(1, ((x - s.a[0]) * vx + (y - s.a[1]) * vy) / (vx * vx + vy * vy || 1))); if (Math.hypot(x - s.a[0] - vx * t, y - s.a[1] - vy * t) < d) return false; } return true; };
+  // the picture of a station stands beside its sign, in the diagonal that is farthest from the tracks
+  const spot = {}; B.cities.forEach((c) => { const [x, y] = P[c], near = landSeg.filter((q) => Math.min(Math.hypot(q.a[0] - x, q.a[1] - y), Math.hypot(q.b[0] - x, q.b[1] - y)) < 210);
+    const cand = [[44, -20, 0], [-44, -20, 0], [46, 26, 6], [-46, 26, 6], [0, -42, 14], [58, 0, 10], [-58, 0, 10]]; let best = null, bs = -1e9;
+    for (const [dx, dy, pen] of cand) { let m = 70; for (const q of near) { const vx = q.b[0] - q.a[0], vy = q.b[1] - q.a[1], t = Math.max(0, Math.min(1, ((x + dx - q.a[0]) * vx + (y + dy - 12 - q.a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(x + dx - q.a[0] - vx * t, (y + dy - 12 - q.a[1] - vy * t) * 1.2)); } if (m - pen > bs) { bs = m - pen; best = [dx, dy]; } } spot[c] = best; });
+  const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P));
+  const clear = (x, y, d) => taken.every((q) => Math.hypot(q[0] - x, (q[1] - y) * 1.25) > d);
   const decor = [];
+  // local goods around every station
+  B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
+    const want = L0[0].k.startsWith('tiny') ? 0 : 5;
+    for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
+      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); taken.push([x, y]); k++; } });
   for (const L of isl) {
     if (L.k.startsWith('tiny')) continue;
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
@@ -57,11 +68,11 @@ function world() {
       if (L.dry) k = r < 0.42 ? 'tree3' : r < 0.55 ? 'tree2' : r < 0.72 ? 'palm' : r < 0.8 ? 'rock' : null;
       if (L.lush) k = r < 0.6 ? 'tree' : r < 0.86 ? 'pine' : r < 0.96 ? 'tree2' : null;
       if (r > 0.93 && !L.lush && !L.dry && free(X, Y, 62)) k = 'paddy'; else if (r > 0.965 && free(X, Y, 66)) k = rndAt(x, 9) > 0.5 ? 'mt' : 'volcano';
-      if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24)) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
+      if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
-  return (W3 = { B, P, seaN, isl, seg, decor, all });
+  return (W3 = { B, P, seaN, spot, isl, seg, decor, all });
 }
 const wpos = (id) => world().P[id];
 
@@ -80,13 +91,13 @@ function resize() { const r = cv.getBoundingClientRect(); view.w = r.width; view
 new ResizeObserver(resize).observe(cv);
 
 // ---------- gestures: drag, pinch, wheel, tap ----------
-const ptr = new Map(); let g0 = null, movedPx = 0;
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); movedPx = 0; camTo = null; startG(); });
+const ptr = new Map(); let g0 = null, movedPx = 0, lastTouch = -1e9;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); movedPx = 0; camTo = null; lastTouch = performance.now(); startG(); });
 function startG() { const v = [...ptr.values()]; g0 = cam && v.length ? { cam: { ...cam }, a: [...v[0]], b: v[1] && [...v[1]] } : null; }
 cv.addEventListener('pointermove', (e) => { if (!ptr.has(e.pointerId) || !g0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const v = [...ptr.values()];
   if (v.length >= 2 && g0.b) { const d0 = Math.hypot(g0.a[0] - g0.b[0], g0.a[1] - g0.b[1]), d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]), z = Math.min(2.2, Math.max(zMin(), g0.cam.z * d / Math.max(20, d0))), mx = (g0.a[0] + g0.b[0]) / 2, my = (g0.a[1] + g0.b[1]) / 2, wx = g0.cam.x + (mx - view.w / 2) / g0.cam.z, wy = g0.cam.y + (my - view.h / 2) / g0.cam.z, nx = (v[0][0] + v[1][0]) / 2, ny = (v[0][1] + v[1][1]) / 2; cam = clampCam({ x: wx - (nx - view.w / 2) / z, y: wy - (ny - view.h / 2) / z, z }); movedPx = 99; return redraw(); }
   const dx = v[0][0] - g0.a[0], dy = v[0][1] - g0.a[1]; movedPx = Math.max(movedPx, Math.hypot(dx, dy)); if (movedPx > 7) { cam = clampCam({ x: g0.cam.x - dx / g0.cam.z, y: g0.cam.y - dy / g0.cam.z, z: g0.cam.z }); redraw(); } });
-const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); };
+const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
 function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 30 / Math.max(0.5, cam.z) + 12; for (const [id, p] of Object.entries(world().P)) { const city = E.CITY[id], d = Math.min(Math.hypot(p[0] - x, p[1] - y), city ? Math.hypot(p[0] - x, p[1] - 28 - y) : 1e9); if (d < bd) { bd = d; best = id; } } return best; }
@@ -98,81 +109,129 @@ function label(g, x, y, t, bg, fg, k = 1, fs = 13) { g.font = `800 ${fs * k}px "
 function frame(now) {
   raf = 0; let more = false;
   if (camTo) { const p = Math.min(1, (now - camTo.t0) / camTo.ms), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
-  for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.far ? 26 : 3); if (p < 1) more = true; else delete t.t0; dirty = true; }
+  for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 70 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; draw(now); }
   if (more && !raf) { if (camTo || fxList.length || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, 70); }
 }
-function draw(now) {
-  const g = cx2, w = world(), z = cam.z, k = view.dpr, far = z < 0.5, sc = seaCol();
-  const x0 = cam.x - view.w / 2 / z, y0 = cam.y - view.h / 2 / z, x1 = x0 + view.w / z, y1 = y0 + view.h / z, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m + 60;
-  g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = sc[0]; g.fillRect(0, 0, view.w, view.h);
-  g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
-  if (!far) { // sea ripples
-    g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5;
-    for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const r = rndAt(x, y); if (r < 0.45) { const X = x + r * 90 + sh, Y = y + rndAt(y, x) * 50; g.moveTo(X, Y); g.lineTo(X + 10 + r * 26, Y); } }
-    g.stroke();
-  }
+const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));
+// everything that stands still is drawn once into a picture a little larger than the screen; moving the map only moves that picture
+function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture (px)
+  const w = world(), z = c.z, far = z < 0.5, sc = seaCol();
+  const [ux, uy, uw, uh] = cut || [0, 0, W, H], x0 = c.x + (ux - W / 2) / z, y0 = c.y + (uy - H / 2) / z, x1 = x0 + uw / z, y1 = y0 + uh / z, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m + 60;
+  g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = sc[0]; g.fillRect(0, 0, W, H);
+  g.setTransform(k * z, 0, 0, k * z, (W / 2 - c.x * z) * k, (H / 2 - c.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (!far) { g.fillStyle = pat('sea'); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   const isl = w.isl.filter((L) => L.box[2] > x0 && L.box[0] < x1 && L.box[3] > y0 && L.box[1] < y1), seg = w.seg.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 30 && Math.min(s.a[0], s.b[0]) < x1 + 30 && Math.max(s.a[1], s.b[1]) > y0 - 30 && Math.min(s.a[1], s.b[1]) < y1 + 30);
   const line = (list, dy = 0) => { g.beginPath(); for (const s of list) { g.moveTo(s.a[0], s.a[1] + dy); g.lineTo(s.b[0], s.b[1] + dy); } g.stroke(); };
-  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea);
-  g.strokeStyle = sc[1]; g.lineWidth = 26; g.save(); g.translate(0, 8); for (const L of isl) g.stroke(L.path); g.restore();
+  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
+  g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
+  if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
   g.strokeStyle = '#eafcfb'; g.lineWidth = far ? 7 : 5; g.setLineDash([0.1, far ? 18 : 12]); line(sea); g.setLineDash([]);
   if (!far) for (const [dy, c] of [[13, '#a9774e'], [9, '#b98659'], [5, '#cd9b6d']]) { g.fillStyle = c; g.save(); g.translate(0, dy); for (const L of isl) g.fill(L.path); g.restore(); }
-  for (const L of isl) { g.fillStyle = landCol(L); g.fill(L.path); } g.strokeStyle = '#f3dca6'; g.lineWidth = 9; for (const L of isl) g.stroke(L.path);
+  for (const L of isl) { g.fillStyle = landCol(L); g.fill(L.path); if (!far) { g.fillStyle = pat('grass'); g.fill(L.path); } }
+  if (!far) { g.save(); for (const [lw, c] of [[34, 'rgba(255,240,170,.16)'], [20, 'rgba(255,236,170,.35)']]) { g.strokeStyle = c; g.lineWidth = lw; for (const L of isl) { g.save(); g.clip(L.path); g.stroke(L.path); g.restore(); } } g.restore(); }
+  g.strokeStyle = '#d9b87a'; g.lineWidth = 11; for (const L of isl) g.stroke(L.path); g.strokeStyle = '#f6e2b0'; g.lineWidth = 8; for (const L of isl) g.stroke(L.path);
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
-  if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, () => Art.decor[d.k]), d.x, d.y, d.s);
+  if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
   if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? 26 : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? 10 : 6; line(land); }
   else {
     g.strokeStyle = 'rgba(31,77,58,.2)'; g.lineWidth = 17; line(land, 7); g.strokeStyle = '#a58d73'; g.lineWidth = 16; line(land, 4); g.strokeStyle = '#e4d5bf'; line(land);
     g.lineCap = 'butt'; g.strokeStyle = '#a5764e'; g.lineWidth = 11; g.setLineDash([3.5, 5.5]); line(land); g.setLineDash([]);
     g.strokeStyle = '#66747c'; g.lineWidth = 1.9; g.beginPath(); for (const s of land) { const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l = Math.hypot(dx, dy), nx = -dy / l * 3.3, ny = dx / l * 3.3; for (const q of [1, -1]) { g.moveTo(s.a[0] + nx * q, s.a[1] + ny * q - 1); g.lineTo(s.b[0] + nx * q, s.b[1] + ny * q - 1); } } g.stroke(); g.lineCap = 'round';
   }
+  const drawAir = () => { if (!air.length) return; g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(31,77,58,.13)'; g.lineWidth = far ? 10 : 7; line(air, far ? 0 : 26); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = far ? 26 : 30; line(air); g.strokeStyle = '#4a8fe0'; g.lineWidth = far ? 6 : 4; g.setLineDash(far ? [16, 18] : [13, 11]); g.lineDashOffset = 0; line(air); g.setLineDash([]); g.restore(); };
   // squares
-  const nodes = w.B.nodes, hot = mapHints(), vfar = z < 0.1;
-  if (!vfar) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city') continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const c = SQ[n.type], [x, y] = p, big = n.type === 'shop' ? 1.2 : 1;
-    if (far) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 19, 15.5, 0, 0, 7); g.fill(); continue; }
-    put(g, sprite('sq_' + n.type, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + ({ event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>' }[n.type] || ''), -22, -18, 48, 42]; }), x, y, big);
+  const nodes = w.B.nodes, vfar = z < 0.1;
+  drawAir();
+  if (!vfar) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city') continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : 1;
+    if (n.air) { g.fillStyle = 'rgba(255,255,255,.95)'; const q = far ? 1.3 : 1; for (const [a, b, e] of [[-22, 6, 13], [-8, -4, 16], [10, -3, 15], [23, 6, 12], [0, 9, 18]]) { g.beginPath(); g.ellipse(x + a * q, y + b * q, e * q, e * 0.72 * q, 0, 0, 7); g.fill(); } }
+    if (far) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, ty === 'heli' ? 27 : 19, ty === 'heli' ? 22 : 15.5, 0, 0, 7); g.fill(); if (ty === 'heli') { g.fillStyle = '#1f7a4a'; g.beginPath(); g.ellipse(x, y, 25, 20, 0, 0, 7); g.fill(); label(g, x, y, 'H', 'rgba(0,0,0,0)', '#ffe27a', 1, 30); } continue; }
+    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + ({ event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', heli: '<ellipse cx="0" cy="-2.400" rx="15.500" ry="10" fill="#1f7a4a"/><path d="M-4.500 -7.500V3M4.500 -7.500V3M-4.500 -2.300H4.500" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>', prize: '<path d="M-6 -5H6V3H-6Z" fill="#fff"/><path d="M-7 -7.500H7V-4.500H-7Z" fill="#fff3c8"/><path d="M0 -7.500V3" stroke="#e2503f" stroke-width="2.200"/><path d="M0 -8Q-5 -12 -5 -9Q-4 -7.500 0 -7.500Q5 -7.500 5 -9.500Q4 -12 0 -8" fill="none" stroke="#e2503f" stroke-width="1.600"/>', redx: '<path d="M-6 -6L6 2.500M6 -6L-6 2.500" stroke="#ffd23f" stroke-width="3.400" stroke-linecap="round"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>' }[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
   }
-  if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
-  for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   // standing things, back to front
   const items = [];
   if (!far) for (const d of w.decor) if (d.z === 0 && see(d.x, d.y)) items.push([d.y, 0, d]);
   for (const id of w.B.cities) { const p = w.P[id]; if (see(p[0], p[1])) items.push([p[1], 1, id]); }
-  tokens.forEach((t, i) => items.push([t.y + 14, 2, i])); items.sort((a, b) => a[0] - b[0]);
-  const names = [];
+  if (S) for (const id in E.goats(S)) items.push([w.P[id][1] + 10, 3, id]);
+  items.sort((a, b) => a[0] - b[0]);
   for (const [, kind, o] of items) {
-    if (kind === 0) { put(g, sprite(o.k, () => Art.decor[o.k]), o.x, o.y, o.s); continue; }
+    if (kind === 0) { put(g, sprite(o.k, dkey(o.k)), o.x, o.y, o.s); continue; }
     if (kind === 1) {
-      const [x, y] = w.P[o], dest = S && o === S.dest, own = S && E.isMonopoly(S, o) ? S.players[E.owner(S, o + ':0')] : null, col = own ? PCOL[S.players.indexOf(own)] : null;
+      const [x, y] = w.P[o], dest = S && o === S.dest, own = S && E.isMonopoly(S, o) ? S.players[E.owner(S, o + ':0')] : null, col = own ? pcol(S.players.indexOf(own)) : null;
       if (far) { const r = dest ? 34 : 24; g.fillStyle = dest ? '#e2503f' : '#22413c'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); g.fillStyle = col || (dest ? '#ffe27a' : '#fffdf8'); g.beginPath(); g.ellipse(x, y, r - 7, r * 0.8 - 6, 0, 0, 7); g.fill(); if (z > 0.3) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 6, 0.8); }
       else {
-        g.fillStyle = 'rgba(31,77,58,.2)'; g.beginPath(); g.ellipse(x + 5, y + 10, 36, 17, 0, 0, 7); g.fill();
-        g.fillStyle = col ? Art.sh(col, 0.72) : '#b7a78f'; g.beginPath(); g.moveTo(x - 34, y); g.lineTo(x - 34, y + 6); g.ellipse(x, y + 6, 34, 16.5, 0, Math.PI, 0, true); g.lineTo(x + 34, y); g.fill();
-        g.fillStyle = col || (dest ? '#ffe27a' : '#fbf4e6'); g.beginPath(); g.ellipse(x, y, 34, 16.5, 0, 0, 7); g.fill(); if (col) { g.fillStyle = '#fbf4e6'; g.beginPath(); g.ellipse(x, y, 27, 12, 0, 0, 7); g.fill(); }
-        put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 3, 0.92);
+        const sp = w.spot[o]; if (sp[1] < 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
+        g.fillStyle = 'rgba(31,77,58,.2)'; g.beginPath(); g.ellipse(x + 4, y + 9, 27, 15, 0, 0, 7); g.fill();
+        g.fillStyle = col ? Art.sh(col, 0.7) : dest ? '#8f2417' : '#0f3f66'; g.beginPath(); g.roundRect(x - 25, y - 13, 50, 31, 12); g.fill();
+        g.fillStyle = col || (dest ? '#e2503f' : '#1f6fa8'); g.beginPath(); g.roundRect(x - 25, y - 16, 50, 28, 12); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(x - 21, y - 12.5, 42, 21, 8.5); g.stroke();
+        put(g, sprite('sign', () => ['<path d="M-11 6V-3L0 -10L11 -3V6Z" fill="#fff"/><path d="M-3.500 6V0H3.500V6Z" fill="#1f6fa8"/><path d="M-13 -2.500L0 -11L13 -2.500" fill="none" stroke="#ffe27a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>', -16, -14, 32, 24]), x, y - 1.5, 0.92);
+        if (E.AIRPORTS.includes(o)) put(g, sprite('apt', () => ['<circle cx="0" cy="0" r="10.500" fill="#fff"/><circle cx="0" cy="0" r="8.800" fill="#4a8fe0"/><path d="M-6 1L-1 0L-2.500 -5.500H-.7L3 -.8L5.500 -1.200Q7 -1.200 6.800 .2Q6.500 1 5.500 1.200L3 1.700L1 6H-1L-.8 2.200L-5 2.800Z" fill="#fff"/>', -12, -12, 24, 24]), x + 24, y - 15, 1);
+        if (sp[1] >= 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
       }
-      names.push([o, x, y, dest]); continue;
+      continue;
     }
+    if (kind === 3) { put(g, sprite('goat', () => [Art.goat(), -26, -42, 72, 50]), w.P[o][0], w.P[o][1] + 2, far ? 2 : 1); continue; }
+  }
+  if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy]) => { const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
+}
+const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
+function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
+function ensureStill(now) {
+  const s = still, vw = view.w / cam.z, vh = view.h / cam.z, key = stillKey(), aim = camTo ? camTo.to : cam;
+  const covers = s.c && s.k0 === view.dpr && s.x - s.W / 2 / s.z <= cam.x - vw / 2 + 0.5 && s.x + s.W / 2 / s.z >= cam.x + vw / 2 - 0.5 && s.y - s.H / 2 / s.z <= cam.y - vh / 2 + 0.5 && s.y + s.H / 2 / s.z >= cam.y + vh / 2 - 0.5;
+  const busyCam = camTo || ptr.size > 1, sharp = s.z === cam.z, since = now - s.t;
+  if (covers && s.key === key && (sharp || busyCam) && (s.gen === spriteGen || since < 260 || (busyCam && since < 700))) return;
+  if (!covers && s.c && s.key === key && camTo && camTo.from.z !== camTo.to.z && since < 110) return; // zooming: a few pictures are enough
+  let m = 0.3; const k = Math.min(2.25, view.dpr), same = !camTo || Math.abs(camTo.to.z - cam.z) < 1e-6, area = (q) => view.w * view.h * (1 + 2 * q) ** 2 * k * k; while (m > 0.08 && area(m) > 9e6) m -= 0.05;
+  const W = Math.ceil(view.w * (1 + 2 * m)), H = Math.ceil(view.h * (1 + 2 * m)), cw = Math.round(W * k), ch = Math.round(H * k);
+  const lim = (v, a, r) => Math.min(a + r, Math.max(a - r, v)), rx = view.w * m / cam.z * 0.96, ry = view.h * m / cam.z * 0.96; // look ahead in the direction of travel
+  let nx = same ? lim(aim.x, cam.x, rx) : cam.x, ny = same ? lim(aim.y, cam.y, ry) : cam.y;
+  const back = s.b || (s.b = document.createElement('canvas')); if (back.width !== cw || back.height !== ch) { back.width = cw; back.height = ch; }
+  const g = back.getContext('2d', { alpha: false }), u = cam.z * k; let done = false;
+  if (s.c && s.key === key && s.z === cam.z && s.gen === spriteGen && s.W === W && s.H === H && s.k0 === view.dpr) { // same picture, moved: keep what is still visible, draw only the new edge
+    const px = Math.round((nx - s.x) * u), py = Math.round((ny - s.y) * u); nx = s.x + px / u; ny = s.y + py / u;
+    if (Math.abs(px) < cw && Math.abs(py) < ch) {
+      const c = { x: nx, y: ny, z: cam.z }, strip = (x, y, w, h) => { if (w < 1 || h < 1) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x, y, w, h); g.clip(); paintStill(g, c, W, H, k, [x / k, y / k, w / k, h / k]); g.restore(); };
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(s.c, -px, -py); if (px) strip(px > 0 ? cw - px : 0, 0, Math.abs(px), ch); if (py) strip(px < 0 ? -px : 0, py > 0 ? ch - py : 0, cw - Math.abs(px), Math.abs(py)); done = true;
+    }
+  }
+  const front = s.c; Object.assign(s, { b: front || null, c: back, x: nx, y: ny, z: cam.z, W, H, k: k, k0: view.dpr, key, gen: spriteGen, t: now });
+  if (!done) paintStill(g, s, W, H, k);
+}
+const seaAt = new Map(); // little waves, only where there is water
+function waveAt(x, y, s) { const id = x * 1e5 + y; let v = seaAt.get(id); if (v === undefined) { const r = rndAt(x, y); v = null; if (r < 0.45) { const X = x + r * 90, Y = y + rndAt(y, x) * 50; if (!world().isl.some((L) => X > L.box[0] - 20 && X < L.box[2] + 20 && Y > L.box[1] - 20 && Y < L.box[3] + 20 && [[-34, 0], [40, 0], [0, -34], [0, 34], [0, 0]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) v = [X, Y, 10 + r * 26]; } seaAt.set(id, v); } return v; }
+function draw(now) {
+  ensureStill(now);
+  const g = cx2, w = world(), z = cam.z, k = view.dpr, far = z < 0.5, sc = seaCol(), nodes = w.B.nodes, hot = mapHints();
+  const x0 = cam.x - view.w / 2 / z, y0 = cam.y - view.h / 2 / z, x1 = x0 + view.w / z, y1 = y0 + view.h / z, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m + 60;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = sc[0]; const q = z / still.z, dx = (view.w / 2 - (cam.x - still.x) * z - still.W * q / 2) * k, dy0 = (view.h / 2 - (cam.y - still.y) * z - still.H * q / 2) * k; if (q !== 1) g.fillRect(0, 0, cv.width, cv.height);
+  const sk = k / still.k; if (q * sk === 1) g.drawImage(still.c, Math.round(dx), Math.round(dy0)); else g.drawImage(still.c, dx, dy0, still.c.width * q * sk, still.c.height * q * sk);
+  g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
+  if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
+  const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
+  for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
+  tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
-    if (w.seaN.has(t.at)) put(g, sprite('ship_' + o, () => [Art.boat(PCOL[o], 1.25), -36, -32, 76, 58]), t.x, t.y + 4 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 500 + o) * 1.5), s); // on the sea the train becomes a ferry
-    else put(g, sprite('train_' + o, () => [Art.train(PCOL[o]), -36, -34, 74, 50]), t.x, t.y + 13 - (t.hop || 0), s);
-    if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; put(g, sprite('tuyul_' + S.tuyul.level, () => [Art.tuyul(S.tuyul.level), -32, -66, 66, 74]), t.x + 34 * s, t.y + 16 - bob, 0.95 * s); }
-  }
+    const c = pcol(o), v = pveh(o), airN = w.B.nodes[t.at] && w.B.nodes[t.at].air;
+    if (airN || t.fly) put(g, t.fly === 'heli' ? sprite('heli_' + c, () => [Art.heli(c), -46, -40, 96, 66]) : sprite('plane_' + c, () => [Art.plane(c), -44, -36, 88, 66]), t.x, t.y - 6 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 420 + o) * 2.5), s * 1.05);
+    else if (w.seaN.has(t.at)) put(g, sprite('ship_' + c, () => [Art.boat(c, 1.25), -36, -32, 76, 58]), t.x, t.y + 4 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 500 + o) * 1.5), s); // on the sea it becomes a ferry
+    else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s); if (flip) g.restore(); }
+    if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
+    });
   // names on top
-  if (!far || z > 0.24) for (const [id, x, y, dest] of names) {
-    const small = far && !dest && !BIG.has(id); if (small) continue; const occ = tokens.some((t) => t.at === id), nk = far ? 0.62 / z : 1, dy = far ? 30 + 12 * nk : occ ? 42 : 33;
+  if (!far || z > 0.24) for (const id of w.B.cities) { const [x, y] = w.P[id], dest = S && id === S.dest; if (!see(x, y)) continue;
+    const small = far && !dest && !BIG.has(id); if (small) continue; const occ = tokens.some((t) => t.at === id), nk = far ? 0.62 / z : 1, dy = far ? 30 + 12 * nk : occ ? 36 : 29;
     label(g, x, y + dy, cityName(id), dest ? '#cf4231' : 'rgba(255,253,248,.95)', dest ? '#fff' : '#22413c', nk);
-    if (S && !far) { const pr = E.PROPS[id], n = pr.length; pr.forEach((_, i) => { const ow = E.owner(S, id + ':' + i); if (ow >= 0) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 4.6, 0, 7); g.fill(); g.fillStyle = PCOL[ow]; g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 3.4, 0, 7); g.fill(); } }); }
+    if (S && !far) { const pr = E.PROPS[id], n = pr.length; pr.forEach((_, i) => { const ow = E.owner(S, id + ':' + i); if (ow >= 0) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 4.6, 0, 7); g.fill(); g.fillStyle = pcol(ow); g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 3.4, 0, 7); g.fill(); } }); }
     if (S && !far && S.festNow && S.festNow.includes(id)) put(g, sprite('fest', () => ['<path d="M-8 6L-3 -10L8 1Z" fill="#f0b52c"/><path d="M-8 6L-5 -3L1 3.500Z" fill="#e2503f"/><path d="M2 -9l3 -5M7 -6l6 -3M8 -1l6 2" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><circle cx="9" cy="-12" r="2" fill="#3f7fe0"/><circle cx="0" cy="-15" r="1.800" fill="#e2503f"/>', -10, -18, 26, 26]), x - 34, y - 30, 1.2);
   }
   if (S && S.dest) { const p = w.P[S.dest], bob = reduced() ? 0 : Math.sin(now / 300) * 4, s = far ? 0.8 / z * 0.9 : 1.15; put(g, sprite('pin', () => ['<path d="M0 22C-6 12 -15 8 -15 -3A15 15 0 0 1 15 -3C15 8 6 12 0 22Z" fill="#e2503f" stroke="#fff" stroke-width="2.500"/><path d="M0 -13L3 -6L10.500 -5.400L4.800 -.5L6.600 7L0 3L-6.600 7L-4.800 -.5L-10.500 -5.400L-3 -6Z" fill="#fff"/>', -18, -21, 36, 46]), p[0] + (far ? 0 : 36), p[1] - (far ? 24 * s : 58) + bob, s); }
-  if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy]) => { const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
   // rising numbers (+150)
   for (const f of fxList) { const p = (now - f.t0) / f.ms; g.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; g.font = '800 26px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#fff'; g.fillStyle = f.c; g.strokeText(f.t, f.x, f.y - 40 - p * 50); g.fillText(f.t, f.x, f.y - 40 - p * 50); g.globalAlpha = 1; }
   // rain in the wet season
@@ -187,11 +246,12 @@ function drawArrow(g, k) {
 }
 const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'malang', 'bali', 'mataram', 'labuanbajo', 'maumere', 'palembang', 'lampung', 'pontianak', 'banjarmasin', 'belitung', 'bima', 'banyuwangi', 'cirebon']);
 function floatText(pi, t, c) { const k = tokens[pi]; if (k) { fxList.push({ t, c, x: k.x, y: k.y, t0: performance.now(), ms: 1500 }); redraw(); } }
+const NEXT_FLY = []; // 'heli' = the next long jump of that player is by helicopter
 function renderMap() { // trains glide to where the rules say they are
   const same = {}; S.players.forEach((pl, i) => {
     const pos = anim && anim.pi === i ? anim.pos : pl.pos, p = wpos(pos), n = same[pos] = (same[pos] || 0) + 1, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n - 1], tx1 = p[0] + off[0], ty1 = p[1] + off[1]; let t = tokens[i];
     if (!t || reduced()) { tokens[i] = { x: tx1, y: ty1, tx: tx1, ty: ty1, at: pos }; return; }
-    if (t.tx !== tx1 || t.ty !== ty1) { const d = Math.hypot(tx1 - t.x, ty1 - t.y); Object.assign(t, { fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: d > 330, t0: performance.now(), ms: d > 330 ? 900 : 190 }); }
+    if (t.tx !== tx1 || t.ty !== ty1) { const d = Math.hypot(tx1 - t.x, ty1 - t.y); const nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (Math.abs(tx1 - t.x) > 12) t.left = tx1 < t.x; Object.assign(t, { fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: d > 330, fly: nx, t0: performance.now(), ms: nx ? 1500 : d > 330 ? 900 : 190 }); }
   }); tokens.length = S.players.length; redraw();
 }
 const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1], ['java', 'ジャワ', 'Jawa', 1], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', 1]];

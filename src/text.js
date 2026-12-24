@@ -166,4 +166,3 @@ const propName = (id, l) => ((l || L1()) === 'id' ? E.PROP[id].idn : E.PROP[id].
 const cardName = (k, l) => ((l || L1()) === 'id' ? E.CARDS[k].idn : E.CARDS[k].ja);
 const cardDesc = (k) => esc(lang === 'id' ? E.CARDS[k].did : E.CARDS[k].dja);
 const both = (ja, id) => esc(lang === 'id' ? id : ja);
-const money = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID') + ' jt';

@@ -4,7 +4,7 @@
 
 // changes to stations that also exist on the full map
 const CITY_PATCH = {
-  lampung: { ic: '☕' }, palembang: { airport: true }, semarang: { airport: true }, labuanbajo: { ic: '⛵' },
+  lampung: { ic: '☕' }, labuanbajo: { ic: '⛵' },
 };
 
 // Properties: [ja, idn, price (juta Rp), yearly profit %, tag]
@@ -73,7 +73,7 @@ const LOCAL = {
   bengkulu: [['世界最大の花ラフレシアの開花に立ち会えた！ 写真が売れた', 'Menyaksikan Rafflesia mekar! Fotonya laku', 80]],
   palembang: [['ペンペックの黒酢(クア・チュコ)を服にこぼした', 'Kuah cuko tumpah ke baju', -20], ['アンペラ橋の夜景を見ながら商談成立', 'Deal bisnis sambil lihat Jembatan Ampera malam', 70]],
   bangka: [['海岸で錫の砂を拾って売れた', 'Menemukan pasir timah di pantai, laku dijual', 60]],
-  belitung: [['小説・映画「虹の兵士たち」のロケ地で撮った写真がバズった', 'Foto di lokasi Laskar Pelangi jadi viral', 70]],
+  belitung: [['小説・映画「虹の兵士たち」のロケ地めぐりツアーが大人気', 'Tur lokasi Laskar Pelangi laris manis', 70]],
   waykambas: [['ゾウの水浴び体験でびしょぬれ', 'Basah kuyup ikut memandikan gajah', -20], ['ゾウのサッカーショーが大ウケ', 'Pertunjukan gajah main bola laris', 60]],
   lampung: [['ランプン・コーヒーを1杯ごちそうしたら商談がまとまった', 'Secangkir kopi Lampung bikin bisnis deal', 80]],
   merak: [['フェリーが満席で3時間待ち…', 'Kapal feri penuh, antre 3 jam…', -40]],
@@ -272,7 +272,7 @@ const LOCAL_NEW = {
   krui: [['大きな波でサーフボードが折れた', 'Papan selancar patah dihantam ombak besar', -40]],
   pahawang: [['ニモ(カクレクマノミ)の群れを見つけた', 'Menemukan kawanan ikan nemo', 40]],
   muntok: [['白コショウの香りで、くしゃみが止まらない', 'Bersin terus karena aroma lada putih', -10]],
-  sungailiat: [['巨岩の上で撮った写真がバズった', 'Foto di atas batu granit jadi viral', 50]],
+  sungailiat: [['巨岩の上で撮った写真が絵はがきに採用された', 'Foto di atas batu granit jadi kartu pos', 50]],
   manggar: [['コーヒー店をはしごして1日10杯', 'Keliling warung kopi, 10 cangkir sehari', -20]],
   martapura: [['川砂の中からダイヤの原石を発見！', 'Menemukan intan mentah di pendulangan!', 200]],
   loksado: [['竹いかだが転覆してびしょぬれ', 'Rakit bambu terbalik, basah kuyup', -30]],
@@ -308,7 +308,7 @@ const LOCAL_NEW = {
   kaliurang: [['ムラピ火山のジープで溶岩の跡を走った', 'Naik jip lava tour di jejak awan panas Merapi', 30]],
   kulonprogo: [['新しい空港から観光客がどっと来た', 'Turis membanjir dari bandara baru', 80]],
   gunungkidul: [['イナゴの唐揚げに挑戦！ 意外とおいしい', 'Berani makan walang goreng, ternyata enak', 20]],
-  klaten: [['泉の中で撮った「水中自転車」写真がバズった', 'Foto naik sepeda di bawah air viral', 60]],
+  klaten: [['泉の中で撮った「水中自転車」写真がコンテストで入賞', 'Foto naik sepeda di bawah air menang lomba', 60]],
   sangiran: [['畑からマンモスの骨の化石が出てきた！ 博物館に寄付', 'Fosil gading purba ditemukan di ladang, disumbangkan ke museum', 50]],
   wonogiri: [['ジャカルタで薬草ドリンクを売る人の多くがウォノギリ出身と知る', 'Banyak penjual jamu gendong di Jakarta asal Wonogiri', 40]],
   tawangmangu: [['うさぎの串焼きを食べすぎた', 'Kekenyangan sate kelinci', -20]],

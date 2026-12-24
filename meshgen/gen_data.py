@@ -7,6 +7,10 @@ def rate(p): return next(r for m, r in [(30, 80), (60, 60), (120, 45), (250, 38)
 NEW = {}
 for s in load():
     NEW[s['id']] = {'fi': s['feat_id'], 'g': s['goods'].split(','), 'p': [[ja, idn, pr, rate(pr), TAG[t]] for t, pr, ja, idn in s['props']], 'l': [list(s['local'])]}
+for l in open(os.path.join(H, 'locals2.txt'), encoding='utf8'):
+    c, ja, idn, amt = l.rstrip('\n').split('|'); NEW[c]['l'].append([ja, idn, int(amt)])
+miss = [k for k, v in NEW.items() if len(v['l']) < 2]
+if miss: print('only one local event:', miss)
 PEOPLE = []
 for l in open(os.path.join(H, 'people.txt'), encoding='utf8'):
     l = l.rstrip('\n')

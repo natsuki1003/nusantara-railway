@@ -134,6 +134,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .wd{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:4;font-size:clamp(30px,10vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:9px #c8332b;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(90,20,10,.5))}.wd span{display:inline-block;animation:wd .5s cubic-bezier(.2,1.9,.5,1) both}@keyframes wd{from{transform:translateY(-70px) scale(2.2);opacity:0}}
 .pod{position:absolute;bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#fff6dc,#e8c878);border:4px solid #fff;border-bottom:0;text-align:center;font-weight:900;color:#a8701a;font-size:24px;animation:podup .6s cubic-bezier(.2,1.4,.5,1) both}@keyframes podup{from{transform:translateY(110%)}}
 #titleArt{position:relative;overflow:hidden;border-radius:16px}#titleArt .tt{position:absolute;bottom:2%;left:0;animation:ttrain 11s linear infinite}#titleArt .tp{position:absolute;top:6%;left:0;animation:ttrain 17s 3s linear infinite backwards}@keyframes ttrain{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+#mini{position:fixed;z-index:4;left:max(8px,calc(50% - 272px));bottom:calc(var(--dock,140px) + 18px + env(safe-area-inset-bottom));width:158px;height:58px;border-radius:13px;background:rgba(40,126,140,.86);border:3px solid #fffdf8;box-shadow:0 4px 10px rgba(10,40,40,.3);cursor:pointer}@media(max-height:700px){#mini{width:128px;height:48px}}
 /* the change show */
 #modal.change{background:rgba(8,6,20,.82);padding:10px}#modal.change .dialog{background:none;box-shadow:none;overflow:visible;padding:0;width:min(520px,100%)}
 .chg{position:relative;text-align:center;color:#fff;min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center}#chgPic{width:210px;height:220px;display:grid;place-items:end center}#chgPic .pi{width:210px;height:220px;overflow:visible}#chgTxt{font-size:23px;font-weight:900;margin-top:26px;min-height:62px;line-height:1.300;text-shadow:0 3px 0 rgba(0,0,0,.5)}#chgSub{font-size:14.5px;font-weight:700;opacity:.9;min-height:46px}#chgFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -153,6 +154,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <main id="game" hidden>
   <canvas id="map" role="img" aria-label="Map"></canvas>
   <div id="hud"><div class="top"><div id="when"></div><button id="dest" class="panel"></button></div><div id="players"></div></div>
+  <canvas id="mini" role="button" aria-label="Indonesia"></canvas>
   <div id="side"><button id="zAll"></button><button id="zMe"></button></div>
   <div id="act"></div>
 </main>

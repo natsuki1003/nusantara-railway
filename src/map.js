@@ -246,7 +246,7 @@ function draw(now) {
   for (const f of fxList) { const p = (now - f.t0) / f.ms; g.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; g.font = '800 26px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#fff'; g.fillStyle = f.c; g.strokeText(f.t, f.x, f.y - 40 - p * 50); g.fillText(f.t, f.x, f.y - 40 - p * 50); g.globalAlpha = 1; }
   // rain in the wet season
   if (S && E.isRainy(S.month) && !reduced() && !far) { g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = 'rgba(235,250,255,.4)'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 46; i++) { const r = rndAt(i, 3), x = (rndAt(i, 1) * (view.w + 60) + now * 0.02 * (1 + r)) % (view.w + 60) - 30, y = (rndAt(i, 2) * view.h + now * 0.42 * (0.8 + r * 0.5)) % view.h; g.moveTo(x, y); g.lineTo(x - 3, y + 13); } g.stroke(); }
-  drawArrow(g, k);
+  drawArrow(g, k); drawMini(now);
 }
 // edge arrow pointing to the destination when it is off the screen
 function drawArrow(g, k) {

@@ -53,3 +53,14 @@ function lifeOver(g, now, V) { // things in the air: above the trains
   // big slow clouds with their shadow (a few, see-through so that nothing is hidden)
   const cc = 1500, wet = S && E.isRainy(S.month); for (let cx = Math.floor(x0 / cc) - 1; cx <= Math.floor(x1 / cc); cx++) for (let cy = Math.floor(y0 / cc); cy <= Math.floor(y1 / cc) + 1; cy++) { const r = rndAt(cx + 5, cy + 9); if (r > (wet ? 0.85 : 0.5)) continue; const x = cx * cc + ((r * 9 + now / 95000) % 1) * cc, y = cy * cc + rndAt(cy, cx + 3) * cc, s = 0.9 + r; if (!see(x, y, 260)) continue; g.fillStyle = 'rgba(20,60,60,.10)'; g.beginPath(); g.ellipse(x + 30, y + 130, 100 * s, 26 * s, 0, 0, 7); g.fill(); g.globalAlpha = 0.42; put(g, LSPR.cloud(), x, y, s); g.globalAlpha = 1; }
 }
+
+// ---------- small map of the whole country: where everybody is (tap = see everything) ----------
+const MINI = { c: null, k: 0, t: 0 };
+function drawMini(now) {
+  const el = $('mini'); if (!el || !S || !cam) return; el.style.visibility = cam.z < 0.06 || (S.phase === 'landed' && window.innerWidth < 900) ? 'hidden' : ''; if (now - MINI.t < 180 || el.style.visibility) return; MINI.t = now; const w = world(), a = w.all, W = el.clientWidth, H = el.clientHeight; if (!W) return; const d = Math.min(3, window.devicePixelRatio || 1), k = Math.min((W - 8) / (a[2] - a[0]), (H - 8) / (a[3] - a[1])), ox = (W - (a[2] - a[0]) * k) / 2 - a[0] * k, oy = (H - (a[3] - a[1]) * k) / 2 - a[1] * k;
+  if (!MINI.c || MINI.w !== W || MINI.d !== d) { MINI.c = document.createElement('canvas'); MINI.c.width = W * d; MINI.c.height = H * d; MINI.w = W; MINI.d = d; const g = MINI.c.getContext('2d'); g.setTransform(d * k, 0, 0, d * k, ox * d, oy * d); g.lineJoin = 'round'; g.strokeStyle = '#f6e2b0'; g.lineWidth = 1.6 / k; for (const L of w.isl) g.stroke(L.path); g.fillStyle = '#7fc56a'; for (const L of w.isl) g.fill(L.path); el.width = W * d; el.height = H * d; }
+  const g = el.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, el.width, el.height); g.drawImage(MINI.c, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); const X = (p) => p[0] * k + ox, Y = (p) => p[1] * k + oy;
+  const vw = Math.max(6, view.w / cam.z * k), vh = Math.max(6, view.h / cam.z * k); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.strokeRect(cam.x * k + ox - vw / 2, cam.y * k + oy - vh / 2, vw, vh);
+  if (S.dest) { const p = w.P[S.dest], r = 4.2 + Math.sin(now / 260) * 1.1; g.fillStyle = '#fff'; g.beginPath(); g.arc(X(p), Y(p), r + 1.5, 0, 7); g.fill(); g.fillStyle = '#e2342a'; g.beginPath(); g.arc(X(p), Y(p), r, 0, 7); g.fill(); g.fillStyle = '#fff'; star4(g, X(p), Y(p), 2.8); }
+  S.players.map((_, i) => i).sort((p, q) => (p === S.cur) - (q === S.cur)).forEach((i) => { const p = w.P[S.players[i].pos]; g.fillStyle = '#fff'; g.beginPath(); g.arc(X(p), Y(p), i === S.cur ? 4.6 : 3.8, 0, 7); g.fill(); g.fillStyle = pcol(i); g.beginPath(); g.arc(X(p), Y(p), i === S.cur ? 3.4 : 2.8, 0, 7); g.fill(); });
+}

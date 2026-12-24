@@ -177,6 +177,7 @@ $('dest').onclick = () => { if (S) follow(S.dest); };
 let wide = 0; // whole-map button: 1) everyone and the destination  2) all of Indonesia  3) back
 $('zAll').onclick = () => { if (!cam || cam.z > 0.62) wide = 0; wide = (wide + 1) % 3; if (!wide) return follow(S.players[S.cur].pos);
   if (wide === 1) { const ps = [...S.players.map((p) => p.pos), S.dest].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]), a = [Math.min(...xs), Math.min(...ys)], b = [Math.max(...xs), Math.max(...ys)]; const z = Math.min(view.w / (b[0] - a[0] + 180), (view.h - view.top - view.bottom) / (b[1] - a[1] + 240)); if (z > zMin() * 1.4) return moveCam({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + offY() / Math.min(z, 0.48), z: Math.min(z, 0.48) }); wide = 2; } fitAll(); };
+$('mini').onclick = () => { wide = 2; fitAll(); };
 $('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); };
 function render() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
@@ -265,7 +266,7 @@ function showSettlement() {
   openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
     return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
-const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span>${CARD_IC[e.p.card]} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
+const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span>${CARD_IC[e.p.card]} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met
 const folkPic = (G, h = 104) => { const a = Art._.G(-28, 0, 1, Art.folk(G.lk, 0)) + Art._.G(32, 0, 1, Art.folk(G.lk, 1)) + Art._.G(82, 4, 0.9, Art.propArt(G.lk[7])); return pimg(a, [-62, -142, 190, 154], Math.round(h * 190 / 154), h, 'display:block'); };
 function friendsBook() {

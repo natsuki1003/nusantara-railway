@@ -31,7 +31,7 @@ const tutSteps = () => { const T = (ja, id) => (lang === 'id' ? id : ja), idle =
   { when: () => idle() && S.phase === 'choose', sel: () => `.dirs [data-go="${S.players[1].pos}"]`, ok: (a) => a.type === 'STEP' && a.to === ayu(), done: () => S.walk && S.walk.path.length > 1, t: T(`${tutRival()}がいる方へ進もう！`, `Jalan ke arah ${tutRival()}!`) },
   { when: () => idle() && S.phase === 'choose', sel: () => (E.mustStop(S) ? '#bStop' : '.dirs'), ok: (a) => a.type === 'STEP' || a.type === 'STOP' || a.type === 'MOVE', done: () => S.phase !== 'choose', t: T('通りすぎた！ 残りは好きな方へ進んで、止まろう。', 'Sudah lewat! Sisa langkahnya bebas, lalu berhenti.') },
   { next: 1, when: idle, pic: 2, t: T('押しつけ成功！<br>トゥユルは長くいると<b>「トゥユル王」</b>に変身することも。大金やお店を奪う、とても怖いやつだよ。', 'Berhasil!<br>Kalau lama dibiarkan, tuyul bisa jadi <b>Raja Tuyul</b>. Dia merampas banyak uang dan usaha!') },
-  { end: 1, when: idle, pic: 'guide', t: T('最後の年が終わったとき、<b>お金とお店の合計</b>が一番多い人の勝ち。<br>さあ、本番だ！', 'Saat tahun terakhir selesai, pemain dengan <b>total uang + usaha</b> terbanyak menang.<br>Sekarang main sungguhan!') },
+  { end: 1, when: idle, pic: 'guide', t: T('最後の年が終わったとき、<b>お金とお店の合計</b>が一番多い人の勝ち。<br>駅では土地の人たちにも出会えるよ。さあ、本番だ！', 'Saat tahun terakhir selesai, pemain dengan <b>total uang + usaha</b> terbanyak menang.<br>Di stasiun kamu juga bisa bertemu warga setempat. Sekarang main sungguhan!') },
 ]; };
 function tutScene2() { // second scene: standing at Puncak, a rival next door
   const s = E.newGame({ names: [txt('you') || 'P1', tutRival()], seed: 5, looks: TUT.looks, years: 1 }); s.owners = { ...S.owners }; s.players[0].pos = tutGoal(); s.players[0].cash = 3600; s.players[0].cards = ['langganan', 'pindah']; s.players[1].pos = tutNeighbour(); s.dest = tutDest2(); s.noMeet = true; s.month = 5; s.news = [];

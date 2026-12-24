@@ -26,18 +26,22 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false;
-  if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx();
+  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
+  if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
+  if (a.type === 'BUY' || a.type === 'UPGRADE') { burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
   if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; q.push({ k: '_settle' }); }
   if (S.dest !== pd && S.phase !== 'over') q.push({ k: '_dest', city: S.dest });
   if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
+  if (S.phase === 'over' && pp !== 'over') q.push({ k: '_over' });
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
   if (a.type === 'FLY' || (a.type === 'HELI' && a.to)) NEXT_FLY[pc] = 'heli';
   render();
   if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || a.type === 'HELI' || S.phase === 'landed' || S.phase === 'done') follow(S.players[S.cur].pos, a.type === 'STEP');
   if (a.type === 'TARGET') follow(S.players[a.pl].pos);
-  showNews();
+  if (cut && newsQ.length) setTimeout(showNews, cut); else showNews();
 }
 
 // ---------- moving ----------
@@ -191,7 +195,7 @@ function pickLook(cur, taken, cb) {
   draw();
 }
 function renderSetup() {
-  if (!$('titleArt').firstChild) $('titleArt').innerHTML = pimg(`<rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(300 92) scale(.52)">${Art.komo()}</g><g transform="translate(138 80) scale(.62)">${Art.station('jakarta')}</g><g transform="translate(222 95) scale(.98)">${Art.vehicle('kereta', COLS[0])}</g>`, [0, 0, 440, 112], 440, 112, 'display:block;width:100%;height:auto;border-radius:16px');
+  if (!$('titleArt').firstChild) $('titleArt').innerHTML = pimg(`<rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(300 92) scale(.52)">${Art.komo()}</g><g transform="translate(138 80) scale(.62)">${Art.station('jakarta')}</g>`, [0, 0, 440, 112], 440, 112, 'display:block;width:100%;height:auto;border-radius:16px') + `<div class="tt">${pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 84, 64, 'display:block')}</div><div class="tp">${pimg(Art.plane(COLS[1]), [-44, -36, 88, 66], 44, 33, 'display:block')}</div>`;
   $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
@@ -210,10 +214,6 @@ function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', i
 $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
 
 // ---------- effects ----------
-function rollFx() {
-  if (reduced()) return; busy = true; const el = $('diceFx'), fin = S.dice; let k = 0; el.hidden = false; el.className = 'fx go'; const show = (d) => (el.innerHTML = d.map((x) => I.die(x)).join('')); show(fin.map(() => 1 + Math.floor(Math.random() * 6)));
-  const t = setInterval(() => { if (++k > 7) { clearInterval(t); el.className = 'fx'; show(fin); setTimeout(() => { el.hidden = true; busy = false; render(); }, 620); } else show(fin.map(() => 1 + Math.floor(Math.random() * 6))); }, 90);
-}
 let turnT = 0;
 function turnFx() { const el = $('turnFx'); el.innerHTML = `<div style="background:${pcol(S.cur)}">${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1230); }
 
@@ -241,7 +241,7 @@ let talkAt = 0;
 function talk(e, picHtml, a, b, sub) {
   talkAt = performance.now(); const has = stage(e), mine = ctrlMe();
   openModal(`${has ? '' : `<div class="pic">${picHtml}</div>`}<div style="flex:1;${has ? 'text-align:center' : ''}"><h2>${a}</h2>${b ? `<p>${b}</p>` : ''}${sub || ''}</div><span class="nx">${mine ? `${tx('nextT')} ▼` : esc(txt('tapWait', [ON && S.players[ON.order.indexOf(ON.ctrl)] ? S.players[ON.order.indexOf(ON.ctrl)].name : '']))}</span>`, 'talk');
-  if (has) { const m = $('modalBody'), low = m.getBoundingClientRect().bottom; $('stage').style.bottom = Math.min(window.innerHeight * 0.62, window.innerHeight - low + m.offsetHeight + 8) + 'px'; } // the picture sits right on top of the message
+  if (has) { $('stage').style.bottom = `calc(${Math.min(window.innerHeight * 0.6, $('modalBody').offsetHeight + 24)}px + env(safe-area-inset-bottom))`; } // the picture sits right on top of the message
   gate(e);
 }
 // viewers: the message closes when the acting player taps; if it is already gone there, show it briefly
@@ -252,6 +252,7 @@ function showNews() {
   if (!newsQ.length) { if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
+  if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
   if (e.k === '_settle') { showSettlement(); return gate(e); }
   if (e.k === 'tChange') { nowId = e.id; e.auto = !ctrlMe() && (e.id <= (ON.adv || 0)); showChange(e); if (!ctrlMe() && !e.auto) gate(e); return; }
   if (e.k === '_dest') { follow(e.city); return talk(e, '', `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
@@ -262,7 +263,7 @@ function showNews() {
 function showSettlement() {
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]), max = Math.max(1, ...now.assets);
   openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
-    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div style="width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
+    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
 const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span>${CARD_IC[e.p.card]} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met

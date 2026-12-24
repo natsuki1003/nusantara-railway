@@ -73,6 +73,10 @@ function world() {
       if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
+  { // the open sea: islets and reefs, away from the lanes
+    const bb = Object.values(P), X0 = Math.min(...bb.map((p) => p[0])), X1 = Math.max(...bb.map((p) => p[0])), Y0 = Math.min(...bb.map((p) => p[1])), Y1 = Math.max(...bb.map((p) => p[1]));
+    for (let y = Y0 - 60; y < Y1 + 100; y += 290) for (let x = X0 - 60; x < X1 + 60; x += 330) { const r = rndAt(x, y + 2); if (r > 0.62) continue; const X = x + rndAt(y, x) * 260, Y = y + rndAt(x + 1, y) * 220; if (!free(X, Y, 74) || !clear(X, Y, 80) || isl.some((L) => X > L.box[0] - 70 && X < L.box[2] + 70 && Y > L.box[1] - 60 && Y < L.box[3] + 60 && [[-110, 0], [110, 0], [0, -90], [0, 90], [0, 0], [-80, 60], [80, -60], [80, 60], [-80, -60]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) continue; decor.push({ k: r < 0.13 ? 'islet1' : r < 0.22 ? 'islet2' : r < 0.29 ? 'islet3' : 'reef', x: X, y: Y, z: -1, s: 0.85 + r * 0.7 }); }
+  }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
   return (W3 = { B, P, seaN, spot, isl, seg, decor, all });
 }
@@ -116,7 +120,7 @@ function frame() {
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
-  if (more && !raf) { if (camTo || fxList.length || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
+  if (more && !raf) { if (camTo || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
 }
 let cost = 5; // how long one picture takes (ms): slow phones get fewer pictures while nothing moves
 const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));

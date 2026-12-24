@@ -88,7 +88,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @keyframes bob{to{transform:translateY(3px)}}@keyframes up{from{transform:translateY(26px);opacity:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes roll{to{transform:rotate(360deg)}}
 .news{text-align:center}
 .fx{position:fixed;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center;align-content:center}
-#diceFx{gap:14px;grid-auto-flow:column}#diceFx svg{width:104px;height:104px;filter:drop-shadow(0 10px 10px rgba(10,40,40,.35))}#diceFx.go svg{animation:roll .32s linear infinite}
+#diceFx{gap:14px;grid-auto-flow:row;justify-content:center}#diceFx svg{width:104px;height:104px;filter:drop-shadow(0 10px 10px rgba(10,40,40,.35))}#diceFx.go svg{animation:roll .32s linear infinite}
 #turnFx div{animation:slide 1.25s ease both;width:100vw;text-align:center;color:#fff;font-size:27px;font-weight:900;padding:15px 0 18px;box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.18),0 10px 22px rgba(10,40,40,.3)}
 @keyframes slide{0%{transform:translateX(-100%)}16%,82%{transform:none}100%{transform:translateX(100%)}}
 #tutRow{margin-top:8px}.inv>.names,.inv>.field:has(#oAdult),.inv>.field:has(#oArea),.inv>#createBtn,.inv>#rejoinBtn,.inv .joinF label,.inv #oCode{display:none!important}.inv .joinF{margin-top:4px!important}.inv #joinBtn{flex:1!important;font-size:18px}.inv #oIntro{font-size:15px;color:var(--ink,#22413c)}
@@ -123,6 +123,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .bookbar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:10px}.bookbar i{display:block;height:100%;background:linear-gradient(90deg,#3fb08c,#f0b52c)}.folk{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;background:#f6f1e4;border-radius:15px;padding:7px 10px 7px 5px}.folk .fp{background:linear-gradient(#bfe9f3 0 62%,#9bd070 62%);border-radius:11px;overflow:hidden;width:132px;height:106px;display:grid;place-items:end center}.folk .fp .pi{width:126px;height:102px}.folk b,.folk span{display:block}.folk b{font-size:15px;line-height:1.25}.folk .hi{color:var(--red);font-weight:900;font-size:14px}.folk .sub{font-size:12.5px;line-height:1.45}.unk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.unk button{min-height:32px;padding:3px 9px 6px;font-size:12.5px;color:var(--mute);background:#eef1ec}.menu button small{display:block;font-size:12px;color:var(--mute)}
 .bub{position:absolute;z-index:3;padding:7px 15px 8px;border-radius:18px;background:#fffdf8;border:3.5px solid #22413c;font-weight:900;font-size:clamp(17px,5.4vw,25px);color:#c8332b;white-space:nowrap;animation:pop .45s .35s cubic-bezier(.2,1.9,.5,1) both}.bub::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top:11px solid #22413c;border-bottom:0}.bub::before{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top:8px solid #fffdf8;border-bottom:0;z-index:1}
 .leafy{position:absolute;top:-16px;width:13px;height:9px;border-radius:0 90% 0 90%;animation:leafy 4s linear infinite}@keyframes leafy{to{transform:translate(-90px,330px) rotate(760deg)}}@keyframes wavy{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3.5deg) translateY(-3px)}}@keyframes inL{from{transform:translateX(-220px)}}@keyframes inR{from{transform:translateX(260px)}}
+.d3row{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 38px;max-width:360px}.d3{--s:88px;width:var(--s);height:var(--s);position:relative;perspective:620px}.n3 .d3,.n4 .d3,.n5 .d3{--s:64px}.d3b,.d3t,.d3c{width:100%;height:100%;transform-style:preserve-3d}.d3t{transform:rotateX(-20deg) rotateY(18deg)}.d3s{position:absolute;left:4%;right:-14%;bottom:-24%;height:34%;border-radius:50%;background:#0a2a2a;filter:blur(6px);opacity:0}
+.d3c b{position:absolute;inset:0;border-radius:17%;background:radial-gradient(circle at 32% 26%,#fff,#f4eee0 68%,#e2d8c2);box-shadow:inset 0 0 0 2px #e9dfca,inset 0 0 14px rgba(120,90,40,.22);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12%;backface-visibility:hidden}.d3c i{margin:11%;border-radius:50%}.d3c i.p{background:radial-gradient(circle at 38% 30%,#4a5a5a,#152a2a 62%);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 #fff}.d3c .f1 i.p{margin:-22%;background:radial-gradient(circle at 38% 30%,#ff8a70,#d0301f 62%)}
+.d3c .f1{transform:translateZ(calc(var(--s)/2))}.d3c .f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.d3c .f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.d3c .f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.d3c .f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.d3c .f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.d3sum{min-height:52px;margin-top:26px;text-align:center;opacity:0;font-size:29px;font-weight:900;color:#fff;-webkit-text-stroke:7px #c8332b;paint-order:stroke fill}.done .d3sum:not(:empty){animation:pop .3s cubic-bezier(.2,1.9,.5,1) both;opacity:1}#diceFx.done .d3{filter:drop-shadow(0 0 16px rgba(255,226,122,.95))}
+#cutFx{z-index:12;background:rgba(8,24,34,.42);overflow:hidden}.cutb{position:absolute;left:-20%;right:-20%;top:33%;height:34%;transform:rotate(-7deg);animation:cutb .95s both cubic-bezier(.2,.8,.3,1);background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 40px,transparent 40px 92px),#3f7fe0;border:7px solid #fff;border-width:7px 0}.g2-attack{background-color:#d2402f}.g2-money{background-color:#e0a020}.g2-tuyul{background-color:#7a55c0}@keyframes cutb{0%{transform:rotate(-7deg) scaleY(0)}18%,82%{transform:rotate(-7deg)}100%{transform:rotate(-7deg) scaleY(0)}}
+.cuts{position:absolute;top:26%;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.55);animation:pop .25s .1s both}.cutc{position:relative;width:138px;height:178px;border-radius:18px;border:7px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:6px;animation:cutc .95s both cubic-bezier(.2,.9,.3,1)}.cutc span{font-size:66px;line-height:1}.cutc b{font-size:14.5px;line-height:1.25;color:#22413c}@keyframes cutc{0%{transform:translateX(-120vw) rotate(-60deg)}22%{transform:rotate(5deg) scale(1.14)}32%,78%{transform:none}100%{transform:translateY(-60px) scale(1.9);opacity:0}}
+.grow{animation:grow .9s cubic-bezier(.2,.8,.3,1) backwards}@keyframes grow{from{width:0!important;max-width:0}to{max-width:100%}}
+.cl{position:absolute;width:120px;height:34px;border-radius:40px;background:#fff;opacity:.85;animation:cld 26s linear infinite}.cl::before,.cl::after{content:"";position:absolute;border-radius:50%;background:inherit}.cl::before{width:52px;height:52px;left:20px;top:-26px}.cl::after{width:38px;height:38px;left:60px;top:-17px}@keyframes cld{from{transform:translateX(-180px) scale(var(--k,1))}to{transform:translateX(720px) scale(var(--k,1))}}.c-night .cl,.c-festn .cl{background:#6a6fa8;opacity:.35}.c-rain .cl{background:#c9d6dc;opacity:.7}.c-dusk .cl{background:#ffd9b8;opacity:.7}
+.wd{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:4;font-size:clamp(30px,10vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:9px #c8332b;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(90,20,10,.5))}.wd span{display:inline-block;animation:wd .5s cubic-bezier(.2,1.9,.5,1) both}@keyframes wd{from{transform:translateY(-70px) scale(2.2);opacity:0}}
+.pod{position:absolute;bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#fff6dc,#e8c878);border:4px solid #fff;border-bottom:0;text-align:center;font-weight:900;color:#a8701a;font-size:24px;animation:podup .6s cubic-bezier(.2,1.4,.5,1) both}@keyframes podup{from{transform:translateY(110%)}}
+#titleArt{position:relative;overflow:hidden;border-radius:16px}#titleArt .tt{position:absolute;bottom:2%;left:0;animation:ttrain 11s linear infinite}#titleArt .tp{position:absolute;top:6%;left:0;animation:ttrain 17s 3s linear infinite backwards}@keyframes ttrain{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
 /* the change show */
 #modal.change{background:rgba(8,6,20,.82);padding:10px}#modal.change .dialog{background:none;box-shadow:none;overflow:visible;padding:0;width:min(520px,100%)}
 .chg{position:relative;text-align:center;color:#fff;min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center}#chgPic{width:210px;height:220px;display:grid;place-items:end center}#chgPic .pi{width:210px;height:220px;overflow:visible}#chgTxt{font-size:23px;font-weight:900;margin-top:26px;min-height:62px;line-height:1.300;text-shadow:0 3px 0 rgba(0,0,0,.5)}#chgSub{font-size:14.5px;font-weight:700;opacity:.9;min-height:46px}#chgFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -178,7 +189,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </div></div>
 <div id="stage" hidden></div>
 <div id="coach" hidden><div id="spot"></div><div id="coachBox"></div></div>
-<div class="fx" id="diceFx" hidden></div><div class="fx" id="turnFx" hidden></div>
+<div class="fx" id="diceFx" hidden></div><div class="fx" id="cutFx" hidden></div><div class="fx" id="turnFx" hidden></div>
 <div class="overlay" id="modal" hidden><div class="dialog" id="modalBody"></div></div>
 <script>
 // ===== Nusantara map (generated by meshgen/gen_map4.py — do not edit by hand) =====
@@ -2862,6 +2873,14 @@ function ondel() { return G(0, 0, 0.92, SHD(4, 3, 24, 6) + P('M-22 0L-14 -52H14L
 function kolintang() { return SHD(5, 3, 30, 6) + L('M-26 2V-16M26 2V-16', '#6b4a30', 3) + P('M-30 -20L-24 -28H26L32 -18L-28 -12Z', '#8a5f3c') + [-22, -14, -6, 2, 10, 18].map((x, i) => P(`M${x - 3} ${-29 + i * 0.4}h7l${2} ${14 - i}h-7z`, i % 2 ? '#c98a4a' : '#e0a860')).join('') + L('M-8 -40L4 -26M20 -42L12 -26', '#e3c48e', 2) + ball(4, -25, 2.600, '#e2503f') + ball(12, -25, 2.600, '#e2503f'); }
 const propArt = (k) => { const v = PROP_ART[k]; return typeof v === 'function' ? v() : Art0.goods[v] ? G(0, 0, 1.15, Art0.goods[v]()) : ''; };
 Object.assign(Art0, { folk, propArt });
+// tiny islets and coral reefs that make the open sea less empty
+const ring = (a, b) => E(0, 2, a + 9, b + 5, '#79d3d3', 0, 0.55) + E(0, 1, a + 4, b + 2, '#a9e6e0', 0, 0.7);
+Object.assign(Art0.decor, {
+  islet1: [ring(34, 15) + E(0, 2, 34, 14, '#c9a06a') + E(0, 0, 34, 14, '#f6e2b0') + E(-3, -2, 24, 9, '#8fce6a') + palm(-10, -2, 0.8) + palm(8, -3, 0.95) + palm(18, 1, 0.6), -48, -36, 96, 60],
+  islet2: [ring(30, 13) + rock(-6, 2, 1.25, '#a9b0a8') + rock(16, 5, 0.75, '#b9beb4') + ball(-9, -22, 7, '#5fae5a') + ball(1, -24, 6, '#7cc66a'), -44, -36, 88, 58],
+  islet3: [ring(30, 12) + E(0, 1, 30, 11, '#f6e2b0') + E(-4, -1, 20, 6, '#fbeec8') + umbrella(4, 0, 0.55, '#3f7fe0') + E(-16, 3, 4, 2, '#e98a74'), -44, -26, 88, 48],
+  reef: [E(0, 0, 46, 20, '#6fd0cc', 0, 0.55) + E(-6, 1, 32, 13, '#a3e6dc', 0, 0.55) + [[-24, 2, '#e98a74'], [-8, -5, '#e0659a'], [8, 4, '#f0b52c'], [22, -3, '#e98a74'], [0, 9, '#8f6ad0']].map(([x, y, c]) => coral(x, y + 4, c, 0.32)).join('') + fish(12, -8, 0.22, '#ffd23f'), -50, -24, 100, 48],
+});
 Object.assign(Art0, { houses: HS });
 Art0.goods.cloth = Art0.goods.ikat;
 for (const id in NW.NEW_ST) Art0.goodsAt[id] = NW.NEW_ST[id].g.filter((g) => Art0.goods[g]);
@@ -3002,6 +3021,10 @@ function world() {
       if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
+  { // the open sea: islets and reefs, away from the lanes
+    const bb = Object.values(P), X0 = Math.min(...bb.map((p) => p[0])), X1 = Math.max(...bb.map((p) => p[0])), Y0 = Math.min(...bb.map((p) => p[1])), Y1 = Math.max(...bb.map((p) => p[1]));
+    for (let y = Y0 - 60; y < Y1 + 100; y += 290) for (let x = X0 - 60; x < X1 + 60; x += 330) { const r = rndAt(x, y + 2); if (r > 0.62) continue; const X = x + rndAt(y, x) * 260, Y = y + rndAt(x + 1, y) * 220; if (!free(X, Y, 74) || !clear(X, Y, 80) || isl.some((L) => X > L.box[0] - 70 && X < L.box[2] + 70 && Y > L.box[1] - 60 && Y < L.box[3] + 60 && [[-110, 0], [110, 0], [0, -90], [0, 90], [0, 0], [-80, 60], [80, -60], [80, 60], [-80, -60]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) continue; decor.push({ k: r < 0.13 ? 'islet1' : r < 0.22 ? 'islet2' : r < 0.29 ? 'islet3' : 'reef', x: X, y: Y, z: -1, s: 0.85 + r * 0.7 }); }
+  }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
   return (W3 = { B, P, seaN, spot, isl, seg, decor, all });
 }
@@ -3045,7 +3068,7 @@ function frame() {
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
-  if (more && !raf) { if (camTo || fxList.length || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
+  if (more && !raf) { if (camTo || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
 }
 let cost = 5; // how long one picture takes (ms): slow phones get fewer pictures while nothing moves
 const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));
@@ -3230,7 +3253,7 @@ function lifeUnder(g, now, V) { // things on the water and the ground: below the
 }
 const star4 = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.32 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
 function lifeOver(g, now, V) { // things in the air: above the trains
-  if (reduced()) return; const W = lifeWorld(), [x0, y0, x1, y1] = V, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
+  if (reduced()) return; drawBursts(g, now); const W = lifeWorld(), [x0, y0, x1, y1] = V, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
   // puffs behind a running train
   for (let i = puffs.length - 1; i >= 0; i--) { const f = puffs[i], t = (now - f.t) / 620; if (t > 1) { puffs.splice(i, 1); continue; } g.globalAlpha = (1 - t) * 0.8; g.fillStyle = f.c || '#fff'; g.beginPath(); g.arc(f.x + f.dx * t, f.y - 18 * t, f.r * (0.6 + t), 0, 7); g.fill(); } g.globalAlpha = 1;
   // smoke from the volcanoes
@@ -3294,8 +3317,12 @@ const MONTHSC = {
   toll: () => ['day', '<div class="road"></div>' + ['#2f9f5f', '#3f7fe0', '#2f7f4a'].map((c, i) => spr(Art.vehicle('angkot', c), '-46 -52 92 70', 92, 0, 14, `crossR ${2.2 + i * 0.3}s ${i * 0.7}s linear infinite both`)).join('')], whoosh: () => ['day', RAIL + spr(Art.vehicle('cepat', '#e2503f'), '-46 -52 92 70', 190, 0, 10, 'crossR 1.300s linear infinite') + ssp('bandung', 80, 26, 90)],
   badminton: () => ['fest', confetti() + big('🏸', 34, 26, 90, 'hop .5s infinite') + big('🥇', 66, 26, 90, 'hop .5s .25s infinite')], seagames: () => ['fest', confetti() + big('🏟️', 50, 22, 110) + fire(20, 20, '#ffd23f') + fire(80, 26, '#ff8a78', 0.4)],
 };
+const wd = (t) => `<div class="wd">${[...t].map((c, i) => `<span style="animation-delay:${(0.25 + i * 0.06).toFixed(2)}s">${esc(c)}</span>`).join('')}</div>`;
+const CLD = { day: 3, dusk: 2, rain: 4, wind: 3, night: 2, festn: 2 };
+const clouds = (k) => Array.from({ length: CLD[k] || 0 }, (_, i) => `<i class="cl" style="top:${8 + i * 11}%;--k:${(0.5 + rndAt(i, 4) * 0.5).toFixed(2)};animation-duration:${22 + i * 9}s;animation-delay:${-7 - i * 11}s"></i>`).join('');
 const SC = {
-  arrive: (e) => ['fest', confetti() + fire(16, 24, '#ffd23f') + fire(84, 20, '#8fdcee', 0.5) + fire(50, 12, '#ff9ab0', 0.9) + RAIL + ssp(e.p.city, 60, 13, 158, 'pop .6s both') + vsp(e.p.pl, 28, 12, 118, 'drive .9s ease-out both,hop .5s .9s infinite')],
+  arrive: (e) => { const g = E.PEOPLE_AT[e.p.city], G = g === undefined ? null : E.PEOPLE[g]; return ['fest', confetti() + fire(16, 24, '#ffd23f') + fire(84, 20, '#8fdcee', 0.5) + fire(50, 12, '#ff9ab0', 0.9) + RAIL + ssp(e.p.city, 52, 13, 156, 'pop .6s both') + (G ? spr(Art.folk(G.lk, 0), '-46 -142 92 152', 82, 80, 6, 'pop .4s .5s both,wavy 1s 1s infinite') + spr(Art.folk(G.lk, 1), '-46 -142 92 152', 82, 93, 5, 'pop .4s .65s both,wavy 1s 1.2s infinite') : '') + vsp(e.p.pl, 22, 10, 116, 'drive .9s ease-out both,hop .5s .9s infinite') + wd(txt('arrived')) + coinRain(12)]; },
+  _over: () => { const r = E.ranking(S), pos = [[50, 46], [22, 32], [78, 24], [94, 12]]; return ['fest', confetti(60) + fire(14, 20, '#ffd23f') + fire(86, 18, '#8fdcee', 0.4) + fire(50, 8, '#ff9ab0', 0.8) + r.map((x, i) => `<div class="pod" style="left:${pos[i][0] - 13}%;width:26%;height:${pos[i][1]}%;animation-delay:${(3 - i) * 0.35}s">${i + 1}</div>` + vsp(x.i, pos[i][0], pos[i][1] - 2, i ? 84 : 116, `pop .4s ${(3 - i) * 0.35 + 0.4}s both,hop .6s ${(3 - i) * 0.35 + 0.8}s infinite`)).reverse().join('') + spr('<path d="M-16 -30H16V-16Q14 0 0 0Q-14 0 -16 -16Z" fill="#f0b52c"/><path d="M4 -30H16V-16Q14 0 0 0Q8 -10 4 -30Z" fill="#c98d10"/><path d="M-16 -26Q-28 -26 -24 -14Q-20 -8 -13 -8M16 -26Q28 -26 24 -14Q20 -8 13 -8" fill="none" stroke="#f0b52c" stroke-width="4"/><path d="M-4 0H4V8H-4ZM-12 8H12V14H-12Z" fill="#c98d10"/><path d="M0 -26L2.500 -20L9 -19.500L4 -15.500L5.600 -9L0 -12.500L-5.600 -9L-4 -15.500L-9 -19.500L-2.500 -20Z" fill="#fff3b0"/>', '-30 -34 60 52', 62, 50, 78, 'drop .8s 1.7s both')]; },
   tCome: (e) => ['night', RAIL + vsp(e.p.pl, 34, 12, 112, 'shake .14s .7s 8') + tsp(e.p.lv, 66, 12, e.p.lv === 2 ? 190 : 140, 'drop .7s cubic-bezier(.3,1.500,.6,1) both')],
   tPass: (e) => ['day', RAIL + vsp(e.p.pl, 24, 12, 100, 'hop .4s 3') + vsp(e.p.to, 78, 12, 100, 'shake .14s .9s 8') + tsp(S.tuyul.level, 24, 38, 90, 'toss 1s .2s both')],
   tSteal: (e) => ['night', vsp(e.p.pl, 24, 12, 108, 'shake .2s infinite') + coinFly(26, 72) + tsp(1, 76, 10, 140, 'hop .5s infinite')], bSteal: (e) => ['day', vsp(e.p.pl, 24, 12) + coinFly(26, 72, 4) + tsp(0, 76, 12, 100, 'hop .5s infinite')],
@@ -3329,7 +3356,7 @@ const SC = {
   meetBonus: (e) => { const ids = S.met[e.p.pl].slice(-5), GS = ids.map((id) => E.PEOPLE.find((g) => g.id === id)); return ['fest', confetti() + fire(14, 16, '#ffd23f') + fire(86, 14, '#8fdcee', 0.5) + GS.map((G, i) => spr(Art.folk(G.lk, i % 2), '-46 -142 92 152', 96, 14 + i * 18, 5 + (i % 2) * 5, `hop .6s ${(i * 0.12).toFixed(2)}s infinite`)).join('')]; },
   _dest: (e) => ['day', '<div class="sun"></div>' + ssp(e.city, 50, 10, 176, 'drop .8s cubic-bezier(.3,1.500,.6,1) both') + (Art.goodsAt[e.city] || []).slice(0, 2).map((k, i) => gsp(k, i ? 82 : 18, 10, 92, `pop .4s ${0.5 + i * 0.2}s both`)).join('')],
 };
-function stage(e) { const f = SC[e.k]; let r = null; try { r = f && f(e); } catch (x) { console.warn(e.k, x.message); } $('stage').hidden = !r; $('stage').innerHTML = r ? `<div class="cut c-${r[0]}">${backdrop(r[0])}${r[1]}</div>` : ''; return !!r; }
+function stage(e) { const f = SC[e.k]; let r = null; try { r = f && f(e); } catch (x) { console.warn(e.k, x.message); } $('stage').hidden = !r; $('stage').innerHTML = r ? `<div class="cut c-${r[0]}">${backdrop(r[0])}${clouds(r[0])}${r[1]}</div>` : ''; return !!r; }
 
 // ---------- "the tuyul is acting strange…" ----------
 let chgT = [];
@@ -3347,6 +3374,42 @@ function showChange(e) {
   at(t, () => { pic1.className = 'shade'; pic1.innerHTML = tuyulPic(from); box.classList.add('hold'); }); at(t + 900, () => { $('chgFlash').style.animation = 'flash .6s'; reveal(); });
 }
 
+// ===== Show effects: tumbling dice, card cut-in, bursts on the map, the final ceremony =====
+Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bought: 'お買い上げ！' });
+Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bought: 'Terbeli!' });
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const FACE = { 1: [0, 0], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0], 6: [0, 180] }; // how to turn the cube so that this number looks at you
+const cube3 = () => `<div class="d3"><div class="d3s"></div><div class="d3b"><div class="d3t"><div class="d3c">${[1, 2, 3, 4, 5, 6].map((n) => `<b class="f${n}">${Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="p"' : ''}></i>`).join('')}</b>`).join('')}</div></div></div></div>`;
+function rollFx(wait = 0) {
+  if (reduced()) return; busy = true; const el = $('diceFx'), fin = S.dice.slice(), n = fin.length;
+  setTimeout(() => {
+    el.hidden = false; el.className = 'fx n' + Math.min(n, 5); el.innerHTML = `<div class="d3row">${fin.map(cube3).join('')}</div><div class="d3sum">${n > 1 ? esc(txt('sumIs', [fin.reduce((a, b) => a + b, 0)])) : ''}</div>`;
+    [...el.querySelectorAll('.d3')].forEach((d, i) => {
+      const [fx, fy] = FACE[fin[i]], sx = Math.random() < 0.5 ? -1 : 1, o = { duration: 860 + i * 90, fill: 'both' }, from = (i - (n - 1) / 2) * 60 + sx * 170;
+      d.querySelector('.d3c').animate([{ transform: `rotateX(${fx + 720 + Math.random() * 200}deg) rotateY(${fy - sx * (640 + Math.random() * 200)}deg)` }, { transform: `rotateX(${fx}deg) rotateY(${fy}deg)` }], { ...o, easing: 'cubic-bezier(.12,.62,.3,1)' });
+      d.querySelector('.d3b').animate([{ transform: 'translateY(-420px)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translateY(0)', offset: 0.38, easing: 'cubic-bezier(.2,.5,.5,1)' }, { transform: 'translateY(-92px)', offset: 0.58, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'translateY(0)', offset: 0.76, easing: 'cubic-bezier(.2,.5,.5,1)' }, { transform: 'translateY(-20px)', offset: 0.88, easing: 'ease-in' }, { transform: 'translateY(0)' }], o);
+      d.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { ...o, easing: 'cubic-bezier(.2,.6,.3,1)' });
+      d.querySelector('.d3s').animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 0.3, transform: 'scale(1)', offset: 0.38 }, { opacity: 0.12, transform: 'scale(1.5)', offset: 0.58 }, { opacity: 0.3, transform: 'scale(1)', offset: 0.76 }, { opacity: 0.3, transform: 'scale(1)' }], o);
+    });
+    const end = 860 + (n - 1) * 90; setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 700 : 520));
+  }, wait);
+}
+// the card that is used flies in front of everybody
+let cutT = 0;
+function cutin(k, who) {
+  if (reduced() || !k || (ON && (ON.replaying || ON.late > 2))) return 0; const el = $('cutFx'); clearTimeout(cutT);
+  el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${CARD_IC[k]}</span><b>${esc(cardName(k))}</b></div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
+}
+// bursts on the map: coins, stars, red puffs
+const bursts = []; const burst = (id, kind, n = 14) => { if (reduced()) return; const p = wpos(id); if (p) { bursts.push({ x: p[0], y: p[1], t: performance.now(), kind, n, s: Math.random() * 99 }); redraw(); } };
+function drawBursts(g, now) {
+  for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i], t = (now - b.t) / 950; if (t > 1) { bursts.splice(i, 1); continue; } if (t < 0) continue;
+    g.globalAlpha = Math.max(0, 0.8 - t * 1.3); g.strokeStyle = b.kind === 'red' ? '#ff6a4a' : '#ffe27a'; g.lineWidth = 7 * (1 - t); g.beginPath(); g.ellipse(b.x, b.y + 4, 20 + t * 90, 12 + t * 46, 0, 0, 7); g.stroke(); g.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
+    for (let k = 0; k < b.n; k++) { const a = rndAt(k + b.s, 3) * 6.283, v = 50 + rndAt(k, b.s) * 80, x = b.x + Math.cos(a) * v * t, y = b.y - 20 + Math.sin(a) * v * 0.45 * t - (115 + rndAt(b.s, k) * 60) * t + 190 * t * t, r = 7;
+      if (b.kind === 'star') { g.fillStyle = ['#ffe27a', '#fff', '#ff9ab0', '#8fdcee'][k % 4]; star4(g, x, y, 10); } else if (b.kind === 'red') { g.fillStyle = k % 2 ? '#e2503f' : '#8f2417'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
+      else { const w = Math.abs(Math.cos(t * 14 + k)); g.fillStyle = '#c98d10'; g.beginPath(); g.ellipse(x, y + 1.6, r * (0.25 + w * 0.75), r, 0, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(x, y, r * (0.2 + w * 0.7), r * 0.92, 0, 0, 7); g.fill(); g.fillStyle = '#fff3b0'; g.beginPath(); g.ellipse(x - w * 1.5, y - 2, r * 0.25 * w, r * 0.4, 0, 0, 7); g.fill(); } }
+    g.globalAlpha = 1; }
+}
 // ===== Screen for phones: Momotetsu-like commands (card / dice / more), direction pad, message window =====
 Object.assign(TX.ja, { cCard: 'カード', cDice: 'サイコロ', cMore: 'その他', cFly: '飛行機に乗る', all: '全体', here: '現在地', left: 'あと', sqs: 'マス', can: 'いけるかな', bk: '戻る', stopHere: 'ここに止まる', bulk: (a) => `まとめ買い ${a}`, fin: '買い物を終える', nextT: 'つぎへ', wait: (n) => `${n} の番です`, nextDest: 'つぎの目的地は…', destIs: (c) => `${c}！`, myInfo: '社長の情報', hist: 'できごと', walkQ: '進む方向を選んでね', canQ: '光っている駅やマスをタップ', myCards: '手持ちカード', cardRule: 'サイコロの前に1枚だけ使えます', used: 'このターンはもう使いました', bought: (n) => `${n}が買い物中…`, rolling: 'サイコロを振っています…', boss: (n) => `${n}社長の番です！`, farL: 'あと', noMoney: 'お金が足りません', legend: 'マスの見方', view: 'この駅の物件' });
 Object.assign(TX.id, { cCard: 'Kartu', cDice: 'Dadu', cMore: 'Lainnya', cFly: 'Naik pesawat', all: 'Peta', here: 'Posisi', left: 'Sisa', sqs: 'petak', can: 'Bisa ke mana?', bk: 'Mundur', stopHere: 'Berhenti di sini', bulk: (a) => `Borong ${a}`, fin: 'Selesai belanja', nextT: 'Lanjut', wait: (n) => `Giliran ${n}`, nextDest: 'Tujuan berikutnya…', destIs: (c) => `${c}!`, myInfo: 'Info pemain', hist: 'Kejadian', walkQ: 'Pilih arah jalan', canQ: 'Ketuk petak yang menyala', myCards: 'Kartumu', cardRule: 'Pakai 1 kartu sebelum lempar dadu', used: 'Giliran ini sudah pakai kartu', bought: (n) => `${n} sedang belanja…`, rolling: 'Dadu dilempar…', boss: (n) => `Giliran Bos ${n}!`, farL: 'Sisa', noMoney: 'Uang tidak cukup', legend: 'Arti petak', view: 'Properti di sini' });
@@ -3375,18 +3438,22 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false;
-  if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx();
+  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
+  if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
+  if (a.type === 'BUY' || a.type === 'UPGRADE') { burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
   if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; q.push({ k: '_settle' }); }
   if (S.dest !== pd && S.phase !== 'over') q.push({ k: '_dest', city: S.dest });
   if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
+  if (S.phase === 'over' && pp !== 'over') q.push({ k: '_over' });
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
   if (a.type === 'FLY' || (a.type === 'HELI' && a.to)) NEXT_FLY[pc] = 'heli';
   render();
   if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || a.type === 'HELI' || S.phase === 'landed' || S.phase === 'done') follow(S.players[S.cur].pos, a.type === 'STEP');
   if (a.type === 'TARGET') follow(S.players[a.pl].pos);
-  showNews();
+  if (cut && newsQ.length) setTimeout(showNews, cut); else showNews();
 }
 
 // ---------- moving ----------
@@ -3540,7 +3607,7 @@ function pickLook(cur, taken, cb) {
   draw();
 }
 function renderSetup() {
-  if (!$('titleArt').firstChild) $('titleArt').innerHTML = pimg(`<rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(300 92) scale(.52)">${Art.komo()}</g><g transform="translate(138 80) scale(.62)">${Art.station('jakarta')}</g><g transform="translate(222 95) scale(.98)">${Art.vehicle('kereta', COLS[0])}</g>`, [0, 0, 440, 112], 440, 112, 'display:block;width:100%;height:auto;border-radius:16px');
+  if (!$('titleArt').firstChild) $('titleArt').innerHTML = pimg(`<rect width="440" height="112" rx="16" fill="#79d3d3"/><path d="M0 84Q60 58 130 74T300 66T440 78V112H0Z" fill="#8ccf6e"/><path d="M0 98H440" stroke="#a58d73" stroke-width="11"/><path d="M0 98H440" stroke="#a5764e" stroke-width="8" stroke-dasharray="4 7"/><path d="M0 95.500H440M0 100.500H440" stroke="#66747c" stroke-width="1.600"/><g transform="translate(66 84) scale(.72)">${Art.station('borobudur')}</g><g transform="translate(356 82) scale(.82)">${Art.volcano()}</g><g transform="translate(404 92)">${Art.palm(0, 0)}</g><g transform="translate(300 92) scale(.52)">${Art.komo()}</g><g transform="translate(138 80) scale(.62)">${Art.station('jakarta')}</g>`, [0, 0, 440, 112], 440, 112, 'display:block;width:100%;height:auto;border-radius:16px') + `<div class="tt">${pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 84, 64, 'display:block')}</div><div class="tp">${pimg(Art.plane(COLS[1]), [-44, -36, 88, 66], 44, 33, 'display:block')}</div>`;
   $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
@@ -3559,10 +3626,6 @@ function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', i
 $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
 
 // ---------- effects ----------
-function rollFx() {
-  if (reduced()) return; busy = true; const el = $('diceFx'), fin = S.dice; let k = 0; el.hidden = false; el.className = 'fx go'; const show = (d) => (el.innerHTML = d.map((x) => I.die(x)).join('')); show(fin.map(() => 1 + Math.floor(Math.random() * 6)));
-  const t = setInterval(() => { if (++k > 7) { clearInterval(t); el.className = 'fx'; show(fin); setTimeout(() => { el.hidden = true; busy = false; render(); }, 620); } else show(fin.map(() => 1 + Math.floor(Math.random() * 6))); }, 90);
-}
 let turnT = 0;
 function turnFx() { const el = $('turnFx'); el.innerHTML = `<div style="background:${pcol(S.cur)}">${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1230); }
 
@@ -3590,7 +3653,7 @@ let talkAt = 0;
 function talk(e, picHtml, a, b, sub) {
   talkAt = performance.now(); const has = stage(e), mine = ctrlMe();
   openModal(`${has ? '' : `<div class="pic">${picHtml}</div>`}<div style="flex:1;${has ? 'text-align:center' : ''}"><h2>${a}</h2>${b ? `<p>${b}</p>` : ''}${sub || ''}</div><span class="nx">${mine ? `${tx('nextT')} ▼` : esc(txt('tapWait', [ON && S.players[ON.order.indexOf(ON.ctrl)] ? S.players[ON.order.indexOf(ON.ctrl)].name : '']))}</span>`, 'talk');
-  if (has) { const m = $('modalBody'), low = m.getBoundingClientRect().bottom; $('stage').style.bottom = Math.min(window.innerHeight * 0.62, window.innerHeight - low + m.offsetHeight + 8) + 'px'; } // the picture sits right on top of the message
+  if (has) { $('stage').style.bottom = `calc(${Math.min(window.innerHeight * 0.6, $('modalBody').offsetHeight + 24)}px + env(safe-area-inset-bottom))`; } // the picture sits right on top of the message
   gate(e);
 }
 // viewers: the message closes when the acting player taps; if it is already gone there, show it briefly
@@ -3601,6 +3664,7 @@ function showNews() {
   if (!newsQ.length) { if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
+  if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
   if (e.k === '_settle') { showSettlement(); return gate(e); }
   if (e.k === 'tChange') { nowId = e.id; e.auto = !ctrlMe() && (e.id <= (ON.adv || 0)); showChange(e); if (!ctrlMe() && !e.auto) gate(e); return; }
   if (e.k === '_dest') { follow(e.city); return talk(e, '', `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
@@ -3611,7 +3675,7 @@ function showNews() {
 function showSettlement() {
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]), max = Math.max(1, ...now.assets);
   openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
-    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div style="width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
+    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
 const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span>${CARD_IC[e.p.card]} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met
@@ -3713,7 +3777,7 @@ const tutSteps = () => { const T = (ja, id) => (lang === 'id' ? id : ja), idle =
   { when: () => idle() && S.phase === 'choose', sel: () => `.dirs [data-go="${S.players[1].pos}"]`, ok: (a) => a.type === 'STEP' && a.to === ayu(), done: () => S.walk && S.walk.path.length > 1, t: T(`${tutRival()}がいる方へ進もう！`, `Jalan ke arah ${tutRival()}!`) },
   { when: () => idle() && S.phase === 'choose', sel: () => (E.mustStop(S) ? '#bStop' : '.dirs'), ok: (a) => a.type === 'STEP' || a.type === 'STOP' || a.type === 'MOVE', done: () => S.phase !== 'choose', t: T('通りすぎた！ 残りは好きな方へ進んで、止まろう。', 'Sudah lewat! Sisa langkahnya bebas, lalu berhenti.') },
   { next: 1, when: idle, pic: 2, t: T('押しつけ成功！<br>トゥユルは長くいると<b>「トゥユル王」</b>に変身することも。大金やお店を奪う、とても怖いやつだよ。', 'Berhasil!<br>Kalau lama dibiarkan, tuyul bisa jadi <b>Raja Tuyul</b>. Dia merampas banyak uang dan usaha!') },
-  { end: 1, when: idle, pic: 'guide', t: T('最後の年が終わったとき、<b>お金とお店の合計</b>が一番多い人の勝ち。<br>さあ、本番だ！', 'Saat tahun terakhir selesai, pemain dengan <b>total uang + usaha</b> terbanyak menang.<br>Sekarang main sungguhan!') },
+  { end: 1, when: idle, pic: 'guide', t: T('最後の年が終わったとき、<b>お金とお店の合計</b>が一番多い人の勝ち。<br>駅では土地の人たちにも出会えるよ。さあ、本番だ！', 'Saat tahun terakhir selesai, pemain dengan <b>total uang + usaha</b> terbanyak menang.<br>Di stasiun kamu juga bisa bertemu warga setempat. Sekarang main sungguhan!') },
 ]; };
 function tutScene2() { // second scene: standing at Puncak, a rival next door
   const s = E.newGame({ names: [txt('you') || 'P1', tutRival()], seed: 5, looks: TUT.looks, years: 1 }); s.owners = { ...S.owners }; s.players[0].pos = tutGoal(); s.players[0].cash = 3600; s.players[0].cards = ['langganan', 'pindah']; s.players[1].pos = tutNeighbour(); s.dest = tutDest2(); s.noMeet = true; s.month = 5; s.news = [];

@@ -38,7 +38,7 @@ function lifeUnder(g, now, V) { // things on the water and the ground: below the
 }
 const star4 = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.32 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
 function lifeOver(g, now, V) { // things in the air: above the trains
-  if (reduced()) return; const W = lifeWorld(), [x0, y0, x1, y1] = V, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
+  if (reduced()) return; drawBursts(g, now); const W = lifeWorld(), [x0, y0, x1, y1] = V, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
   // puffs behind a running train
   for (let i = puffs.length - 1; i >= 0; i--) { const f = puffs[i], t = (now - f.t) / 620; if (t > 1) { puffs.splice(i, 1); continue; } g.globalAlpha = (1 - t) * 0.8; g.fillStyle = f.c || '#fff'; g.beginPath(); g.arc(f.x + f.dx * t, f.y - 18 * t, f.r * (0.6 + t), 0, 7); g.fill(); } g.globalAlpha = 1;
   // smoke from the volcanoes

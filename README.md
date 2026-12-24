@@ -17,7 +17,9 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 - `src/database.rules.json` … Firebase Realtime Database のセキュリティルール
 
 ### 新しい画面（確認版） https://natsuki1003.github.io/nusantara-railway/next/
-- `next/index.html` … スマホ優先の新しい画面（build.py が同時に生成）
-- `src/art.js` … ゲームの絵（全部コードで描画）／ `src/map.js` … 地図の描画とカメラ
-- `src/next.html` / `src/next.js` … 画面の見た目と操作 ／ `src/text.js` … 日本語・インドネシア語の文章
-- `src/data_feat_id.js` … 駅の一言紹介（インドネシア語）
+`python3 build.py` で `next/index.html` を生成（本番の `index.html` は、切り替えるまで旧版のまま固定）。
+- `src/next.html` / `src/next.js` … 画面の見た目と操作 ／ `src/map.js` … 地図の描画とカメラ
+- `src/art.js` … ゲームの絵（全部コードで描画）／ `src/paint.js` … 絵の仕上げ（陰影・輪郭・質感）／ `src/scenes.js` … できごとの場面と変身の演出
+- `src/tutorial.js` … 2〜3分の遊び方体験
+- `src/text.js` / `src/text2.js` / `src/data_feat_id.js` … 日本語・インドネシア語の文章
+- テスト用URL：`?net=local`（サーバーなしで2画面対戦）、`?as=2`（同じブラウザーで2人目として参加）

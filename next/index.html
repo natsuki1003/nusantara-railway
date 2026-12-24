@@ -2378,9 +2378,10 @@ function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 
 const seaCol = () => (S && E.isRainy(S.month) ? ['#3a9aa8', '#6fc9cc', '#7cc3c8'] : ['#3fa9b8', '#79d3d3', '#8adada']);
 function landCol(L) { const rainy = S && E.isRainy(S.month); return L.dry ? (rainy ? '#a9c96a' : '#cfc56e') : L.lush ? (rainy ? '#6fb863' : '#7cc168') : rainy ? '#7cc66a' : '#9bd070'; }
 function label(g, x, y, t, bg, fg, k = 1, fs = 13) { g.font = `800 ${fs * k}px "M PLUS Rounded 1c",sans-serif`; const w = g.measureText(t).width + 14 * k, h = (fs + 7) * k; g.fillStyle = bg; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 0.5 * k); return w; }
-function frame(now) {
+function frame() {
+  const now = performance.now(); // not the frame's own time: after a hidden tab it can be older than the start of a movement
   raf = 0; let more = false;
-  if (camTo) { const p = Math.min(1, (now - camTo.t0) / camTo.ms), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
+  if (camTo) { const p = Math.max(0, Math.min(1, (now - camTo.t0) / camTo.ms)), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
   for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 70 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)

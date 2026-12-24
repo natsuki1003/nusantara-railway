@@ -12,14 +12,16 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 - `index.html` … 公開されるゲーム本体（`python3 build.py` で src/ から生成）
 - `src/engine.js` … ルール（UIなし・同じ操作なら必ず同じ結果）
 - `src/data_content.js` … 物件・ご当地イベント・お祭り
-- `src/data_map.js` … マップ（`meshgen/gen_mesh3.py` で生成）
+- `src/data_map.js` … インドネシア全国のマップ・334駅（`python3 meshgen/gen_map4.py 10` で生成。島の形・海の航路・密度はこのファイルで調整）
+- `src/data_new.js` … 追加した駅の物件・できごとと、出会える土地の人たち89組（`python3 meshgen/gen_data.py` で生成。元の文章は `meshgen/st_new*.txt` `people.txt` `festivals.txt`）
 - `src/ui.html` / `src/online.js` … 画面とオンライン対戦
 - `src/database.rules.json` … Firebase Realtime Database のセキュリティルール
 
 ### 新しい画面（確認版） https://natsuki1003.github.io/nusantara-railway/next/
 `python3 build.py` で `next/index.html` を生成（本番の `index.html` は、切り替えるまで旧版のまま固定）。
 - `src/next.html` / `src/next.js` … 画面の見た目と操作 ／ `src/map.js` … 地図の描画とカメラ
-- `src/art.js` … ゲームの絵（全部コードで描画）／ `src/paint.js` … 絵の仕上げ（陰影・輪郭・質感）／ `src/scenes.js` … できごとの場面と変身の演出
+- `src/art.js` / `src/art2.js` … ゲームの絵（全部コードで描画。art2 は動物・伝統家屋・新しい駅・土地の人たち）
+- `src/life.js` … 地図の上の動き（船・飛行機・鳥・イルカ・雲・火山の煙）／ `src/fx.js` … サイコロ・カード・コインなどの演出／ `src/paint.js` … 絵の仕上げ（陰影・輪郭・質感）／ `src/scenes.js` … できごとの場面と変身の演出
 - `src/tutorial.js` … 2〜3分の遊び方体験
-- `src/text.js` / `src/text2.js` / `src/data_feat_id.js` … 日本語・インドネシア語の文章
+- `src/text.js` / `src/text2.js` / `src/text3.js` / `src/data_feat_id.js` … 日本語・インドネシア語の文章
 - テスト用URL：`?net=local`（サーバーなしで2画面対戦）、`?as=2`（同じブラウザーで2人目として参加）

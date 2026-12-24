@@ -14,7 +14,7 @@ function sprite(key, make) { // make() -> [svg, x, y, w, h]
   let s = SPR.get(key);
   if (!s) {
     const m = make(), q = Math.min(3.4, view.dpr * 1.35); s = { x: m[1], y: m[2], w: m[3], h: m[4], c: null }; SPR.set(key, s);
-    PAINT.render(m, q, key === 'fest').then((c) => { s.c = c; spriteGen++; redraw(); }).catch(() => {});
+    PAINT.render(m, q, key === 'fest' || key === 'reef').then((c) => { s.c = c; spriteGen++; redraw(); }).catch(() => {});
   }
   return s;
 }

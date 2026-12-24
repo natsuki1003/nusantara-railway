@@ -287,9 +287,9 @@ Object.assign(Art0, { folk, propArt });
 // tiny islets and coral reefs that make the open sea less empty
 const ring = (a, b) => E(0, 2, a + 9, b + 5, '#79d3d3', 0, 0.55) + E(0, 1, a + 4, b + 2, '#a9e6e0', 0, 0.7);
 Object.assign(Art0.decor, {
-  islet1: [ring(34, 15) + E(0, 2, 34, 14, '#c9a06a') + E(0, 0, 34, 14, '#f6e2b0') + E(-3, -2, 24, 9, '#8fce6a') + palm(-10, -2, 0.8) + palm(8, -3, 0.95) + palm(18, 1, 0.6), -48, -36, 96, 60],
-  islet2: [ring(30, 13) + rock(-6, 2, 1.25, '#a9b0a8') + rock(16, 5, 0.75, '#b9beb4') + ball(-9, -22, 7, '#5fae5a') + ball(1, -24, 6, '#7cc66a'), -44, -36, 88, 58],
-  islet3: [ring(30, 12) + E(0, 1, 30, 11, '#f6e2b0') + E(-4, -1, 20, 6, '#fbeec8') + umbrella(4, 0, 0.55, '#3f7fe0') + E(-16, 3, 4, 2, '#e98a74'), -44, -26, 88, 48],
+  islet1: [E(0, 2, 34, 14, '#c9a06a') + E(0, 0, 34, 14, '#f6e2b0') + E(-3, -2, 24, 9, '#8fce6a') + palm(-10, -2, 0.8) + palm(8, -3, 0.95) + palm(18, 1, 0.6), -48, -36, 96, 60],
+  islet2: [rock(-6, 2, 1.25, '#a9b0a8') + rock(16, 5, 0.75, '#b9beb4') + ball(-9, -22, 7, '#5fae5a') + ball(1, -24, 6, '#7cc66a'), -44, -36, 88, 58],
+  islet3: [E(0, 1, 30, 11, '#f6e2b0') + E(-4, -1, 20, 6, '#fbeec8') + umbrella(4, 0, 0.55, '#3f7fe0') + E(-16, 3, 4, 2, '#e98a74'), -44, -26, 88, 48],
   reef: [E(0, 0, 46, 20, '#6fd0cc', 0, 0.55) + E(-6, 1, 32, 13, '#a3e6dc', 0, 0.55) + [[-24, 2, '#e98a74'], [-8, -5, '#e0659a'], [8, 4, '#f0b52c'], [22, -3, '#e98a74'], [0, 9, '#8f6ad0']].map(([x, y, c]) => coral(x, y + 4, c, 0.32)).join('') + fish(12, -8, 0.22, '#ffd23f'), -50, -24, 100, 48],
 });
 Object.assign(Art0, { houses: HS });

@@ -37,7 +37,7 @@ function world() {
       const o = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.floor(d / 95); o.push(p); for (let j = 1; j < m; j++) { const t = j / m, r = (rndAt(p[0] + j, p[1]) - 0.5) * 26; o.push([p[0] + (q[0] - p[0]) * t - (q[1] - p[1]) / d * r, p[1] + (q[1] - p[1]) * t + (q[0] - p[0]) / d * r]); } }); pts = o;
     }
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    return { k, pts, path: smoothPath(pts), dry: /lombok|sumbawa|flores|komodo|padar|moyo/.test(k), lush: /kalimantan|sumatra|bangka|belitung/.test(k), box: [Math.min(...xs) - 60, Math.min(...ys) - 60, Math.max(...xs) + 60, Math.max(...ys) + 60] };
+    return { k, pts, path: smoothPath(pts), dry: /lombok|sumbawa|flores|sumba|timor|komodo|padar|rinca|moyo|satonda|rote|sabu|alor|lembata|adonara|tanimbar/.test(k), lush: /kalimantan|sumatra|bangka|belitung|papua|sulawesi|halmahera|seram|buru|nias|mentawai|yapen/.test(k), box: [Math.min(...xs) - 60, Math.min(...ys) - 60, Math.max(...xs) + 60, Math.max(...ys) + 60] };
   });
   const seaN = new Set(Object.keys(P).filter((id) => !B.nodes[id].air)); B.edges.forEach((e) => { if (e.mode !== 'sea') { seaN.delete(e.a); seaN.delete(e.b); } }); B.cities.forEach((c) => seaN.delete(c));
   const seg = B.edges.map((e) => ({ a: P[e.a], b: P[e.b], sea: e.mode === 'sea', air: e.mode === 'air' }));
@@ -52,15 +52,16 @@ function world() {
     const cand = [[44, -20, 0], [-44, -20, 0], [46, 26, 6], [-46, 26, 6], [0, -42, 14], [58, 0, 10], [-58, 0, 10]]; let best = null, bs = -1e9;
     for (const [dx, dy, pen] of cand) { let m = 70; for (const q of near) { const vx = q.b[0] - q.a[0], vy = q.b[1] - q.a[1], t = Math.max(0, Math.min(1, ((x + dx - q.a[0]) * vx + (y + dy - 12 - q.a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(x + dx - q.a[0] - vx * t, (y + dy - 12 - q.a[1] - vy * t) * 1.2)); } if (m - pen > bs) { bs = m - pen; best = [dx, dy]; } } spot[c] = best; });
   const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P));
-  const clear = (x, y, d) => taken.every((q) => Math.hypot(q[0] - x, (q[1] - y) * 1.25) > d);
+  const tg = {}, tk = (x, y) => Math.floor(x / 120) + ',' + Math.floor(y / 120), take = (q) => (tg[tk(q[0], q[1])] = tg[tk(q[0], q[1])] || []).push(q); taken.forEach(take);
+  const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
   const decor = [];
   // local goods around every station
   B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
     for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
-      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); taken.push([x, y]); k++; } });
+      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
   for (const L of isl) {
-    if (L.k.startsWith('tiny')) continue;
+    const tn = L.k.startsWith('tiny');
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
       const a = rndAt(x, y), b = rndAt(y, x + 7), X = x + a * 44, Y = y + b * 38, r = rndAt(x + 3, y + 5);
       if (!inside(X, Y, L.pts) || !inside(X, Y + 14, L.pts) || !inside(X - 26, Y, L.pts) || !inside(X + 26, Y, L.pts)) continue;
@@ -68,6 +69,7 @@ function world() {
       if (L.dry) k = r < 0.42 ? 'tree3' : r < 0.55 ? 'tree2' : r < 0.72 ? 'palm' : r < 0.8 ? 'rock' : null;
       if (L.lush) k = r < 0.6 ? 'tree' : r < 0.86 ? 'pine' : r < 0.96 ? 'tree2' : null;
       if (r > 0.93 && !L.lush && !L.dry && free(X, Y, 62)) k = 'paddy'; else if (r > 0.965 && free(X, Y, 66)) k = rndAt(x, 9) > 0.5 ? 'mt' : 'volcano';
+      if (tn) k = k && !/paddy|mt|volcano|pine|rock/.test(k) ? (r < 0.4 ? 'palm' : 'tree2') : null;
       if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
@@ -113,9 +115,10 @@ function frame() {
   for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 70 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
-  if (dirty && cam && view.w) { dirty = false; draw(now); }
-  if (more && !raf) { if (camTo || fxList.length || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, 70); }
+  if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
+  if (more && !raf) { if (camTo || fxList.length || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
 }
+let cost = 5; // how long one picture takes (ms): slow phones get fewer pictures while nothing moves
 const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));
 // everything that stands still is drawn once into a picture a little larger than the screen; moving the map only moves that picture
 function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture (px)
@@ -129,7 +132,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
   g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
   if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
-  g.strokeStyle = '#eafcfb'; g.lineWidth = far ? 7 : 5; g.setLineDash([0.1, far ? 18 : 12]); line(sea); g.setLineDash([]);
+  g.strokeStyle = '#eafcfb'; g.lineWidth = far ? Math.max(7, 0.7 / z) : 5; g.setLineDash([0.1, far ? Math.max(18, 2.2 / z) : 12]); line(sea); g.setLineDash([]);
   if (!far) for (const [dy, c] of [[13, '#a9774e'], [9, '#b98659'], [5, '#cd9b6d']]) { g.fillStyle = c; g.save(); g.translate(0, dy); for (const L of isl) g.fill(L.path); g.restore(); }
   for (const L of isl) { g.fillStyle = landCol(L); g.fill(L.path); if (!far) { g.fillStyle = pat('grass'); g.fill(L.path); } }
   if (!far) { g.save(); for (const [lw, c] of [[34, 'rgba(255,240,170,.16)'], [20, 'rgba(255,236,170,.35)']]) { g.strokeStyle = c; g.lineWidth = lw; for (const L of isl) { g.save(); g.clip(L.path); g.stroke(L.path); g.restore(); } } g.restore(); }
@@ -137,7 +140,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
-  if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? 26 : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? 10 : 6; line(land); }
+  if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? Math.max(26, 1.7 / z) : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? Math.max(10, 0.6 / z) : 6; line(land); }
   else {
     g.strokeStyle = 'rgba(31,77,58,.2)'; g.lineWidth = 17; line(land, 7); g.strokeStyle = '#a58d73'; g.lineWidth = 16; line(land, 4); g.strokeStyle = '#e4d5bf'; line(land);
     g.lineCap = 'butt'; g.strokeStyle = '#a5764e'; g.lineWidth = 11; g.setLineDash([3.5, 5.5]); line(land); g.setLineDash([]);
@@ -162,7 +165,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
     if (kind === 0) { put(g, sprite(o.k, dkey(o.k)), o.x, o.y, o.s); continue; }
     if (kind === 1) {
       const [x, y] = w.P[o], dest = S && o === S.dest, own = S && E.isMonopoly(S, o) ? S.players[E.owner(S, o + ':0')] : null, col = own ? pcol(S.players.indexOf(own)) : null;
-      if (far) { const r = dest ? 34 : 24; g.fillStyle = dest ? '#e2503f' : '#22413c'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); g.fillStyle = col || (dest ? '#ffe27a' : '#fffdf8'); g.beginPath(); g.ellipse(x, y, r - 7, r * 0.8 - 6, 0, 0, 7); g.fill(); if (z > 0.3) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 6, 0.8); }
+      if (far) { const r = dest ? Math.max(34, 4 / z) : Math.max(24, 1.35 / z); g.fillStyle = dest ? '#e2503f' : '#22413c'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); g.fillStyle = col || (dest ? '#ffe27a' : '#fffdf8'); g.beginPath(); g.ellipse(x, y, r * 0.7, r * 0.55, 0, 0, 7); g.fill(); if (z > 0.3) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 6, 0.8); }
       else {
         const sp = w.spot[o]; if (sp[1] < 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
         g.fillStyle = 'rgba(31,77,58,.2)'; g.beginPath(); g.ellipse(x + 4, y + 9, 27, 15, 0, 0, 7); g.fill();
@@ -177,7 +180,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
     }
     if (kind === 3) { put(g, sprite('goat', () => [Art.goat(), -26, -42, 72, 50]), w.P[o][0], w.P[o][1] + 2, far ? 2 : 1); continue; }
   }
-  if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy]) => { const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
+  if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy, lv]) => { if (z < 0.035 ? !lv : lv === 2) return; const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
 }
 const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
 function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
@@ -214,6 +217,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
+  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
@@ -222,9 +226,10 @@ function draw(now) {
     const c = pcol(o), v = pveh(o), airN = w.B.nodes[t.at] && w.B.nodes[t.at].air;
     if (airN || t.fly) put(g, t.fly === 'heli' ? sprite('heli_' + c, () => [Art.heli(c), -46, -40, 96, 66]) : sprite('plane_' + c, () => [Art.plane(c), -44, -36, 88, 66]), t.x, t.y - 6 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 420 + o) * 2.5), s * 1.05);
     else if (w.seaN.has(t.at)) put(g, sprite('ship_' + c, () => [Art.boat(c, 1.25), -36, -32, 76, 58]), t.x, t.y + 4 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 500 + o) * 1.5), s); // on the sea it becomes a ferry
-    else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s); if (flip) g.restore(); }
+    else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s * (1 + (cur && !far && t.t0 === undefined && !reduced() ? Math.sin(now / 340) * 0.018 : 0))); if (t.t0 !== undefined && !far && !reduced() && (!t.pf || now - t.pf > 55)) { t.pf = now; puffs.push({ x: t.x + (t.left ? 34 : -34) + Math.random() * 8 - 4, y: t.y + 4, dx: t.left ? 16 : -16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); } if (flip) g.restore(); }
     if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
+  if (!far) lifeOver(g, now, V);
   // names on top
   if (!far || z > 0.24) for (const id of w.B.cities) { const [x, y] = w.P[id], dest = S && id === S.dest; if (!see(x, y)) continue;
     const small = far && !dest && !BIG.has(id); if (small) continue; const occ = tokens.some((t) => t.at === id), nk = far ? 0.62 / z : 1, dy = far ? 30 + 12 * nk : occ ? 36 : 29;
@@ -245,7 +250,7 @@ function drawArrow(g, k) {
   const cx = view.w / 2, cy = (t + b) / 2, a = Math.atan2(y - cy, x - cx), s = Math.min(Math.abs((x > cx ? r - cx : l - cx) / (Math.cos(a) || 1e-6)), Math.abs((y > cy ? b - cy : t - cy) / (Math.sin(a) || 1e-6))), X = cx + Math.cos(a) * s, Y = cy + Math.sin(a) * s;
   g.setTransform(k, 0, 0, k, X * k, Y * k); g.rotate(a); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(27, 0); g.lineTo(8, -15); g.lineTo(8, 15); g.fill(); g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill(); g.fillStyle = '#cf4231'; g.beginPath(); g.moveTo(22, 0); g.lineTo(8, -10); g.lineTo(8, 10); g.fill(); g.beginPath(); g.arc(0, 0, 14.5, 0, 7); g.fill(); g.rotate(-a); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? 4 : 9; g.lineTo(Math.cos(q) * R, Math.sin(q) * R); } g.fill();
 }
-const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'malang', 'bali', 'mataram', 'labuanbajo', 'maumere', 'palembang', 'lampung', 'pontianak', 'banjarmasin', 'belitung', 'bima', 'banyuwangi', 'cirebon']);
+const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'malang', 'bali', 'mataram', 'labuanbajo', 'maumere', 'palembang', 'lampung', 'pontianak', 'banjarmasin', 'belitung', 'bima', 'banyuwangi', 'cirebon', 'aceh', 'medan', 'padang', 'pekanbaru', 'batam', 'balikpapan', 'samarinda', 'tarakan', 'makassar', 'palu', 'manado', 'kendari', 'gorontalo', 'ternate', 'ambon', 'sorong', 'jayapura', 'merauke', 'kupang', 'waingapu', 'wamena', 'timika', 'kei']);
 function floatText(pi, t, c) { const k = tokens[pi]; if (k) { fxList.push({ t, c, x: k.x, y: k.y, t0: performance.now(), ms: 1500 }); redraw(); } }
 const NEXT_FLY = []; // 'heli' = the next long jump of that player is by helicopter
 function renderMap() { // trains glide to where the rules say they are
@@ -255,4 +260,4 @@ function renderMap() { // trains glide to where the rules say they are
     if (t.tx !== tx1 || t.ty !== ty1) { const d = Math.hypot(tx1 - t.x, ty1 - t.y); const nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (Math.abs(tx1 - t.x) > 12) t.left = tx1 < t.x; Object.assign(t, { fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: d > 330, fly: nx, t0: performance.now(), ms: nx ? 1500 : d > 330 ? 900 : 190 }); }
   }); tokens.length = S.players.length; redraw();
 }
-const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1], ['java', 'ジャワ', 'Jawa', 1], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', 1]];
+const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1, 1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1, 1], ['java', 'ジャワ', 'Jawa', 1, 1], ['sulawesi', 'スラウェシ', 'Sulawesi', -1, 1], ['papua', 'パプア', 'Papua', -1, 1], ['seram', 'マルク', 'Maluku', 1, 1], ['sumba', 'ヌサトゥンガラ', 'Nusa Tenggara', 1, 2], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', -1], ['sumba', 'スンバ', 'Sumba', 1], ['timor', 'ティモール', 'Timor', 1], ['halmahera', 'ハルマヘラ', 'Halmahera', -1], ['bangka', 'バンカ', 'Bangka', -1], ['belitung', 'ブリトゥン', 'Belitung', 1], ['madura', 'マドゥラ', 'Madura', -1]];

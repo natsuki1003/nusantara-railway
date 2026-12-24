@@ -3,6 +3,10 @@
 let TUT = null;
 Object.assign(TX.ja, { tutBtn: '🔰 遊び方を体験する（2〜3分）', tutSkip: 'はじめての人向け。見なくても遊べます', tutQuit: 'やめる', tutGo: 'ゲームを始める', tutAgain: 'もう一度', tutMenu: '🔰 遊び方を体験' });
 Object.assign(TX.id, { tutBtn: '🔰 Belajar sambil main (2–3 menit)', tutSkip: 'Untuk yang baru pertama kali. Boleh dilewati', tutQuit: 'Keluar', tutGo: 'Mulai main', tutAgain: 'Ulangi', tutMenu: '🔰 Belajar main' });
+// the scene is found on the map itself: a goal three squares from Jakarta, and a rival standing right next to it
+const tutGoal = (() => { let g = null; return () => { if (g) return g; const B = E.BOARDS.nusantara, d = E.distances(B, 'jakarta'), ok = (c) => d[c] === 3 && E.PROPS[c].some((_, i) => E.PROP[c + ':' + i].price <= 1000); g = ['puncak', 'bogor', 'depok', 'bekasi', 'karawang'].find(ok) || B.cities.filter(ok).sort()[0]; return g; }; })();
+const tutNeighbour = () => { const B = E.BOARDS.nusantara, a = B.adj[tutGoal()].filter((n) => !B.nodes[n].air && B.adj[n].length > 1); return a.find((n) => B.nodes[n].type === 'city') || a[0]; };
+const tutDest2 = () => { const B = E.BOARDS.nusantara, d = E.distances(B, tutGoal()); return d.bandung >= 4 ? 'bandung' : B.cities.filter((c) => d[c] >= 6 && d[c] <= 9).sort()[0]; };
 const tutRival = () => (lang === 'id' ? 'Ayu' : 'アユ');
 function tutSeed(sum, n) { for (let r = 1; r < 4000; r++) { const q = E.newGame({ names: ['a', 'b'], seed: 5, dice: n }); q.rng = r; const t = E.apply(q, { type: 'ROLL' }); if (t.dice.reduce((a, b) => a + b, 0) === sum && (n === 1 || t.dice[0] !== t.dice[1])) return r; } return 1; }
 const tutLegend = () => `<div class="tl">${[['plus', '💰'], ['minus', '💸'], ['card', '🃏'], ['event', '❓'], ['shop', '🛒'], ['heli', '🚁'], ['prize', '🎁']].map(([k, ic]) => `<div><i style="background:${SQ[k]}">${ic}</i><span>${esc(txt('lg.' + k).replace(/^.*?[＝=] ?/, ''))}</span></div>`).join('')}<div><i style="background:#2d66c4">🏠</i><span>${lang === 'id' ? 'stasiun, bisa beli usaha' : '駅。お店を買える'}</span></div></div>`;
@@ -13,7 +17,7 @@ const tutSteps = () => { const T = (ja, id) => (lang === 'id' ? id : ja), idle =
   { when: () => idle() && S.phase === 'start', sel: '#bRoll', ok: (a) => a.type === 'ROLL', done: () => S.phase === 'choose', t: T('まずは<b>サイコロ</b>を振ろう。', 'Ayo lempar <b>dadu</b>.') },
   { when: () => idle() && S.phase === 'choose', sel: '.dirs', ok: (a) => a.type === 'STEP', done: () => S.walk && S.walk.path.length > 1, t: T('<b>矢印</b>を押すと1マス進むよ。どれか押してみて！', 'Tekan <b>panah</b> untuk maju 1 petak. Coba salah satu!') },
   { when: () => idle() && S.phase === 'choose', sel: '#bCan', done: () => canMode, t: T('迷ったら<b>「いけるかな」</b>。止まれる場所が全部光るよ。', 'Bingung? Tekan <b>"Bisa ke mana?"</b>. Semua tempat berhenti akan menyala.') },
-  { when: () => idle() && S.phase === 'choose' && canMode, rect: () => { const w = wpos(S.dest), p = toScreen(w[0], w[1]); return { left: p[0] - 46, top: p[1] - 62, width: 92, height: 100 }; }, ok: (a) => a.type === 'RESTART' || (a.type === 'MOVE' && a.to === 'puncak'), done: () => S.phase === 'landed', t: T('<b>赤い⭐の駅</b>をタップ！<br>目的地には、ぴったりの数で止まるのがルール。', 'Ketuk <b>stasiun merah ⭐</b>!<br>Kamu harus berhenti pas di tujuan.') },
+  { when: () => idle() && S.phase === 'choose' && canMode, rect: () => { const w = wpos(S.dest), p = toScreen(w[0], w[1]); return { left: p[0] - 46, top: p[1] - 62, width: 92, height: 100 }; }, ok: (a) => a.type === 'RESTART' || (a.type === 'MOVE' && a.to === tutGoal()), done: () => S.phase === 'landed', t: T('<b>赤い⭐の駅</b>をタップ！<br>目的地には、ぴったりの数で止まるのがルール。', 'Ketuk <b>stasiun merah ⭐</b>!<br>Kamu harus berhenti pas di tujuan.') },
   { when: () => idle() && S.phase === 'landed', sel: '[data-buy]:not([disabled])', ok: (a) => a.type === 'BUY', done: () => Object.keys(S.owners).length > 0, t: T('一番乗り、おめでとう！<br>駅に止まると、その町の<b>お店を買える</b>。ひとつ買ってみよう。', 'Selamat, kamu yang pertama!<br>Di stasiun kamu bisa <b>beli usaha</b>. Coba beli satu.') },
   { next: 1, when: () => idle() && S.phase === 'landed', sel: '#act .sheet .item.own', t: T('お店は毎年3月に<b>利益</b>をくれるよ。同じ町のお店を全部買うと<b>「独占」で利益2倍</b>！', 'Tiap Maret usaha memberi <b>untung</b>. Beli semua usaha di satu kota = <b>monopoli, untung 2x</b>!') },
   { when: () => idle() && S.phase === 'landed', sel: '#bEnd', ok: (a) => a.type === 'END_TURN', done: () => S.phase !== 'landed', t: T('買い物が終わったら、ここを押して次の人の番へ。', 'Selesai belanja? Tekan ini, lalu giliran pemain lain.') },
@@ -30,14 +34,14 @@ const tutSteps = () => { const T = (ja, id) => (lang === 'id' ? id : ja), idle =
   { end: 1, when: idle, pic: 'guide', t: T('最後の年が終わったとき、<b>お金とお店の合計</b>が一番多い人の勝ち。<br>さあ、本番だ！', 'Saat tahun terakhir selesai, pemain dengan <b>total uang + usaha</b> terbanyak menang.<br>Sekarang main sungguhan!') },
 ]; };
 function tutScene2() { // second scene: standing at Puncak, a rival next door
-  const s = E.newGame({ names: [txt('you') || 'P1', tutRival()], seed: 5, looks: TUT.looks, years: 1 }); s.owners = { ...S.owners }; s.players[0].pos = 'puncak'; s.players[0].cash = 3600; s.players[0].cards = ['langganan', 'pindah']; s.players[1].pos = 'bogor'; s.dest = 'bandung'; s.month = 5; s.news = [];
-  s.rng = tutSeed2(s); S = s; newsQ = []; canMode = false; $('modal').hidden = true; $('stage').hidden = true; render(); follow('puncak');
+  const s = E.newGame({ names: [txt('you') || 'P1', tutRival()], seed: 5, looks: TUT.looks, years: 1 }); s.owners = { ...S.owners }; s.players[0].pos = tutGoal(); s.players[0].cash = 3600; s.players[0].cards = ['langganan', 'pindah']; s.players[1].pos = tutNeighbour(); s.dest = tutDest2(); s.noMeet = true; s.month = 5; s.news = [];
+  s.rng = tutSeed2(s); S = s; newsQ = []; canMode = false; $('modal').hidden = true; $('stage').hidden = true; render(); follow(tutGoal());
 }
 function tutSeed2(s) { for (let r = 1; r < 4000; r++) { const q = { ...s, rng: r }; const t = E.apply(q, { type: 'USE_CARD', card: 'langganan' }); const n = t.dice.reduce((a, b) => a + b, 0); if (n === 4 && t.dice[0] !== t.dice[1]) return r; } return 1; }
 TX.ja.you = 'きみ'; TX.id.you = 'Kamu';
 function startTutorial() {
   TUT = { i: 0, looks: [{ ...looks[0] }, { c: looks[0].c === 5 ? 2 : 5, v: 'angkot' }], shown: -1, t0: 0 };
-  S = E.newGame({ map: 'nusantara', names: [txt('you'), tutRival()], years: 1, dice: 1, seed: 5, looks: TUT.looks }); S.dest = 'puncak'; S.rng = tutSeed(3, 1);
+  S = E.newGame({ map: 'nusantara', names: [txt('you'), tutRival()], years: 1, dice: 1, seed: 5, looks: TUT.looks }); S.noMeet = true; S.dest = tutGoal(); S.rng = tutSeed(3, 1);
   shownSettle = 0; newsQ = []; $('modal').hidden = true; document.body.classList.add('tut'); TUT.steps = tutSteps(); TUT.lang = lang; begin(); TUT.iv = setInterval(tutTick, 90);
 }
 function endTutorial(again) {

@@ -45,7 +45,11 @@ const EVENTS = [
 // ---------- Content from data_content.js ----------
 const C = typeof module !== 'undefined' ? require('./data_content.js') : global.NUSA_CONTENT;
 const NM = typeof module !== 'undefined' ? require('./data_map.js') : global.NUSA_MAP;
-{ // the 141-station map is the only map: rebuild the city list from it
+const NEW = typeof module !== 'undefined' ? require('./data_new.js') : global.NUSA_NEW;
+for (const [id, d] of Object.entries(NEW.NEW_ST)) { C.PROPS_NUSANTARA[id] = d.p; C.LOCAL[id] = d.l; }
+C.FESTIVALS.push(...NEW.FEST);
+const PEOPLE = NEW.PEOPLE, PEOPLE_AT = {}; PEOPLE.forEach((g, i) => g.at.forEach((c) => (PEOPLE_AT[c] = i)));
+{ // the map file holds every station: build the city list from it
   NM.stations.forEach((s) => CITIES.push(Object.assign({ id: s.id, ja: s.ja, idn: s.idn, ic: s.ic, region: s.region }, C.CITY_PATCH[s.id] || {})));
   Object.assign(PROPS, C.PROPS_NUSANTARA);
 }
@@ -59,9 +63,12 @@ const HAND_MAX = 8;
 // Route: [from, to, mode, squares?]  squares omitted = generated from distance.
 // pos: [x, y, labelBelow?]
 const MAPS = {
-  nusantara: { ja: 'ジャワ・バリ・ヌサトゥンガラ（141駅）', idn: 'Jawa–Bali–Nusa Tenggara (141 stasiun)', start: 'jakarta' },
+  nusantara: { ja: `インドネシア全国（${NM.stations.length}駅）`, idn: `Seluruh Indonesia (${NM.stations.length} stasiun)`, start: 'jakarta' },
 };
 const ISLANDS = NM.islands;
+// Which part of the country the goals come from (the whole map can always be walked).
+const REG_AREA = (r) => (/^(ジャワ|バリ|ロンボク)/.test(r) ? 'jawa' : /^(スマトラ|バンカ|カリマンタン)/.test(r) ? 'barat' : 'timur');
+const AREAS = { all: { start: 'jakarta', of: () => true }, jawa: { start: 'jakarta', of: (a) => a === 'jawa' }, barat: { start: 'jakarta', of: (a) => a !== 'timur' }, timur: { start: 'makassar', of: (a) => a === 'timur' } };
 
 
 // ---------- Cards ----------
@@ -112,11 +119,11 @@ const CARD_KEYS = Object.keys(CARDS);
 // ---------- Big monthly events ----------
 // type: cityMult (income this year), tagMult, repair (owners pay % of value), cash (everyone +/-)
 const MONTH_EVENTS = [
-  { k: 'volcano', type: 'cityMult', mult: 0, cities: ['krakatau', 'bromo', 'kintamani', 'rinjani', 'dieng', 'lembang', 'ijen', 'kaliurang', 'kediri', 'lumajang', 'kuningan', 'garut', 'bajawa', 'kelimutu'],
+  { k: 'volcano', type: 'cityMult', mult: 0, cities: ['krakatau', 'bromo', 'kintamani', 'rinjani', 'dieng', 'lembang', 'ijen', 'kaliurang', 'kediri', 'lumajang', 'kuningan', 'garut', 'bajawa', 'kelimutu', 'berastagi', 'bukittinggi', 'kerinci', 'tomohon', 'sangihe', 'ternate', 'larantuka', 'lembata', 'karangasem', 'sape'],
     ja: (c) => `${c}の近くの火山が噴火！ 今年、${c}の物件は利益ゼロ`, idn: (c) => `Gunung dekat ${c} meletus! Tahun ini properti di ${c} tidak untung` },
-  { k: 'tourism', type: 'cityMult', mult: 2, cities: ['bali', 'labuanbajo', 'yogya', 'mataram', 'bandung', 'ubud', 'banyuwangi', 'solo', 'belitung', 'gili', 'nusapenida', 'komodo', 'karimunjawa', 'kelimutu', 'pangandaran', 'canggu', 'uluwatu', 'mandalika', 'padar', 'batu', 'gunungkidul', 'waerebo', 'ciwidey'],
+  { k: 'tourism', type: 'cityMult', mult: 2, cities: ['bali', 'labuanbajo', 'yogya', 'mataram', 'bandung', 'ubud', 'banyuwangi', 'solo', 'belitung', 'gili', 'nusapenida', 'komodo', 'karimunjawa', 'kelimutu', 'pangandaran', 'canggu', 'uluwatu', 'mandalika', 'padar', 'batu', 'gunungkidul', 'waerebo', 'ciwidey', 'toba', 'sabang', 'bukitlawang', 'mentawai', 'bintan', 'derawan', 'toraja', 'bunaken', 'wakatobi', 'togean', 'banda', 'kei', 'rajaampat', 'wayag', 'alor', 'waingapu', 'morotai', 'sawai'],
     ja: (c) => `${c}が旅行雑誌の表紙に！ 観光客が殺到して今年の利益2倍`, idn: (c) => `${c} jadi sampul majalah wisata! Turis membludak, untung tahun ini 2x` },
-  { k: 'flood', type: 'repair', pct: 20, cities: ['jakarta', 'semarang', 'banjarmasin', 'palembang', 'pontianak', 'cirebon', 'pekalongan', 'bekasi', 'tangerang', 'karawang', 'bojonegoro'],
+  { k: 'flood', type: 'repair', pct: 20, cities: ['jakarta', 'semarang', 'banjarmasin', 'palembang', 'pontianak', 'cirebon', 'pekalongan', 'bekasi', 'tangerang', 'karawang', 'bojonegoro', 'medan', 'jambi', 'samarinda', 'sintang', 'demak', 'manado', 'kendari', 'sorong'],
     ja: (c) => `${c}で大洪水(バンジール)！ 物件の持ち主は価格の20%の修理費`, idn: (c) => `Banjir besar di ${c}! Pemilik properti bayar 20% harga untuk perbaikan` },
   { k: 'coffee', type: 'tagMult', tag: 'coffee', mult: 3,
     ja: () => 'インドネシアコーヒーが世界で大ブーム！ 今年コーヒー系物件の利益3倍', idn: () => 'Kopi Indonesia booming di dunia! Tahun ini properti kopi untung 3x' },
@@ -130,7 +137,7 @@ const MONTH_EVENTS = [
     ja: () => 'ガソリン代が値上がり…全員が出費', idn: () => 'Harga BBM naik… semua keluar uang' },
   { k: 'ecommerce', type: 'cash', amt: 400,
     ja: () => '全国の市場(パサール)が大にぎわい！ 全員がもうかった', idn: () => 'Pasar di seluruh negeri ramai! Semua dapat untung' },
-  { k: 'haze', type: 'cityMult', mult: 0.5, cities: ['palangkaraya', 'pontianak', 'palembang', 'banjarmasin', 'tanjungputing', 'lahat'],
+  { k: 'haze', type: 'cityMult', mult: 0.5, cities: ['palangkaraya', 'pontianak', 'palembang', 'banjarmasin', 'tanjungputing', 'lahat', 'pekanbaru', 'jambi', 'bukit12', 'sampit', 'ketapang'],
     ja: (c) => `${c}が森林火災の煙(ヘイズ)に包まれた… 今年、${c}の物件の利益は半分`, idn: (c) => `${c} diselimuti kabut asap… Tahun ini properti di ${c} untung setengah` },
   { k: 'badminton', type: 'cash', amt: 300,
     ja: () => 'インドネシアがバドミントンの世界大会で優勝！ 全員にお祝い金', idn: () => 'Indonesia juara dunia bulu tangkis! Semua dapat bonus' },
@@ -143,8 +150,8 @@ const MONTH_EVENTS = [
 ];
 
 // ---------- Board build (per map) ----------
-// Heliports (14) and prize-draw squares (10) are spread evenly: each new one is the square farthest from the others.
-const HELI_N = 14, PRIZE_N = 10;
+// Heliports (32) and prize-draw squares (24) are spread evenly: each new one is the square farthest from the others.
+const HELI_N = 32, PRIZE_N = 24;
 function spreadSquares(nodes, adj, from, n, okTypes, type) {
   const bfs = (src) => { const d = {}, q = []; src.forEach((x) => { d[x] = 0; q.push(x); }); for (let i = 0; i < q.length; i++) for (const m of adj[q[i]]) if (d[m] === undefined) { d[m] = d[q[i]] + 1; q.push(m); } return d; };
   const chosen = [], ok = (id) => okTypes.includes(nodes[id].type) && adj[id].length > 1 && !nodes[id].air;
@@ -153,7 +160,10 @@ function spreadSquares(nodes, adj, from, n, okTypes, type) {
   chosen.forEach((id) => (nodes[id].type = type)); return chosen;
 }
 // [airport, airport, squares in between, how far the arc bends (minus = north)]
-const AIR = [['tangerang', 'palembang', 3, -260], ['tangerang', 'pontianak', 4, -200], ['tangerang', 'kulonprogo', 4, 520], ['kulonprogo', 'bali', 4, 420], ['surabaya', 'banjarmasin', 3, -100], ['bali', 'labuanbajo', 4, 420], ['labuanbajo', 'maumere', 3, -300]];
+const AIR = [['tangerang', 'palembang', 3, -200], ['tangerang', 'pontianak', 4, -200], ['tangerang', 'kulonprogo', 4, 520], ['kulonprogo', 'bali', 4, 420], ['surabaya', 'banjarmasin', 3, -100], ['bali', 'labuanbajo', 4, 420], ['labuanbajo', 'maumere', 3, -300],
+  ['palembang', 'padang', 3, -200], ['palembang', 'batam', 3, 0], ['padang', 'medan', 3, -160], ['batam', 'medan', 3, -420], ['medan', 'aceh', 2, -160], ['batam', 'pontianak', 4, -420], ['pontianak', 'balikpapan', 5, -700], ['banjarmasin', 'balikpapan', 2, 160], ['balikpapan', 'tarakan', 3, -100],
+  ['surabaya', 'makassar', 5, -420], ['makassar', 'balikpapan', 4, -500], ['makassar', 'palu', 3, -100], ['palu', 'manado', 4, -420], ['makassar', 'kendari', 3, 260], ['kendari', 'ambon', 4, -420], ['manado', 'ternate', 2, -260], ['ternate', 'ambon', 3, 200], ['ternate', 'sorong', 4, -200], ['ambon', 'sorong', 4, 200],
+  ['bali', 'waingapu', 5, 700], ['maumere', 'kupang', 2, 100], ['waingapu', 'kupang', 3, 500], ['kupang', 'ambon', 5, -200], ['sorong', 'manokwari', 2, -260], ['manokwari', 'biak', 2, -260], ['biak', 'jayapura', 4, -500], ['jayapura', 'wamena', 2, 100], ['ambon', 'timika', 5, 300], ['timika', 'merauke', 4, 420], ['wamena', 'merauke', 3, 260]];
 const AIRPORTS = [...new Set(AIR.flatMap((a) => [a[0], a[1]]))];
 function buildBoard(mapId) {
   const nodes = {}, adj = {}, edges = [];
@@ -169,11 +179,12 @@ function buildBoard(mapId) {
   const helis = spreadSquares(nodes, adj, 'jakarta', HELI_N, ['plus', 'minus'], 'heli');
   spreadSquares(nodes, adj, 'bandung', PRIZE_N, ['event', 'plus'], 'prize');
   // each square remembers its nearest station (for labels like "blue square near Bogor")
+  const seaAt = {}; edges.forEach((e) => { if (e.mode === 'sea') seaAt[e.a] = seaAt[e.b] = true; });
   for (const id of Object.keys(nodes)) if (nodes[id].type !== 'city') {
     const seen = { [id]: 1 }; let fr = [id], near = null;
     while (fr.length && !near) { const nx = []; for (const u of fr) for (const v of adj[u]) if (!seen[v]) { seen[v] = 1; if (nodes[v].type === 'city' && !near) near = v; nx.push(v); } fr = nx; }
     nodes[id].near = near;
-    nodes[id].sea = adj[id].some((v) => edges.some((e) => e.mode === 'sea' && ((e.a === id && e.b === v) || (e.b === id && e.a === v))));
+    nodes[id].sea = !!seaAt[id];
   }
   return { id: mapId, nodes, adj, edges, cities, helis };
 }
@@ -274,10 +285,10 @@ function log(st, k, p, pop) {
 
 // The original's makers aim for about two arrivals a year: keep the goal within reach most of the time.
 function pickDestination(st) {
-  const B = board(st), from = st.dest || MAPS[st.map].start, d = distances(B, from);
+  const B = board(st), from = st.dest || AREAS[st.area].start, d = distances(B, from), mine = B.cities.filter((c) => c !== from && AREAS[st.area].of(REG_AREA(CITY[c].region)));
   const far = rnd(st) < 0.12;
-  let pool = B.cities.filter((c) => c !== from && (far ? d[c] >= 26 && d[c] <= 45 : d[c] >= 7 && d[c] <= 18));
-  if (!pool.length) pool = B.cities.filter((c) => c !== from);
+  let pool = mine.filter((c) => (far ? d[c] >= 26 && d[c] <= 45 : d[c] >= 7 && d[c] <= 18));
+  if (!pool.length) pool = mine.filter((c) => d[c] >= 5).sort((a, b) => d[a] - d[b] || (a < b ? -1 : 1)).slice(0, 12);
   const c = pick(st, pool);
   st.dest = c;
   st.destBonus = nice((1500 + d[c] * 80) * yearFactor(st));
@@ -412,11 +423,11 @@ function changeTuyul(st, to) { const from = st.tuyul.level, pl = st.tuyul.holder
 function newGame(opts) {
   const n = opts.names.length;
   if (n < 2 || n > 4) throw new Error('players must be 2-4');
-  const map = MAPS[opts.map] ? opts.map : 'nusantara';
+  const map = MAPS[opts.map] ? opts.map : 'nusantara', area = AREAS[opts.area] ? opts.area : 'all';
   const st = {
-    v: 8, seq: 0, map,
+    v: 9, seq: 0, map, area, met: opts.names.map(() => []),
     adult: !!opts.adult, lv: {},
-    players: opts.names.map((name, i) => ({ name: name || 'P' + (i + 1), c: (opts.looks && opts.looks[i] ? opts.looks[i].c : i), v: (opts.looks && opts.looks[i] ? opts.looks[i].v : 'kereta'), pos: MAPS[map].start, cash: START_CASH, cards: ['langganan', 'pindah'], skip: 0, slow: 0, red: 0, save: 0, disc: 0 })),
+    players: opts.names.map((name, i) => ({ name: name || 'P' + (i + 1), c: (opts.looks && opts.looks[i] ? opts.looks[i].c : i), v: (opts.looks && opts.looks[i] ? opts.looks[i].v : 'kereta'), pos: AREAS[area].start, cash: START_CASH, cards: ['langganan', 'pindah'], skip: 0, slow: 0, red: 0, save: 0, disc: 0 })),
     festNow: [],
     owners: {}, cur: 0, month: 4, year: 1, monthsPlayed: 0,
     years: opts.years || 1, diceCount: opts.dice || 1,
@@ -426,7 +437,7 @@ function newGame(opts) {
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
-  log(st, 'start', { city: MAPS[map].start });
+  log(st, 'start', { city: AREAS[area].start });
   pickDestination(st);
   return st;
 }
@@ -499,13 +510,28 @@ function land(st, how, path) {
     if (st.festNow && st.festNow.includes(p.pos)) { const amt = 500 * yf; p.cash += amt; log(st, 'festLand', { pl: pi, city: p.pos, amt }, true); }
     if (!st.last.destBonus) rentOf(st, p.pos, pi).forEach(([o, amt]) => { p.cash -= amt; st.players[o].cash += amt; log(st, 'rent', { pl: pi, to: o, city: p.pos, amt }, true); });
     const L = LOCAL[p.pos];
-    if (L && rnd(st) < 0.3) { const i = rint(st, 0, L.length - 1), amt = round10(L[i][2] * 4 * yf); p.cash += amt; log(st, 'local', { pl: pi, city: p.pos, i, amt }, true); }
+    if (meet(st, pi)) { /* met someone: no other local event this time */ } else if (L && rnd(st) < 0.3) { const i = rint(st, 0, L.length - 1), amt = round10(L[i][2] * 4 * yf); p.cash += amt; log(st, 'local', { pl: pi, city: p.pos, i, amt }, true); }
   }
   coverDebt(st, pi);
   st.phase = st.heliTo ? 'heli' : 'landed'; st.dice = null; st.options = null;
 }
-// four heliports to choose from, different every month
-function heliChoices(st, from) { const o = heliports(st).filter((h) => h !== from), out = []; while (out.length < 4 && o.length) out.push(o.splice(rint(st, 0, o.length - 1), 1)[0]); return out; }
+// Meeting the people of the place: each people is met once per player and kept in the player's friends book.
+function meet(st, pi) {
+  const p = st.players[pi], g = PEOPLE_AT[p.pos]; if (g === undefined || st.noMeet) return false;
+  const G = PEOPLE[g], mine = st.met[pi], yf = yearFactor(st);
+  if (mine.includes(G.id)) { if (rnd(st) >= 0.12) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
+  if (rnd(st) >= 0.7) return false;
+  mine.push(G.id); const e = { pl: pi, g, n: mine.length }; let amt = 0;
+  if (G.g.t) { if (st.tuyul.holder === pi && st.tuyul.level > 0) { st.tuyul = { holder: pi, level: 0, turns: 0 }; e.calm = 1; } else amt = 500 * yf; }
+  else if (G.g.k) { if (p.cards.length < HAND_MAX) { p.cards.push(G.g.k); e.card = G.g.k; } else amt = 500 * yf; }
+  else amt = G.g.c * yf;
+  if (amt) { p.cash += amt; e.amt = amt; }
+  log(st, 'meet', e, true);
+  if (mine.length % 5 === 0) { const b = 1000 * yf * (mine.length / 5); p.cash += b; log(st, 'meetBonus', { pl: pi, n: mine.length, amt: b }, true); }
+  return true;
+}
+// four heliports to choose from, different every month (not at the other end of the country)
+function heliChoices(st, from) { const dd = distances(board(st), st.dest), near = heliports(st).filter((h) => h !== from).sort((a, b) => dd[a] - dd[b] || (a < b ? -1 : 1)), o = near.slice(0, 10), out = []; while (out.length < 4 && o.length) out.push(o.splice(rint(st, 0, o.length - 1), 1)[0]); return out; }
 
 // Every month at most ONE piece of news pops up (and about half of the months are quiet).
 function monthEvent(st) {
@@ -653,7 +679,7 @@ function apply(state, a) {
         q.pos = far.length ? pick(st, far) : all[0]; log(st, 'angin', { pl: pi, to: a.pl, city: q.pos }, true);
       }
       if (st.pending === 'pindah') {
-        const cs = board(st).cities.filter((c) => c !== st.dest && c !== q.pos);
+        const dd = distances(board(st), st.dest), cs = board(st).cities.filter((c) => c !== st.dest && c !== q.pos && dd[c] >= 8 && dd[c] <= 40);
         q.pos = pick(st, cs); log(st, 'pindah', { pl: pi, to: a.pl, city: q.pos }, true);
       }
       st.pending = null; st.phase = 'start'; break;
@@ -878,6 +904,6 @@ function selfTest() {
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
   board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
-  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
+  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);

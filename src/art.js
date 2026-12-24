@@ -368,5 +368,6 @@ const Art = {
   // [svg inner, x, y, w, h]
   decor: { tree: [tree(0, 0), -16, -32, 40, 42], tree2: [tree(0, 0, 1, '#6cc07a'), -16, -32, 40, 42], tree3: [tree(0, 0, 1, '#a3a552'), -16, -32, 40, 42], pine: [pine(0, 0), -16, -40, 40, 48], palm: [palm(0, 0), -18, -46, 50, 54], paddy: [paddy(), -46, -18, 92, 48], mt: [mountain('#7f9a78', '#eef3ea'), -50, -62, 102, 74], volcano: [volcano(), -56, -106, 114, 118], boat: [boat(), -28, -26, 60, 48], boat2: [boat('#3f7fe0'), -28, -26, 60, 48], rock: [rock(0, 0), -20, -22, 48, 32] },
 };
+Art._ = { f1, E, L, G, P, SHD, iso, pg, box, hip, cyl, ball, smoke, leafs, tree, pine, frond, palm, house, wave, board, umbrella, sand, rock, pond, boat, R0, canoe, sail, flame, flag, cup, bean, bowl, plate, satay, cube, leafS, fruit, shrimp, fish, coral, mound, mountain, volcano, candi, spire, gate, meru, mosque, palace, cone, lumbung, hotel, factory, car, plane, airport, lighthouse, crane, loco, oilpump, teahill, terrace, spiderfield, paddy, lakeCrater, fall, cave, track, mask, dancer, cloth, parasol, kite, chair, keris, wayang, gong, gateCN, equator, megalith, saltP, gem, pearl, dam, museum, flower, theater, shine, leg, fur, heap, basket, plant, rows, joglo, gadang, headP, R1, txt9, tyre, spokes, ANIMAL, ST, SK };
 if (typeof module !== 'undefined') module.exports = Art; else globalThis.Art = Art;
 }

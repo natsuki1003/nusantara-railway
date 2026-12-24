@@ -9,7 +9,8 @@ const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no serv
 const GAME_V = 8; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
-const myCid = NET_LOCAL ? (sessionStorage.nusaCid = sessionStorage.nusaCid || Math.random().toString(36).slice(2, 10)) : (() => { let c = store.get('cid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set('cid', c); } return c; })();
+const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
+   (sessionStorage.nusaCid = sessionStorage.nusaCid || Math.random().toString(36).slice(2, 10)) : (() => { let c = store.get('cid'); if (!c) { c = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set('cid', c); } return c; })();
 const newCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 
 function loadScript(src) {
@@ -233,6 +234,9 @@ async function startOnline() {
 }
 
 // ---------- Setup / lobby screens ----------
+let invite = null; // room code from an invite link: show only the name and the join button
+TX.ja.invited = (c) => `🎉 部屋 ${c} に招待されています。名前を入れて参加してね。`; TX.id.invited = (c) => `🎉 Kamu diundang ke room ${c}. Isi namamu lalu gabung!`; TX.ja.ownRoom = '自分で部屋を作る'; TX.id.ownRoom = 'Buat room sendiri';
+$('ownRoom').onclick = () => { invite = null; renderSetup(); };
 let tab = store.get('tab') || 'local';
 function setTab(t) { tab = t; store.set('tab', t); renderSetup(); }
 function setOErr(m) { $('oErr').innerHTML = m; }
@@ -248,7 +252,8 @@ function renderOnlineSetup() {
   $('createBtn').innerHTML = tx('create'); $('lOCode').innerHTML = tx('orJoin'); $('joinBtn').innerHTML = tx('join');
   $('oCode').placeholder = lang === 'id' ? 'ABCD' : 'ABCD';
   if (!$('oName').value) $('oName').value = store.get('myName') || '';
-  $('oIntro').innerHTML = netReady() ? tx('onlineIntro', [], true) : tx('notReady');
+  const inv = !!invite && netReady(); $('paneOnline').classList.toggle('inv', inv); $('ownRoom').hidden = !inv; $('ownRoom').innerHTML = tx('ownRoom'); $('joinBtn').className = inv ? 'main' : '';
+  $('oIntro').innerHTML = inv ? tx('invited', [invite]) : netReady() ? tx('onlineIntro', [], true) : tx('notReady');
   $('createBtn').disabled = $('joinBtn').disabled = !netReady();
   const back = store.get('online');
   $('rejoinBtn').hidden = !(back && back.code && !ON && netReady());
@@ -299,6 +304,6 @@ $('oCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(
 $('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) joinRoom(b.code, true); };
 { // invite link: ?room=ABCD opens the online tab with the code filled in
   const m = location.search.match(/[?&]room=([A-Za-z0-9]{4})/);
-  if (m) { tab = 'online'; $('oCode').value = m[1].toUpperCase(); }
+  if (m) { tab = 'online'; $('oCode').value = m[1].toUpperCase(); const b = store.get('online'); if (!(b && b.code === m[1].toUpperCase())) invite = m[1].toUpperCase(); }
 }
 window.__nusaState = () => ({ S, ON: ON && { code: ON.code, applied: ON.applied, started: ON.started, adv: ON.adv, ctrl: ON.ctrl }, nowId, q: newsQ.length }); // for tests

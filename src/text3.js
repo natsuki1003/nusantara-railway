@@ -28,3 +28,6 @@ Object.assign(TX.ja.lg, { airport: '飛行機のマス＝空港。海の上を�
 
 Object.assign(TX.ja, { goThere: 'ここへ行く', handN: (a, b) => `手札 ${a} / ${b}枚`, handFull: '手札がいっぱい', noCash: 'お金が足りない', sellW: '売る', sellFor: '売ると', priceL: 'ねだん', cashL: '所持金', handL: '手札', sellYes: '売る', buyYes: '買う', cStamp: '買った！', sStamp: '売った！' });
 Object.assign(TX.id, { goThere: 'Pergi ke sini', handN: (a, b) => `Kartu ${a} / ${b}`, handFull: 'Kartu penuh', noCash: 'Uang kurang', sellW: 'Jual', sellFor: 'Dijual', priceL: 'Harga', cashL: 'Uang', handL: 'Kartu', sellYes: 'Jual', buyYes: 'Beli', cStamp: 'Dibeli!', sStamp: 'Dijual!' });
+
+TX.ja.news.airGift = (p) => ['✈', '空港のくじ引きに当たった！', `${p.pl} は ${p.card} をもらった`];
+TX.id.news.airGift = (p) => ['✈', 'Menang undian di bandara!', `${p.pl} dapat ${p.card}`];

@@ -92,6 +92,7 @@ const CLIMB = (c) => '<path d="M-3 0L-8 7L-2 12M3 0L7 7L1 12" fill="none" stroke
 const SC = {
   arrive: (e) => { const g = E.PEOPLE_AT[e.p.city], G = g === undefined ? null : E.PEOPLE[g]; return ['fest', confetti() + fire(16, 24, '#ffd23f') + fire(84, 20, '#8fdcee', 0.5) + fire(50, 12, '#ff9ab0', 0.9) + RAIL + ssp(e.p.city, 52, 13, 156, 'pop .6s both') + (G ? spr(Art.folk(G.lk, 0), '-46 -142 92 152', 82, 80, 6, 'pop .4s .5s both,wavy 1s 1s infinite') + spr(Art.folk(G.lk, 1), '-46 -142 92 152', 82, 93, 5, 'pop .4s .65s both,wavy 1s 1.2s infinite') : '') + vsp(e.p.pl, 22, 10, 116, 'drive .9s ease-out both,hop .5s .9s infinite') + LETTER.title('arrive', 'gold', L1() === 'ja' ? 300 : 250, { d: 0.3 }) + coinRain(12)]; },
   _over: () => { const r = E.ranking(S), pos = [[50, 46], [22, 32], [78, 24], [94, 12]]; return ['fest', LETTER.title('champ', 'gold', 170, { d: 1.2, step: 0.14, y: 0, arc: 5 }) + confetti(60) + fire(14, 20, '#ffd23f') + fire(86, 18, '#8fdcee', 0.4) + fire(50, 8, '#ff9ab0', 0.8) + r.map((x, i) => `<div class="pod" style="left:${pos[i][0] - 13}%;width:26%;height:${pos[i][1]}%;animation-delay:${(3 - i) * 0.35}s">${i + 1}</div>` + vsp(x.i, pos[i][0], pos[i][1] - 2, i ? 84 : 116, `pop .4s ${(3 - i) * 0.35 + 0.4}s both,hop .6s ${(3 - i) * 0.35 + 0.8}s infinite`)).reverse().join('') + spr('<path d="M-16 -30H16V-16Q14 0 0 0Q-14 0 -16 -16Z" fill="#f0b52c"/><path d="M4 -30H16V-16Q14 0 0 0Q8 -10 4 -30Z" fill="#c98d10"/><path d="M-16 -26Q-28 -26 -24 -14Q-20 -8 -13 -8M16 -26Q28 -26 24 -14Q20 -8 13 -8" fill="none" stroke="#f0b52c" stroke-width="4"/><path d="M-4 0H4V8H-4ZM-12 8H12V14H-12Z" fill="#c98d10"/><path d="M0 -26L2.500 -20L9 -19.500L4 -15.500L5.600 -9L0 -12.500L-5.600 -9L-4 -15.500L-9 -19.500L-2.500 -20Z" fill="#fff3b0"/>', '-30 -34 60 52', 62, 50, 78, 'drop .8s 1.7s both')]; },
+  airGift: (e) => ['day', spr(Art._.airport(), '-60 -80 120 100', 190, 34, 12, 'pop .5s both') + spr(Art.plane(pcol(e.p.pl)), '-44 -36 88 66', 96, 0, 66, 'crossR 3s linear infinite') + csp(e.p.card, 74, 20, 92, 'pop .5s .3s both,hop .7s .9s infinite') + vsp(e.p.pl, 52, 6, 84, 'hop .5s infinite') + confetti(14)],
   tCome: (e) => ['night', RAIL + vsp(e.p.pl, 34, 12, 112, 'shake .14s .7s 8') + tsp(e.p.lv, 66, 12, e.p.lv === 2 ? 190 : 140, 'drop .7s cubic-bezier(.3,1.500,.6,1) both')],
   tPass: (e) => ['day', RAIL + vsp(e.p.pl, 24, 12, 100, 'hop .4s 3') + vsp(e.p.to, 78, 12, 100, 'shake .14s .9s 8') + tsp(S.tuyul.level, 24, 38, 90, 'toss 1s .2s both')],
   tSteal: (e) => ['night', vsp(e.p.pl, 24, 12, 108, 'shake .2s infinite') + coinFly(26, 72) + tsp(1, 76, 10, 140, 'hop .5s infinite')], bSteal: (e) => ['day', vsp(e.p.pl, 24, 12) + coinFly(26, 72, 4) + tsp(0, 76, 12, 100, 'hop .5s infinite')],
@@ -129,16 +130,13 @@ function stage(e) { const f = SC[e.k]; let r = null; try { r = f && f(e); } catc
 
 // ---------- "the tuyul is acting strange…" ----------
 let chgT = [];
+let film = null;
 function showChange(e) {
-  const { from, to, pl } = e.p, T = TX[lang], say1 = (i) => { if ($('chgTxt')) $('chgTxt').innerHTML = esc(T.strange[i]); }, slow = reduced();
-  $('stage').hidden = true; $('stage').innerHTML = ''; chgT.forEach(clearTimeout); chgT = []; talkLock = true;
-  openModal(`<div id="chg" class="chg"><div id="chgPic">${tuyulPic(from)}</div><div id="chgFlash"></div><div id="chgTxt"></div><div id="chgSub">${esc(nameOf(pl))}</div></div>`, 'change');
-  const at = (ms, f) => chgT.push(setTimeout(() => { if ($('chg')) f(); }, slow ? 0 : ms)), box = $('chg'), pic1 = $('chgPic');
-  const reveal = () => { box.className = 'chg done ' + (to === 1 && from !== 1 ? 'good' : to === 0 || to === from ? 'good' : 'bad'); pic1.innerHTML = tuyulPic(to); pic1.className = 'boom'; $('chgTxt').innerHTML = esc(to === from ? T.calm : T.became(TN[lang][to])); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); };
-  say1(0); if (slow) return reveal();
-  at(1100, () => { say1(1); box.classList.add('s1'); }); at(2300, () => { say1(2); box.classList.add('s2'); });
-  const forms = [2, 0, 3, 4, 5, 2, 0].sort((a, b) => rndAt(a + 1, S.seq) - rndAt(b + 1, S.seq)); let t = 3300, gap = 430, k = 0;
-  at(3200, () => { say1(3); box.classList.add('s3'); });
-  while (t < 6700) { const f = forms[k % forms.length]; at(t, () => { pic1.innerHTML = tuyulPic(f); pic1.className = 'shade'; const fl = $('chgFlash'); fl.style.animation = 'none'; void fl.offsetWidth; fl.style.animation = 'flash .25s'; }); t += gap; gap = Math.max(90, gap * 0.86); k++; }
-  at(t, () => { pic1.className = 'shade'; pic1.innerHTML = tuyulPic(from); box.classList.add('hold'); }); at(t + 900, () => { $('chgFlash').style.animation = 'flash .6s'; reveal(); });
+  const { from, to, pl } = e.p, T = TX[lang], same = to === from, good = same || to < 2;
+  $('stage').hidden = true; $('stage').innerHTML = ''; chgT.forEach(clearTimeout); chgT = []; if (film) film.stop(); film = null; talkLock = true; const slow = reduced();
+  openModal(`<div id="chg" class="chg">${slow ? `<div id="chgPic">${tuyulPic(to)}</div>` : '<canvas id="chgCv"></canvas>'}<div id="chgTtl"></div><div class="chgbox"><div id="chgTxt"></div><div id="chgSub">${esc(nameOf(pl))}</div></div></div>`, 'change');
+  const reveal = () => { if (!$('chg')) return; $('chg').className = 'chg done ' + (good ? 'good' : 'bad'); $('chgTtl').innerHTML = LETTER.pop(same ? 'safe' : 'change', same ? 'green' : good ? 'blue' : 'gold', { w: 280, d: slow ? 0 : good ? 0.3 : 1.2, step: 0.12 }); $('chgTxt').innerHTML = esc(same ? T.calm : T.became(TN[lang][to])); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; chgT.push(setTimeout(() => { talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); }, slow ? 0 : 900)); };
+  if (slow) return reveal();
+  film = TUFILM.start($('chgCv'), e, (k) => { if (!$('chg')) return; if (k === 'reveal') return reveal(); $('chgTxt').innerHTML = esc(k === 5 ? '……' : k === 6 ? T.became(TN[lang][0]) : T.strange[k - 1]); });
+  $('chg').onclick = () => { if (talkLock && film && ctrlMe()) film.jump(); };
 }

@@ -211,13 +211,13 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
       const [x, y] = w.P[o], dest = S && o === S.dest, own = S && E.isMonopoly(S, o) ? S.players[E.owner(S, o + ':0')] : null, col = own ? pcol(S.players.indexOf(own)) : null;
       if (far) { const r = dest ? Math.max(34, 4 / z) : Math.max(24, 1.35 / z); g.fillStyle = dest ? '#e2503f' : '#22413c'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); g.fillStyle = col || (dest ? '#ffe27a' : '#fffdf8'); g.beginPath(); g.ellipse(x, y, r * 0.7, r * 0.55, 0, 0, 7); g.fill(); if (z > 0.3) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 6, 0.8); }
       else {
-        const sp = w.spot[o]; if (sp[1] < 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
+        const sp = w.spot[o], town = () => { FESTA.back(g, o, x + sp[0], y + sp[1]); put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86); FESTA.front(g, o, x + sp[0], y + sp[1]); }; if (sp[1] < 10) town();
         g.fillStyle = 'rgba(31,77,58,.2)'; g.beginPath(); g.ellipse(x + 4, y + 9, 27, 15, 0, 0, 7); g.fill();
         g.fillStyle = col ? Art.sh(col, 0.7) : dest ? '#8f2417' : '#0f3f66'; g.beginPath(); g.roundRect(x - 25, y - 13, 50, 31, 12); g.fill();
         g.fillStyle = col || (dest ? '#e2503f' : '#1f6fa8'); g.beginPath(); g.roundRect(x - 25, y - 16, 50, 28, 12); g.fill();
         g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(x - 21, y - 12.5, 42, 21, 8.5); g.stroke();
         put(g, sprite('sign', () => ['<path d="M-11 6V-3L0 -10L11 -3V6Z" fill="#fff"/><path d="M-3.500 6V0H3.500V6Z" fill="#1f6fa8"/><path d="M-13 -2.500L0 -11L13 -2.500" fill="none" stroke="#ffe27a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>', -16, -14, 32, 24]), x, y - 1.5, 0.92);
-        if (sp[1] >= 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
+        if (sp[1] >= 10) town();
       }
       continue;
     }
@@ -226,7 +226,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy, lv]) => { if (z < 0.035 ? !lv : lv === 2) return; const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
 }
 const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
-function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
+function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), [1, 2, 8, 12].includes(S.month) ? S.month : 0, (S.festNow || []).join(), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
 function ensureStill(now) {
   const s = still, vw = view.w / cam.z, vh = view.h / cam.z, key = stillKey(), aim = camTo ? camTo.to : cam;
   const covers = s.c && s.k0 === view.dpr && s.x - s.W / 2 / s.z <= cam.x - vw / 2 + 0.5 && s.x + s.W / 2 / s.z >= cam.x + vw / 2 - 0.5 && s.y - s.H / 2 / s.z <= cam.y - vh / 2 + 0.5 && s.y + s.H / 2 / s.z >= cam.y + vh / 2 - 0.5;
@@ -260,7 +260,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
+  const V = [x0, y0, x1, y1]; if (!far) { lifeUnder(g, now, V); lifeSeason(g, now, V); }
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   if (hot.pick) { const p = w.P[hot.pick], b = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 9, u = far ? 1.8 : 1; g.save(); g.translate(p[0], p[1] - (nodes[hot.pick].type === 'city' ? 34 : 24) * u - b); g.scale(u, u); g.fillStyle = 'rgba(20,50,50,.25)'; g.beginPath(); g.moveTo(-13, -21); g.lineTo(17, -21); g.lineTo(2, 3); g.fill(); g.fillStyle = '#e2503f'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-15, -24); g.lineTo(15, -24); g.lineTo(0, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
@@ -273,13 +273,12 @@ function draw(now) {
     else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s * (1 + (cur && !far && t.t0 === undefined && !reduced() ? Math.sin(now / 340) * 0.018 : 0))); if (t.t0 !== undefined && !far && !reduced() && (!t.pf || now - t.pf > 55)) { t.pf = now; puffs.push({ x: t.x + (t.left ? 34 : -34) + Math.random() * 8 - 4, y: t.y + 4, dx: t.left ? 16 : -16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); } if (flip) g.restore(); }
     if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
-  if (!far) { lifeSeason(g, now, V); lifeOver(g, now, V); }
+  if (!far) lifeOver(g, now, V);
   // names on top
   if (!far || z > 0.24) for (const id of w.B.cities) { const [x, y] = w.P[id], dest = S && id === S.dest; if (!see(x, y)) continue;
     const small = far && !dest && !BIG.has(id); if (small) continue; const occ = tokens.some((t) => t.at === id), nk = far ? 0.62 / z : 1, dy = far ? 30 + 12 * nk : occ ? 36 : 29;
     label(g, x, y + dy, cityName(id), dest ? '#cf4231' : 'rgba(255,253,248,.95)', dest ? '#fff' : '#22413c', nk);
     if (S && !far) { const pr = E.PROPS[id], n = pr.length; pr.forEach((_, i) => { const ow = E.owner(S, id + ':' + i); if (ow >= 0) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 4.6, 0, 7); g.fill(); g.fillStyle = pcol(ow); g.beginPath(); g.arc(x - (n - 1) * 5 + i * 10, y + dy + 15, 3.4, 0, 7); g.fill(); } }); }
-    if (S && !far && S.festNow && S.festNow.includes(id)) put(g, sprite('fest', () => ['<path d="M-8 6L-3 -10L8 1Z" fill="#f0b52c"/><path d="M-8 6L-5 -3L1 3.500Z" fill="#e2503f"/><path d="M2 -9l3 -5M7 -6l6 -3M8 -1l6 2" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><circle cx="9" cy="-12" r="2" fill="#3f7fe0"/><circle cx="0" cy="-15" r="1.800" fill="#e2503f"/>', -10, -18, 26, 26]), x - 34, y - 30, 1.2);
   }
   if (S && S.dest) { const p = w.P[S.dest], bob = reduced() ? 0 : Math.sin(now / 300) * 4, s = far ? 0.8 / z * 0.9 : 1.15; put(g, sprite('pin', () => ['<path d="M0 22C-6 12 -15 8 -15 -3A15 15 0 0 1 15 -3C15 8 6 12 0 22Z" fill="#e2503f" stroke="#fff" stroke-width="2.500"/><path d="M0 -13L3 -6L10.500 -5.400L4.800 -.5L6.600 7L0 3L-6.600 7L-4.800 -.5L-10.500 -5.400L-3 -6Z" fill="#fff"/>', -18, -21, 36, 46]), p[0] + (far ? 0 : 36), p[1] - (far ? 24 * s : 58) + bob, s); }
   // rising numbers (+150)

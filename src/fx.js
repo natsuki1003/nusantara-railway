@@ -31,6 +31,11 @@ function buyFx(id, pi, up) {
   el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(up ? 'uStamp' : 'bStamp'))}${buyN > 1 ? ` ×${buyN}` : ''}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
+function cardFx(k, pi, sell, n) {
+  const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT);
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(sell ? 'sStamp' : 'cStamp'))}</i>`;
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
+}
 // bursts on the map: coins, stars, red puffs
 const bursts = []; const burst = (id, kind, n = 14) => { if (reduced()) return; const p = wpos(id); if (p) { bursts.push({ x: p[0], y: p[1], t: performance.now(), kind, n, s: Math.random() * 99 }); redraw(); } };
 function drawBursts(g, now) {

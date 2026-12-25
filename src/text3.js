@@ -25,3 +25,6 @@ Object.assign(TX.id, { thx: (t) => `"${t}" = terima kasih dalam bahasa setempat.
 
 Object.assign(TX.ja.sq, { airport: '空港' }); Object.assign(TX.id.sq, { airport: 'Bandara' });
 Object.assign(TX.ja.lg, { airport: '飛行機のマス＝空港。海の上を少ないマスで遠くへ行ける' }); Object.assign(TX.id.lg, { airport: 'Petak pesawat = bandara. Lewat udara, jauh tapi petaknya sedikit' });
+
+Object.assign(TX.ja, { goThere: 'ここへ行く', handN: (a, b) => `手札 ${a} / ${b}枚`, handFull: '手札がいっぱい', noCash: 'お金が足りない', sellW: '売る', sellFor: '売ると', priceL: 'ねだん', cashL: '所持金', handL: '手札', sellYes: '売る', buyYes: '買う', cStamp: '買った！', sStamp: '売った！' });
+Object.assign(TX.id, { goThere: 'Pergi ke sini', handN: (a, b) => `Kartu ${a} / ${b}`, handFull: 'Kartu penuh', noCash: 'Uang kurang', sellW: 'Jual', sellFor: 'Dijual', priceL: 'Harga', cashL: 'Uang', handL: 'Kartu', sellYes: 'Jual', buyYes: 'Beli', cStamp: 'Dibeli!', sStamp: 'Dijual!' });

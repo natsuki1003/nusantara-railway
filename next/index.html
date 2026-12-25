@@ -82,6 +82,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media(max-height:700px){.sheet .town{height:92px}.sheet .town .sp{zoom:.84}}
 .sheet .hd{display:flex;gap:10px;align-items:center}.sheet .hd svg,.sheet .hd .pi{width:74px;height:74px;flex:none;margin:-12px 0 -8px -4px}
 .hd h2{margin:0;font-size:21px;font-weight:900;line-height:1.15}.scroll{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 3px}
+.pickb{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:8px}.pkp{flex:none;width:92px;display:grid;place-items:center}.pkt b{display:block;font-weight:900;font-size:18px;line-height:1.25}.pkt .sub{display:block;font-size:13px}
+.slots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;background:#e8f3ee;border-radius:12px;padding:7px 8px;margin-bottom:7px}.slots b{width:100%;font-size:13px;font-weight:900}.slots i{flex:1;max-width:38px;aspect-ratio:4/5;border-radius:6px;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 rgba(20,60,60,.25)}.slots i.no{background:transparent;border:2px dashed #a9c4ba;box-shadow:none;box-sizing:border-box}.slots i.new{animation:slotn .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes slotn{0%{transform:translateY(60px) scale(2.2);opacity:0}60%{opacity:1}100%{transform:none}}
+.shopi .ic{position:relative}.shopi .ic em{position:absolute;right:-5px;bottom:-4px;background:#e2503f;color:#fff;font-style:normal;font-weight:900;font-size:12px;border-radius:9px;padding:0 6px;border:2px solid #fff}.shopi button{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:86px}.shopi button small{font-size:11.5px;opacity:.85}
+.askc{text-align:center}.askc h2{margin:8px 0 2px}.askp{width:116px;margin:0 auto;border-radius:14px;padding:6px;box-shadow:0 6px 0 rgba(20,60,60,.2);animation:pop .35s both}.askp .pi,.askp svg{margin:0 auto}.askr{display:flex;justify-content:space-between;background:#f6f1e4;border-radius:10px;padding:7px 12px;margin-top:6px;font-size:14.5px}.askr b{font-weight:900}.askr u{text-decoration:none;color:var(--red)}.cfp{border-radius:10px;padding:3px}
 .item{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;background:#f6f1e4;border-radius:13px;padding:7px 9px;font-size:14.5px}
 .item .ic{grid-row:1/3;font-size:23px;width:32px;text-align:center}.item .sub{grid-column:2}.item>button,.item>.end{grid-row:1/3;grid-column:3;min-height:42px}.item b{font-weight:800;line-height:1.25}.item .end{min-height:0;text-align:right;font-weight:800;font-size:12.5px}
 .item.own{background:color-mix(in srgb,var(--c) 14%,#fffdf8);box-shadow:inset 4px 0 0 var(--c)}
@@ -2246,6 +2250,9 @@ Object.assign(TX.id, { thx: (t) => `"${t}" = terima kasih dalam bahasa setempat.
 Object.assign(TX.ja.sq, { airport: '空港' }); Object.assign(TX.id.sq, { airport: 'Bandara' });
 Object.assign(TX.ja.lg, { airport: '飛行機のマス＝空港。海の上を少ないマスで遠くへ行ける' }); Object.assign(TX.id.lg, { airport: 'Petak pesawat = bandara. Lewat udara, jauh tapi petaknya sedikit' });
 
+Object.assign(TX.ja, { goThere: 'ここへ行く', handN: (a, b) => `手札 ${a} / ${b}枚`, handFull: '手札がいっぱい', noCash: 'お金が足りない', sellW: '売る', sellFor: '売ると', priceL: 'ねだん', cashL: '所持金', handL: '手札', sellYes: '売る', buyYes: '買う', cStamp: '買った！', sStamp: '売った！' });
+Object.assign(TX.id, { goThere: 'Pergi ke sini', handN: (a, b) => `Kartu ${a} / ${b}`, handFull: 'Kartu penuh', noCash: 'Uang kurang', sellW: 'Jual', sellFor: 'Dijual', priceL: 'Harga', cashL: 'Uang', handL: 'Kartu', sellYes: 'Jual', buyYes: 'Beli', cStamp: 'Dibeli!', sStamp: 'Dijual!' });
+
 // ===== Art: every picture in the game is drawn here as code (style "C: miniature") =====
 // Each function returns SVG markup around the origin (0,0 = the ground point), y goes up as minus.
 // Art.station(id) = the landmark on a station. Art.train / Art.tuyul / Art.tree ... = the rest.
@@ -3676,6 +3683,7 @@ function draw(now) {
   const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
+  if (hot.pick) { const p = w.P[hot.pick], b = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 9, u = far ? 1.8 : 1; g.save(); g.translate(p[0], p[1] - (nodes[hot.pick].type === 'city' ? 34 : 24) * u - b); g.scale(u, u); g.fillStyle = 'rgba(20,50,50,.25)'; g.beginPath(); g.moveTo(-13, -21); g.lineTo(17, -21); g.lineTo(2, 3); g.fill(); g.fillStyle = '#e2503f'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-15, -24); g.lineTo(15, -24); g.lineTo(0, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
@@ -4108,6 +4116,11 @@ function buyFx(id, pi, up) {
   el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(up ? 'uStamp' : 'bStamp'))}${buyN > 1 ? ` ×${buyN}` : ''}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
+function cardFx(k, pi, sell, n) {
+  const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT);
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(sell ? 'sStamp' : 'cStamp'))}</i>`;
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
+}
 // bursts on the map: coins, stars, red puffs
 const bursts = []; const burst = (id, kind, n = 14) => { if (reduced()) return; const p = wpos(id); if (p) { bursts.push({ x: p[0], y: p[1], t: performance.now(), kind, n, s: Math.random() * 99 }); redraw(); } };
 function drawBursts(g, now) {
@@ -4175,10 +4188,11 @@ function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || 
 function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
-  save(); canMode = false;
+  save(); canMode = false; pickTo = null;
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
@@ -4195,13 +4209,13 @@ function applyLocal(a) {
 }
 
 // ---------- moving ----------
-let canMode = false; // "いけるかな": show every square you can finish on
+let canMode = false, pickTo = null; // "いけるかな": show every square you can finish on; pickTo = the one tapped, waiting for a yes
 const myMove = () => S && S.phase === 'choose' && !busy && canAct() && !(ON && ON.sending) && !queue.length;
-function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
+function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() ? Object.keys(S.options) : [] }; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
 function go(id) { if (!myMove()) return; if (E.stepBack(S) === id && !E.stepOptions(S).includes(id)) return act({ type: 'UNDO' }); if (E.stepOptions(S).includes(id)) act({ type: 'STEP', to: id }); }
 function jump(to) { // walk there by itself
   if (S.walk.path.length > 1) { acts([{ type: 'RESTART' }]); return setTimeout(function w() { if (queue.length || (ON && ON.sending) || busy) return setTimeout(w, 60); jump(to); }, 60); }
-  const path = S.options[to]; if (!path) return; canMode = false; busy = true; let i = 0;
+  const path = S.options[to]; if (!path) return; canMode = false; pickTo = null; busy = true; let i = 0;
   const step = () => { anim = { pi: S.cur, pos: path[i] }; renderMap(); follow(path[i], true); if (++i < path.length) setTimeout(step, reduced() ? 0 : 200); else setTimeout(() => { anim = null; busy = false; act({ type: 'MOVE', to }); }, reduced() ? 0 : 200); };
   step(); renderAct();
 }
@@ -4211,9 +4225,11 @@ function dirMap() { // direction -> neighbour square, choosing the best overall 
   let best = [], bc = 1e18; const used = []; const rec = (i, c) => { if (c >= bc) return; if (i === ids.length) { bc = c; best = used.slice(); return; } for (let d = 0; d < ang.length; d++) if (used[d] === undefined) { used[d] = ids[i]; rec(i + 1, c + cost[i][d]); used[d] = undefined; } };
   rec(0, 0); return { m: best, back: back && !fw.includes(back) ? back : null };
 }
+function choosePick(id) { pickTo = id; uiSend({ k: 'pick', id }); fitPick(); renderAct(); redraw(); }
+function fitPick() { const ps = S.options[pickTo].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
 function onTap(x, y) {
   if (!S) return; const id = nodeAt(x, y); if (!id) return;
-  if (myMove()) { if (canMode) { if (S.options[id]) return jump(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
+  if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
   if (E.CITY[id] && !TUT) openView('st:' + id);
 }
 document.addEventListener('keydown', (e) => {
@@ -4276,10 +4292,14 @@ function renderAct() {
       const c = B.nodes[p.pos].type === 'city';
       el.innerHTML = say(`${tx('stopQ', [stripTags(c ? cityName(p.pos) : txt('sq.' + B.nodes[p.pos].type))])}${p.pos === S.dest ? ' ⭐' : ''}`, net) + `<div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bBack">${t2('bk')}</button><button class="main" id="bStop">${t2('stopHere')}</button></div>`;
       $('bStop').onclick = () => act({ type: 'STOP' });
+    } else if (canMode && pickTo && S.options[pickTo]) { // tapped a square: say what it is, then go or not
+      const c = B.nodes[pickTo].type === 'city', ty = E.sqType(S, pickTo), d = E.distances(B, S.dest)[pickTo];
+      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div></div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
+      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
       el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${vehPic(pveh(S.cur), pcol(S.cur))}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
-      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
+      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
   } else { // landed
@@ -4289,7 +4309,7 @@ function renderAct() {
       el.innerHTML = `<div class="panel sheet">${cityHead(p.pos, mono ? `<b style="color:var(--red)">🏆 ${tx('mono')}</b>` : cityFeat(p.pos))}<div class="scroll">` + ids.map((id) => propRow(id, `<button data-buy="${id}" ${E.buyPrice(S, id) > p.cash ? 'disabled' : ''}>${t2('buy')}</button>`)).join('') + shopHtml(p) + `</div><div class="foot">${free.length > 1 && sum <= p.cash && !p.disc ? `<button id="bBulk">${t2('bulk', [money(sum)])}</button>` : ''}<button class="main" id="bEnd">${free.length && free.some((id) => E.buyPrice(S, id) <= p.cash) ? t2('fin') : t2('endTurn')}</button></div></div>`;
       if ($('bBulk')) $('bBulk').onclick = () => acts(free.map((id) => ({ type: 'BUY', prop: id })));
     } else if (E.isShop(S, p.pos)) {
-      el.innerHTML = `<div class="panel sheet"><div class="hd"><h2>🛒 ${tx('shop')}</h2><span class="sub" style="margin-left:auto">${money(p.cash)}</span></div><div class="scroll">${shopHtml(p)}</div><div class="foot"><button class="main" id="bEnd">${tx('fin')}</button></div></div>`;
+      el.innerHTML = `<div class="panel sheet">${shopFront()}<div class="scroll">${shopHtml(p)}</div><div class="foot"><button class="main" id="bEnd">${tx('fin')}</button></div></div>`; newCard = -1;
     } else {
       let m = '';
       if (last.kind === 'plus') m = `<span style="color:var(--blue)">${tx('landed.plus', [money(last.amt)])}</span>`; if (last.kind === 'minus') m = `<span style="color:var(--red)">${tx('landed.minus', [money(-last.amt)])}</span>`;
@@ -4298,17 +4318,25 @@ function renderAct() {
       if (last.kind === 'event') { m = `${tx('landed.event')} <b style="color:var(--${last.amt >= 0 ? 'blue' : 'red'})">${last.amt >= 0 ? '+' : ''}${money(last.amt)}</b>`; }
       el.innerHTML = say(m || esc(posName(p.pos)), net, last.x ? SQ.redx : SQ[n.type]) + `<button class="main" id="bEnd">${tx('endTurn')}</button>`;
     }
-    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-up]', (d) => act({ type: 'UPGRADE', prop: d.up })); on('[data-bc]', (d) => act({ type: 'BUY_CARD', card: d.bc })); on('[data-sc]', (d) => act({ type: 'SELL_CARD', card: d.sc })); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
+    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-up]', (d) => act({ type: 'UPGRADE', prop: d.up })); on('[data-bc]', (d) => askCard(d.bc, false)); on('[data-sc]', (d) => askCard(d.sc, true)); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
   }
   if ($('bCancel')) $('bCancel').onclick = () => act({ type: 'CANCEL' });
   if ($('bMore')) $('bMore').onclick = openMenu;
   if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
+let newCard = -1; // the slot that has just been filled: it pops
+const handSlots = (p) => `<div class="slots" aria-label="${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}"><b>${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}</b>${Array.from({ length: E.HAND_MAX }, (_, i) => `<i class="${p.cards[i] ? 'g-' + CARD_GROUP[p.cards[i]] : 'no'} ${i === newCard ? 'new' : ''}">${p.cards[i] ? cardPic(p.cards[i], 26, 33) : ''}</i>`).join('')}</div>`;
 function shopHtml(p) {
-  if (!E.isShop(S, p.pos)) return '';
-  return (E.board(S).nodes[p.pos].type === 'city' ? `<div class="sec">🛒 ${tx('shop')}</div>` : '') + E.shopCards(S, p.pos).map((k) => cardItem(k, `<button data-bc="${k}" ${E.cardPrice(S, k) > p.cash || p.cards.length >= E.HAND_MAX ? 'disabled' : ''}>${money(E.cardPrice(S, k))}</button>`)).join('') +
-    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => cardItem(k, `<button data-sc="${k}">+${money(E.cardPrice(S, k) / 2)}</button>`)).join('') : '');
+  if (!E.isShop(S, p.pos)) return ''; const full = p.cards.length >= E.HAND_MAX;
+  return handSlots(p) + E.shopCards(S, p.pos).map((k) => { const pr = E.cardPrice(S, k), n = p.cards.filter((x) => x === k).length, no = pr > p.cash || full;
+    return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-bc="${k}" ${no ? 'disabled' : ''}><small>${money(pr)}</small>${full ? tx('handFull') : pr > p.cash ? tx('noCash') : t2('buy')}</button></div>`; }).join('') +
+    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-sc="${k}"><small>+${money(E.cardPrice(S, k) / 2)}</small>${tx('sellW')}</button></div>`).join('') : '');
+}
+function askCard(k, sell) { // "buy this card?" — nothing happens before the yes
+  const p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
+  openModal(`<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`, 'bottom');
+  $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
 function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
 
@@ -4386,7 +4414,8 @@ function onUi(u) { // from the acting player
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
   if (canAct() || (u.q || 0) < S.seq - 2) return;
   if (u.k === 'cam' && performance.now() - lastTouch > 4000) return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
-  if (u.k === 'can') { canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
+  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
+  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
   if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
 }
 const okBtn = () => `<button class="main" id="mOk" style="width:100%;margin-top:12px">${esc(txt('close'))}</button>`;
@@ -4465,6 +4494,9 @@ function propCatalog() { // regions open one at a time; pictures are drawn when 
   return `<h2>${noIc(txt('catProps'))}</h2>` + Object.entries(R).map(([r, q]) => `<details class="reg" data-r="${esc(r)}" ${r === here.region ? 'open' : ''}><summary><b>${esc(lang === 'id' ? REGION_ID[r] : r)}</b><span>${q[2]} / ${q[1]}</span></summary><div>${r === here.region ? regionGrid(r) : ''}</div></details>`).join('') + okBtn();
 }
 $('modalBody').addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('reg') && d.open && !d.lastElementChild.firstChild) d.lastElementChild.innerHTML = regionGrid(d.dataset.r); }, true);
+const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 78, 68, 'display:block');
+// the front of a card shop: awning, shelves, keeper
+const shopFront = () => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${money(S.players[S.cur].cash)}</div></div></div>`;
 const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
@@ -4508,7 +4540,8 @@ const tutSteps = () => { const T = (ja, id) => (lang === 'id' ? id : ja), idle =
   { when: () => idle() && S.phase === 'start', sel: '#bRoll', ok: (a) => a.type === 'ROLL', done: () => S.phase === 'choose', t: T('まずは<b>サイコロ</b>を振ろう。', 'Ayo lempar <b>dadu</b>.') },
   { when: () => idle() && S.phase === 'choose', sel: '.dirs', ok: (a) => a.type === 'STEP', done: () => S.walk && S.walk.path.length > 1, t: T('<b>矢印</b>を押すと1マス進むよ。どれか押してみて！', 'Tekan <b>panah</b> untuk maju 1 petak. Coba salah satu!') },
   { when: () => idle() && S.phase === 'choose', sel: '#bCan', done: () => canMode, t: T('迷ったら<b>「いけるかな」</b>。止まれる場所が全部光るよ。', 'Bingung? Tekan <b>"Bisa ke mana?"</b>. Semua tempat berhenti akan menyala.') },
-  { when: () => idle() && S.phase === 'choose' && canMode, rect: () => { const w = wpos(S.dest), p = toScreen(w[0], w[1]); return { left: p[0] - 46, top: p[1] - 62, width: 92, height: 100 }; }, ok: (a) => a.type === 'RESTART' || (a.type === 'MOVE' && a.to === tutGoal()), done: () => S.phase === 'landed', t: T('<b>赤い⭐の駅</b>をタップ！<br>目的地には、ぴったりの数で止まるのがルール。', 'Ketuk <b>stasiun merah ⭐</b>!<br>Kamu harus berhenti pas di tujuan.') },
+  { when: () => idle() && S.phase === 'choose' && canMode, rect: () => { const w = wpos(S.dest), p = toScreen(w[0], w[1]); return { left: p[0] - 46, top: p[1] - 62, width: 92, height: 100 }; }, done: () => pickTo === S.dest || S.phase === 'landed', t: T('<b>赤い⭐の駅</b>をタップ！<br>目的地には、ぴったりの数で止まるのがルール。', 'Ketuk <b>stasiun merah ⭐</b>!<br>Kamu harus berhenti pas di tujuan.') },
+  { when: () => idle() && S.phase === 'choose' && pickTo === S.dest, sel: '#bGoTo', ok: (a) => a.type === 'RESTART' || (a.type === 'MOVE' && a.to === tutGoal()), done: () => S.phase === 'landed', t: T('行き先と道すじを確かめたら、<b>「ここへ行く」</b>。', 'Sudah cocok? Tekan <b>"Pergi ke sini"</b>.') },
   { when: () => idle() && S.phase === 'landed', sel: '[data-buy]:not([disabled])', ok: (a) => a.type === 'BUY', done: () => Object.keys(S.owners).length > 0, t: T('一番乗り、おめでとう！<br>駅に止まると、その町の<b>お店を買える</b>。ひとつ買ってみよう。', 'Selamat, kamu yang pertama!<br>Di stasiun kamu bisa <b>beli usaha</b>. Coba beli satu.') },
   { next: 1, when: () => idle() && S.phase === 'landed', sel: '#act .sheet .item.own', t: T('お店は毎年3月に<b>利益</b>をくれるよ。同じ町のお店を全部買うと<b>「独占」で利益2倍</b>！', 'Tiap Maret usaha memberi <b>untung</b>. Beli semua usaha di satu kota = <b>monopoli, untung 2x</b>!') },
   { when: () => idle() && S.phase === 'landed', sel: '#bEnd', ok: (a) => a.type === 'END_TURN', done: () => S.phase !== 'landed', t: T('買い物が終わったら、ここを押して次の人の番へ。', 'Selesai belanja? Tekan ini, lalu giliran pemain lain.') },

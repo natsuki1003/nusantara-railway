@@ -25,10 +25,11 @@ function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || 
 function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
-  save(); canMode = false;
+  save(); canMode = false; pickTo = null;
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
@@ -45,13 +46,13 @@ function applyLocal(a) {
 }
 
 // ---------- moving ----------
-let canMode = false; // "いけるかな": show every square you can finish on
+let canMode = false, pickTo = null; // "いけるかな": show every square you can finish on; pickTo = the one tapped, waiting for a yes
 const myMove = () => S && S.phase === 'choose' && !busy && canAct() && !(ON && ON.sending) && !queue.length;
-function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
+function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() ? Object.keys(S.options) : [] }; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
 function go(id) { if (!myMove()) return; if (E.stepBack(S) === id && !E.stepOptions(S).includes(id)) return act({ type: 'UNDO' }); if (E.stepOptions(S).includes(id)) act({ type: 'STEP', to: id }); }
 function jump(to) { // walk there by itself
   if (S.walk.path.length > 1) { acts([{ type: 'RESTART' }]); return setTimeout(function w() { if (queue.length || (ON && ON.sending) || busy) return setTimeout(w, 60); jump(to); }, 60); }
-  const path = S.options[to]; if (!path) return; canMode = false; busy = true; let i = 0;
+  const path = S.options[to]; if (!path) return; canMode = false; pickTo = null; busy = true; let i = 0;
   const step = () => { anim = { pi: S.cur, pos: path[i] }; renderMap(); follow(path[i], true); if (++i < path.length) setTimeout(step, reduced() ? 0 : 200); else setTimeout(() => { anim = null; busy = false; act({ type: 'MOVE', to }); }, reduced() ? 0 : 200); };
   step(); renderAct();
 }
@@ -61,9 +62,11 @@ function dirMap() { // direction -> neighbour square, choosing the best overall 
   let best = [], bc = 1e18; const used = []; const rec = (i, c) => { if (c >= bc) return; if (i === ids.length) { bc = c; best = used.slice(); return; } for (let d = 0; d < ang.length; d++) if (used[d] === undefined) { used[d] = ids[i]; rec(i + 1, c + cost[i][d]); used[d] = undefined; } };
   rec(0, 0); return { m: best, back: back && !fw.includes(back) ? back : null };
 }
+function choosePick(id) { pickTo = id; uiSend({ k: 'pick', id }); fitPick(); renderAct(); redraw(); }
+function fitPick() { const ps = S.options[pickTo].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
 function onTap(x, y) {
   if (!S) return; const id = nodeAt(x, y); if (!id) return;
-  if (myMove()) { if (canMode) { if (S.options[id]) return jump(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
+  if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
   if (E.CITY[id] && !TUT) openView('st:' + id);
 }
 document.addEventListener('keydown', (e) => {
@@ -126,10 +129,14 @@ function renderAct() {
       const c = B.nodes[p.pos].type === 'city';
       el.innerHTML = say(`${tx('stopQ', [stripTags(c ? cityName(p.pos) : txt('sq.' + B.nodes[p.pos].type))])}${p.pos === S.dest ? ' ⭐' : ''}`, net) + `<div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bBack">${t2('bk')}</button><button class="main" id="bStop">${t2('stopHere')}</button></div>`;
       $('bStop').onclick = () => act({ type: 'STOP' });
+    } else if (canMode && pickTo && S.options[pickTo]) { // tapped a square: say what it is, then go or not
+      const c = B.nodes[pickTo].type === 'city', ty = E.sqType(S, pickTo), d = E.distances(B, S.dest)[pickTo];
+      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div></div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
+      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
       el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${vehPic(pveh(S.cur), pcol(S.cur))}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
-      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
+      on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
   } else { // landed
@@ -139,7 +146,7 @@ function renderAct() {
       el.innerHTML = `<div class="panel sheet">${cityHead(p.pos, mono ? `<b style="color:var(--red)">🏆 ${tx('mono')}</b>` : cityFeat(p.pos))}<div class="scroll">` + ids.map((id) => propRow(id, `<button data-buy="${id}" ${E.buyPrice(S, id) > p.cash ? 'disabled' : ''}>${t2('buy')}</button>`)).join('') + shopHtml(p) + `</div><div class="foot">${free.length > 1 && sum <= p.cash && !p.disc ? `<button id="bBulk">${t2('bulk', [money(sum)])}</button>` : ''}<button class="main" id="bEnd">${free.length && free.some((id) => E.buyPrice(S, id) <= p.cash) ? t2('fin') : t2('endTurn')}</button></div></div>`;
       if ($('bBulk')) $('bBulk').onclick = () => acts(free.map((id) => ({ type: 'BUY', prop: id })));
     } else if (E.isShop(S, p.pos)) {
-      el.innerHTML = `<div class="panel sheet"><div class="hd"><h2>🛒 ${tx('shop')}</h2><span class="sub" style="margin-left:auto">${money(p.cash)}</span></div><div class="scroll">${shopHtml(p)}</div><div class="foot"><button class="main" id="bEnd">${tx('fin')}</button></div></div>`;
+      el.innerHTML = `<div class="panel sheet">${shopFront()}<div class="scroll">${shopHtml(p)}</div><div class="foot"><button class="main" id="bEnd">${tx('fin')}</button></div></div>`; newCard = -1;
     } else {
       let m = '';
       if (last.kind === 'plus') m = `<span style="color:var(--blue)">${tx('landed.plus', [money(last.amt)])}</span>`; if (last.kind === 'minus') m = `<span style="color:var(--red)">${tx('landed.minus', [money(-last.amt)])}</span>`;
@@ -148,17 +155,25 @@ function renderAct() {
       if (last.kind === 'event') { m = `${tx('landed.event')} <b style="color:var(--${last.amt >= 0 ? 'blue' : 'red'})">${last.amt >= 0 ? '+' : ''}${money(last.amt)}</b>`; }
       el.innerHTML = say(m || esc(posName(p.pos)), net, last.x ? SQ.redx : SQ[n.type]) + `<button class="main" id="bEnd">${tx('endTurn')}</button>`;
     }
-    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-up]', (d) => act({ type: 'UPGRADE', prop: d.up })); on('[data-bc]', (d) => act({ type: 'BUY_CARD', card: d.bc })); on('[data-sc]', (d) => act({ type: 'SELL_CARD', card: d.sc })); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
+    on('[data-buy]', (d) => act({ type: 'BUY', prop: d.buy })); on('[data-up]', (d) => act({ type: 'UPGRADE', prop: d.up })); on('[data-bc]', (d) => askCard(d.bc, false)); on('[data-sc]', (d) => askCard(d.sc, true)); $('bEnd').onclick = () => { if (!queue.length) act({ type: 'END_TURN' }); };
   }
   if ($('bCancel')) $('bCancel').onclick = () => act({ type: 'CANCEL' });
   if ($('bMore')) $('bMore').onclick = openMenu;
   if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
+let newCard = -1; // the slot that has just been filled: it pops
+const handSlots = (p) => `<div class="slots" aria-label="${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}"><b>${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}</b>${Array.from({ length: E.HAND_MAX }, (_, i) => `<i class="${p.cards[i] ? 'g-' + CARD_GROUP[p.cards[i]] : 'no'} ${i === newCard ? 'new' : ''}">${p.cards[i] ? cardPic(p.cards[i], 26, 33) : ''}</i>`).join('')}</div>`;
 function shopHtml(p) {
-  if (!E.isShop(S, p.pos)) return '';
-  return (E.board(S).nodes[p.pos].type === 'city' ? `<div class="sec">🛒 ${tx('shop')}</div>` : '') + E.shopCards(S, p.pos).map((k) => cardItem(k, `<button data-bc="${k}" ${E.cardPrice(S, k) > p.cash || p.cards.length >= E.HAND_MAX ? 'disabled' : ''}>${money(E.cardPrice(S, k))}</button>`)).join('') +
-    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => cardItem(k, `<button data-sc="${k}">+${money(E.cardPrice(S, k) / 2)}</button>`)).join('') : '');
+  if (!E.isShop(S, p.pos)) return ''; const full = p.cards.length >= E.HAND_MAX;
+  return handSlots(p) + E.shopCards(S, p.pos).map((k) => { const pr = E.cardPrice(S, k), n = p.cards.filter((x) => x === k).length, no = pr > p.cash || full;
+    return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-bc="${k}" ${no ? 'disabled' : ''}><small>${money(pr)}</small>${full ? tx('handFull') : pr > p.cash ? tx('noCash') : t2('buy')}</button></div>`; }).join('') +
+    (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-sc="${k}"><small>+${money(E.cardPrice(S, k) / 2)}</small>${tx('sellW')}</button></div>`).join('') : '');
+}
+function askCard(k, sell) { // "buy this card?" — nothing happens before the yes
+  const p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
+  openModal(`<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`, 'bottom');
+  $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
 function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
 
@@ -236,7 +251,8 @@ function onUi(u) { // from the acting player
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
   if (canAct() || (u.q || 0) < S.seq - 2) return;
   if (u.k === 'cam' && performance.now() - lastTouch > 4000) return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
-  if (u.k === 'can') { canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
+  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
+  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
   if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
 }
 const okBtn = () => `<button class="main" id="mOk" style="width:100%;margin-top:12px">${esc(txt('close'))}</button>`;
@@ -315,6 +331,9 @@ function propCatalog() { // regions open one at a time; pictures are drawn when 
   return `<h2>${noIc(txt('catProps'))}</h2>` + Object.entries(R).map(([r, q]) => `<details class="reg" data-r="${esc(r)}" ${r === here.region ? 'open' : ''}><summary><b>${esc(lang === 'id' ? REGION_ID[r] : r)}</b><span>${q[2]} / ${q[1]}</span></summary><div>${r === here.region ? regionGrid(r) : ''}</div></details>`).join('') + okBtn();
 }
 $('modalBody').addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('reg') && d.open && !d.lastElementChild.firstChild) d.lastElementChild.innerHTML = regionGrid(d.dataset.r); }, true);
+const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 78, 68, 'display:block');
+// the front of a card shop: awning, shelves, keeper
+const shopFront = () => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${money(S.players[S.cur].cash)}</div></div></div>`;
 const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }

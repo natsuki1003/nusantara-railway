@@ -263,6 +263,7 @@ function draw(now) {
   const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
+  if (hot.pick) { const p = w.P[hot.pick], b = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 9, u = far ? 1.8 : 1; g.save(); g.translate(p[0], p[1] - (nodes[hot.pick].type === 'city' ? 34 : 24) * u - b); g.scale(u, u); g.fillStyle = 'rgba(20,50,50,.25)'; g.beginPath(); g.moveTo(-13, -21); g.lineTo(17, -21); g.lineTo(2, 3); g.fill(); g.fillStyle = '#e2503f'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-15, -24); g.lineTo(15, -24); g.lineTo(0, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }

@@ -1,21 +1,12 @@
 // ===== Show effects: tumbling dice, card cut-in, bursts on the map, the final ceremony =====
 Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bStamp: 'お買い上げ！', uStamp: '増築！' });
 Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bStamp: 'Terbeli!', uStamp: 'Dibangun!' });
-const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const FACE = { 1: [0, 0], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0], 6: [0, 180] }; // how to turn the cube so that this number looks at you
-const cube3 = () => `<div class="d3"><div class="d3s"></div><div class="d3b"><div class="d3t"><div class="d3c">${[1, 2, 3, 4, 5, 6].map((n) => `<b class="f${n}">${Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="p"' : ''}></i>`).join('')}</b>`).join('')}</div></div></div></div>`;
 function rollFx(wait = 0) {
   if (reduced()) return; busy = true; const el = $('diceFx'), fin = S.dice.slice(), n = fin.length;
   setTimeout(() => {
-    el.hidden = false; el.className = 'fx n' + Math.min(n, 5); el.innerHTML = `<div class="d3row">${fin.map(cube3).join('')}</div><div class="d3sum">${n > 1 ? esc(txt('sumIs', [fin.reduce((a, b) => a + b, 0)])) : ''}</div>`;
-    [...el.querySelectorAll('.d3')].forEach((d, i) => {
-      const [fx, fy] = FACE[fin[i]], sx = Math.random() < 0.5 ? -1 : 1, o = { duration: 860 + i * 90, fill: 'both' }, from = (i - (n - 1) / 2) * 60 + sx * 170;
-      d.querySelector('.d3c').animate([{ transform: `rotateX(${fx + 720 + Math.random() * 200}deg) rotateY(${fy - sx * (640 + Math.random() * 200)}deg)` }, { transform: `rotateX(${fx}deg) rotateY(${fy}deg)` }], { ...o, easing: 'cubic-bezier(.12,.62,.3,1)' });
-      d.querySelector('.d3b').animate([{ transform: 'translateY(-420px)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translateY(0)', offset: 0.38, easing: 'cubic-bezier(.2,.5,.5,1)' }, { transform: 'translateY(-92px)', offset: 0.58, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'translateY(0)', offset: 0.76, easing: 'cubic-bezier(.2,.5,.5,1)' }, { transform: 'translateY(-20px)', offset: 0.88, easing: 'ease-in' }, { transform: 'translateY(0)' }], o);
-      d.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { ...o, easing: 'cubic-bezier(.2,.6,.3,1)' });
-      d.querySelector('.d3s').animate([{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 0.3, transform: 'scale(1)', offset: 0.38 }, { opacity: 0.12, transform: 'scale(1.5)', offset: 0.58 }, { opacity: 0.3, transform: 'scale(1)', offset: 0.76 }, { opacity: 0.3, transform: 'scale(1)' }], o);
-    });
-    const end = 860 + (n - 1) * 90; setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 700 : 520));
+    el.hidden = false; el.className = 'fx'; el.innerHTML = `<div class="d3sum">${n > 1 ? esc(txt('sumIs', [fin.reduce((a, b) => a + b, 0)])) : ''}</div>`;
+    let end = DICE3.roll(el, fin); if (!end) { el.insertAdjacentHTML('afterbegin', `<div class="d3row">${fin.map((v) => I.die(v)).join('')}</div>`); end = 700; }
+    setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 760 : 560));
   }, wait);
 }
 // the card that is used flies in front of everybody

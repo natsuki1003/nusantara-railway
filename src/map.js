@@ -61,6 +61,16 @@ function world() {
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
     for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
       if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || water.wet(x, y - 4, 30) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
+  // villages in the house style of the nearest station's region
+  const REG = Object.fromEntries(NUSA_MAP.stations.map((q) => [q.id, q.region])); let vs = 0;
+  for (const L of isl) { if (L.k.startsWith('tiny')) continue; for (let y = L.box[1] + 60; y < L.box[3]; y += 96) for (let x = L.box[0] + 60; x < L.box[2]; x += 104) {
+    const X = x + (rndAt(x, y + 71) - 0.5) * 70, Y = y + (rndAt(y + 5, x) - 0.5) * 60; if (rndAt(X, Y) > (/kalimantan|papua/.test(L.k) ? 0.34 : 0.5) || ![[0, 0], [-58, 0], [58, 0], [0, -48], [0, 26]].every(([a, b]) => inside(X + a, Y + b, L.pts)) || water.wet(X, Y, 50) || !free(X, Y - 10, 52) || !clear(X, Y - 10, 74)) continue;
+    let c = null, d = 1e9; for (const q of B.cities) { const e = Math.hypot(P[q][0] - X, P[q][1] - Y); if (e < d) { d = e; c = q; } } const k = Art.VILLAGE_AT[c] || (/カリマンタン/.test(REG[c]) && rndAt(Y, X) > 0.62 ? 'vg_melayu' : Art.VILLAGE[REG[c]]) || 'vg_java'; decor.push({ k, x: X, y: Y + 6, z: 0, s: 0.92 }); for (const [a, b] of [[0, 0], [-34, 0], [34, 0], [0, -30], [0, 22]]) take([X + a, Y + b]); vs++; } }
+  // wild animals of each island in the open country
+  const WILD = [[/sumatra/, 'tiger elephant rhino deer'], [/kalimantan/, 'hornbill orang croc deer hornbill'], [/sulawesi/, 'maleo buffalo tarsier deer'], [/papua/, 'birdp cassowary wallaby cassowary'], [/halmahera|seram|buru/, 'birdp deer cassowary'], [/sumba|flores|sumbawa|timor|lombok|rote/, 'horse buffalo horse deer'], [/java|jawa/, 'cow goat deer cow']];
+  for (const L of isl) { const wl = WILD.find(([r]) => r.test(L.k)); if (!wl) continue; const A = wl[1].split(' '); for (let y = L.box[1] + 40; y < L.box[3]; y += 150) for (let x = L.box[0] + 40; x < L.box[2]; x += 170) {
+    const X = x + (rndAt(x + 9, y) - 0.5) * 110, Y = y + (rndAt(y, x + 13) - 0.5) * 100; if (rndAt(X + 2, Y) > 0.5 || ![[0, 0], [-34, 0], [34, 0], [0, -34], [0, 18]].every(([a, b]) => inside(X + a, Y + b, L.pts)) || water.wet(X, Y - 6, 26) || !free(X, Y - 8, 34) || !clear(X, Y - 8, 52)) continue;
+    const an = A[Math.floor(rndAt(Y, X + 1) * A.length)]; if (!Art._.ANIMAL[an] && !Art.goods[an]) continue; decor.push({ k: (Art._.ANIMAL[an] ? 'an_' : 'g_') + an, x: X, y: Y, z: 0, s: Art._.ANIMAL[an] ? 0.58 : 0.86 }); take([X, Y]); } }
   for (const L of isl) {
     const tn = L.k.startsWith('tiny');
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
@@ -134,7 +144,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (!far) { g.fillStyle = pat('sea'); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   const isl = w.isl.filter((L) => L.box[2] > x0 && L.box[0] < x1 && L.box[3] > y0 && L.box[1] < y1), seg = w.seg.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 30 && Math.min(s.a[0], s.b[0]) < x1 + 30 && Math.max(s.a[1], s.b[1]) > y0 - 30 && Math.min(s.a[1], s.b[1]) < y1 + 30);
   const line = (list, dy = 0) => { g.beginPath(); for (const s of list) { g.moveTo(s.a[0], s.a[1] + dy); g.lineTo(s.b[0], s.b[1] + dy); } g.stroke(); };
-  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
+  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
   g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
   if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
   g.strokeStyle = '#eafcfb'; g.lineWidth = far ? Math.max(7, 0.7 / z) : 5; g.setLineDash([0.1, far ? Math.max(18, 2.2 / z) : 12]); line(sea); g.setLineDash([]);
@@ -224,7 +234,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
+  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V); lifeFolk(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {

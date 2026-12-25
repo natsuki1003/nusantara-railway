@@ -3012,6 +3012,15 @@ Object.assign(ST, {
   buru: () => lawn(50, '#a9cf7a') + many([[-36, -8, 0.9], [-18, -16, 0.84], [36, -12, 0.86]], (x, y, i) => G(x, y, [0.9, 0.84, 0.86][i], SHD(6, 2, 13, 4) + P('M-2 2Q0 -12 -3 -26H2Q3 -12 3 2Z', '#efe9dd') + L('M-1 -8h2M0 -16h2', '#b9b0a0', 1.200) + ball(-8, -28, 8, '#8fae7a') + ball(8, -30, 8, '#7f9f6c') + ball(0, -36, 9, '#a5c28f'))) + G(-8, 6, 0.86, SHD(4, 3, 22, 6) + P('M-18 -10Q-18 4 0 5Q18 4 18 -10Z', '#8a5f3c') + E(0, -10, 18, 6, '#6b4a30') + many([[-9, -12, 10], [0, -14, -20], [8, -11, 30], [-3, -10, 60]], (u, v, i) => leafS(u, v, [10, -20, 30, 60][i], '#8fbf7a', 0.8))) + G(24, 8, 1, SHD(3, 1, 14, 4) + P('M-10 0V-22Q-10 -28 -4 -30V-36H4V-30Q10 -28 10 -22V0Q0 4 -10 0Z', '#2f8f6a') + P('M4 -30Q10 -28 10 -22V0Q7 1.500 4 2Z', '#1f6f50') + R1(-5, -42, 10, 7, 2, '#f0c02c') + R1(-8, -20, 15, 13, 2, '#fffaf0') + leafS(-5, -12, -20, '#4fae6a', 0.6) + L('M-7 -24V-3', '#8fe0c0', 1.300)),
   fakfak: () => pond('#3f9fd0', 52) + P('M-48 -4Q-40 -40 -12 -46Q18 -50 48 -6Q0 12 -48 -4Z', '#5fa55c') + P('M6 -46Q28 -38 48 -6Q28 4 10 6Q28 -18 6 -46Z', '#478a4a') + [[-24, -10, 0.42, '#c9583a'], [-6, -16, 0.4, '#3f7fe0'], [-14, -26, 0.36, '#f0b52c'], [10, -28, 0.34, '#c9583a'], [22, -14, 0.4, '#4fa98f'], [-32, -20, 0.34, '#a45fc0']].map(([x, y, k, c]) => house(x, y, k, c)).join('') + tree(34, -12, 0.5) + tree(0, -38, 0.44) + G(4, 8, 0.9, SHD(4, 2, 20, 5) + P('M-15 -9Q-13 -22 0 -23Q14 -22 15 -9Q13 3 0 4Q-13 3 -15 -9Z', '#f0d070') + P('M-1 -23Q8 -20 8 -9Q7 0 -1 4Q-9 0 -9 -9Q-9 -19 -1 -23Z', '#fff4d0') + E(-0.500, -9.500, 6.500, 9, '#5f3320') + L('M-5 -14Q-1 -9 -5 -4M4 -15Q0 -9 4 -4M0 -18Q2 -9 -1 -1', '#e2342a', 1.800)),
 });
+// little villages in the house style of each region, scattered over the map
+const HS3 = A3.houses, pan = (r = '#7a5a42', w = '#e6c896') => SHD(6, 3, 22, 6) + L('M-15 3V-8M-5 4V-8M5 4V-8M15 3V-8', '#6b4a30', 2.4) + P('M-18 -22H18V-7H-18Z', w) + P('M-5 -7V-18H3V-7Z', '#6b4a30') + R1(7, -18, 7, 6, 1, '#7fb4d8') + P('M-23 -21L-13 -36H13L23 -21Z', r) + P('M5 -36H13L23 -21H11Z', dk(r, 0.76)) + L('M-2 -7L-4 4M4 -7L2 4', '#8a5f3c', 1.4);
+const vill = (h, k, pts = [[-24, -14, 0.9], [22, -18, 0.84], [2, 4, 1]], extra = '') => [extra + pts.map(([x, y, q], i) => G(x, y, k * q, typeof h === 'function' ? h(i) : h)).join('') + bush(-46, 2, 0.6) + bush(44, 4, 0.55, '#5fae52'), -62, -64, 124, 86];
+Object.assign(A3.decor, {
+  vg_java: vill((i) => (i === 2 ? A3._.joglo('#8a5a3a') : house(0, 0, 1.05, i ? '#c9683f' : '#b9583a')), 0.86, undefined, palm(-6, -26, 0.6)), vg_bali: vill((i) => (i === 1 ? A3._.meru(3) : pan('#8a7440', '#f0dcb0')), 0.72, undefined, palm(40, -20, 0.55)), vg_lombok: vill(() => A3._.lumbung(1), 0.7), vg_flores: vill(() => A3._.cone(1), 0.66), vg_sumba: vill(() => HS3.sumba(1), 0.5), vg_timor: vill(() => HS3.ume(1), 0.56), vg_papua: vill(() => HS3.honai(1), 0.8), vg_arfak: vill(() => HS3.arfak(1), 0.5, [[-22, -12, 1], [22, 0, 1]]),
+  vg_batak: vill(() => HS3.batak(1), 0.5), vg_minang: vill(() => A3._.gadang(), 0.72, [[-22, -12, 1], [22, -2, 1]]), vg_aceh: vill(() => HS3.rumoh(1), 0.46, [[-24, -12, 1], [22, 0, 1]]), vg_melayu: vill((i) => pan(['#3f7f9a', '#c9583a', '#4f8a5f'][i], '#f3dca6'), 0.86, undefined, palm(-8, -24, 0.6)), vg_dayak: vill(() => HS3.betang(1), 0.56, [[-6, -14, 0.9], [8, 4, 1]]), vg_toraja: vill(() => HS3.tongkonan(1), 0.46), vg_bugis: vill((i) => pan(['#8a5a3a', '#5a6b78', '#8a5a3a'][i], '#d9a86a'), 0.9, undefined, palm(-8, -24, 0.6)), vg_maluku: vill((i) => (i === 2 ? HS3.sasadu(0.6) : pan('#a98f5a', '#f0e2c0')), 0.86, undefined, palm(38, -22, 0.6)),
+});
+A3.VILLAGE = { 'スマトラ北部': 'vg_batak', 'スマトラ中部': 'vg_minang', 'スマトラ南部': 'vg_melayu', 'バンカ・ブリトゥン': 'vg_melayu', 'カリマンタン西・中部': 'vg_dayak', 'カリマンタン南・東部': 'vg_dayak', 'バリ': 'vg_bali', 'ロンボク': 'vg_lombok', 'スンバワ': 'vg_bugis', 'コモド・フローレス': 'vg_flores', 'ソロール・アロール': 'vg_timor', 'スンバ': 'vg_sumba', '東ヌサトゥンガラ・ティモール': 'vg_timor', 'スラウェシ南部': 'vg_bugis', 'スラウェシ中・西部': 'vg_bugis', 'スラウェシ北部': 'vg_melayu', 'スラウェシ南東部': 'vg_bugis', '北マルク': 'vg_maluku', 'マルク': 'vg_maluku', '西パプア': 'vg_arfak', 'パプア北部・島': 'vg_maluku', 'パプア高地・南部': 'vg_papua' };
+A3.VILLAGE_AT = { toraja: 'vg_toraja', aceh: 'vg_aceh', sabang: 'vg_aceh', lhokseumawe: 'vg_aceh', takengon: 'vg_aceh', meulaboh: 'vg_aceh', arfak: 'vg_arfak' };
 if (typeof module !== 'undefined') module.exports = {};
 }
 // ===== Card pictures (37) and the small props of the cut-in scenes. All drawn as code; card box: -40 -50 80 100, prop box: -30 -30 60 60 =====
@@ -3275,6 +3284,16 @@ function world() {
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
     for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
       if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || water.wet(x, y - 4, 30) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
+  // villages in the house style of the nearest station's region
+  const REG = Object.fromEntries(NUSA_MAP.stations.map((q) => [q.id, q.region])); let vs = 0;
+  for (const L of isl) { if (L.k.startsWith('tiny')) continue; for (let y = L.box[1] + 60; y < L.box[3]; y += 96) for (let x = L.box[0] + 60; x < L.box[2]; x += 104) {
+    const X = x + (rndAt(x, y + 71) - 0.5) * 70, Y = y + (rndAt(y + 5, x) - 0.5) * 60; if (rndAt(X, Y) > (/kalimantan|papua/.test(L.k) ? 0.34 : 0.5) || ![[0, 0], [-58, 0], [58, 0], [0, -48], [0, 26]].every(([a, b]) => inside(X + a, Y + b, L.pts)) || water.wet(X, Y, 50) || !free(X, Y - 10, 52) || !clear(X, Y - 10, 74)) continue;
+    let c = null, d = 1e9; for (const q of B.cities) { const e = Math.hypot(P[q][0] - X, P[q][1] - Y); if (e < d) { d = e; c = q; } } const k = Art.VILLAGE_AT[c] || (/カリマンタン/.test(REG[c]) && rndAt(Y, X) > 0.62 ? 'vg_melayu' : Art.VILLAGE[REG[c]]) || 'vg_java'; decor.push({ k, x: X, y: Y + 6, z: 0, s: 0.92 }); for (const [a, b] of [[0, 0], [-34, 0], [34, 0], [0, -30], [0, 22]]) take([X + a, Y + b]); vs++; } }
+  // wild animals of each island in the open country
+  const WILD = [[/sumatra/, 'tiger elephant rhino deer'], [/kalimantan/, 'hornbill orang croc deer hornbill'], [/sulawesi/, 'maleo buffalo tarsier deer'], [/papua/, 'birdp cassowary wallaby cassowary'], [/halmahera|seram|buru/, 'birdp deer cassowary'], [/sumba|flores|sumbawa|timor|lombok|rote/, 'horse buffalo horse deer'], [/java|jawa/, 'cow goat deer cow']];
+  for (const L of isl) { const wl = WILD.find(([r]) => r.test(L.k)); if (!wl) continue; const A = wl[1].split(' '); for (let y = L.box[1] + 40; y < L.box[3]; y += 150) for (let x = L.box[0] + 40; x < L.box[2]; x += 170) {
+    const X = x + (rndAt(x + 9, y) - 0.5) * 110, Y = y + (rndAt(y, x + 13) - 0.5) * 100; if (rndAt(X + 2, Y) > 0.5 || ![[0, 0], [-34, 0], [34, 0], [0, -34], [0, 18]].every(([a, b]) => inside(X + a, Y + b, L.pts)) || water.wet(X, Y - 6, 26) || !free(X, Y - 8, 34) || !clear(X, Y - 8, 52)) continue;
+    const an = A[Math.floor(rndAt(Y, X + 1) * A.length)]; if (!Art._.ANIMAL[an] && !Art.goods[an]) continue; decor.push({ k: (Art._.ANIMAL[an] ? 'an_' : 'g_') + an, x: X, y: Y, z: 0, s: Art._.ANIMAL[an] ? 0.58 : 0.86 }); take([X, Y]); } }
   for (const L of isl) {
     const tn = L.k.startsWith('tiny');
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
@@ -3348,7 +3367,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (!far) { g.fillStyle = pat('sea'); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   const isl = w.isl.filter((L) => L.box[2] > x0 && L.box[0] < x1 && L.box[3] > y0 && L.box[1] < y1), seg = w.seg.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 30 && Math.min(s.a[0], s.b[0]) < x1 + 30 && Math.max(s.a[1], s.b[1]) > y0 - 30 && Math.min(s.a[1], s.b[1]) < y1 + 30);
   const line = (list, dy = 0) => { g.beginPath(); for (const s of list) { g.moveTo(s.a[0], s.a[1] + dy); g.lineTo(s.b[0], s.b[1] + dy); } g.stroke(); };
-  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
+  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
   g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
   if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
   g.strokeStyle = '#eafcfb'; g.lineWidth = far ? Math.max(7, 0.7 / z) : 5; g.setLineDash([0.1, far ? Math.max(18, 2.2 / z) : 12]); line(sea); g.setLineDash([]);
@@ -3438,7 +3457,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
+  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V); lifeFolk(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
@@ -3595,6 +3614,16 @@ function flipMonth() {
   const el = $('when'); if (!el || !S) return; const m = S.year * 12 + S.month; if (m === lastMonth) return; const first = !lastMonth; lastMonth = m; if (first || reduced()) return;
   el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
   n.textContent = t[lang === 'id' ? 1 : 0]; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+}
+
+// the people of the place stand beside their station and wave; "!" = the player on turn has not met them yet
+function lifeFolk(g, now, V) {
+  if (!S || cam.z < 0.55) return; const w = world(), T = now / 1000, met = (S.met && S.met[S.cur]) || [], here = new Set(S.players.map((p) => p.pos));
+  for (const id of w.B.cities) { const gi = E.PEOPLE_AT[id]; if (gi === undefined) continue; const [x, y] = w.P[id]; if (x < V[0] - 80 || x > V[2] + 80 || y < V[1] - 80 || y > V[3] + 80) continue;
+    const o = w.spot[id], G = E.PEOPLE[gi], r = rndAt(x | 0, y | 0), sx = o[0] > 0 ? -1 : 1, fx = x + sx * (here.has(id) ? 62 : 41), fy = y + 13, wm = r > 0.5 ? 1 : 0, hop = reduced() ? 0 : Math.max(0, Math.sin(T * 5 + r * 40)) * (Math.sin(T * 0.8 + r * 20) > 0.35 ? 5 : 0), k = 0.36;
+    g.fillStyle = 'rgba(31,77,58,.25)'; g.beginPath(); g.ellipse(fx + 1, fy + 1, 11, 4, 0, 0, 7); g.fill();
+    g.save(); g.translate(fx, fy - hop); if (!reduced()) g.rotate(Math.sin(T * 2.4 + r * 30) * 0.05); if (sx < 0) g.scale(-1, 1); put(g, sprite('fk_' + G.id + wm, () => [Art.folk(G.lk, wm), -46, -142, 92, 152]), 0, 0, k); g.restore();
+    if (!met.includes(G.id) && !S.noMeet) { const by = fy - 58 - hop + (reduced() ? 0 : Math.sin(T * 3 + r * 9) * 1.6); g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, by, 9.5, 0, 7); g.fill(); g.beginPath(); g.moveTo(fx - 4, by + 7); g.lineTo(fx, by + 14); g.lineTo(fx + 4, by + 7); g.fill(); g.fillStyle = '#e2503f'; g.font = '900 14px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', fx, by + 0.5); } }
 }
 
 // ===== Backdrops of the cut-in scenes by kind of place: beach, savanna, jungle, rice terraces, highland, city =====

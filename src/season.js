@@ -44,3 +44,13 @@ function flipMonth() {
   el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
   n.textContent = t[lang === 'id' ? 1 : 0]; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
 }
+
+// the people of the place stand beside their station and wave; "!" = the player on turn has not met them yet
+function lifeFolk(g, now, V) {
+  if (!S || cam.z < 0.55) return; const w = world(), T = now / 1000, met = (S.met && S.met[S.cur]) || [], here = new Set(S.players.map((p) => p.pos));
+  for (const id of w.B.cities) { const gi = E.PEOPLE_AT[id]; if (gi === undefined) continue; const [x, y] = w.P[id]; if (x < V[0] - 80 || x > V[2] + 80 || y < V[1] - 80 || y > V[3] + 80) continue;
+    const o = w.spot[id], G = E.PEOPLE[gi], r = rndAt(x | 0, y | 0), sx = o[0] > 0 ? -1 : 1, fx = x + sx * (here.has(id) ? 62 : 41), fy = y + 13, wm = r > 0.5 ? 1 : 0, hop = reduced() ? 0 : Math.max(0, Math.sin(T * 5 + r * 40)) * (Math.sin(T * 0.8 + r * 20) > 0.35 ? 5 : 0), k = 0.36;
+    g.fillStyle = 'rgba(31,77,58,.25)'; g.beginPath(); g.ellipse(fx + 1, fy + 1, 11, 4, 0, 0, 7); g.fill();
+    g.save(); g.translate(fx, fy - hop); if (!reduced()) g.rotate(Math.sin(T * 2.4 + r * 30) * 0.05); if (sx < 0) g.scale(-1, 1); put(g, sprite('fk_' + G.id + wm, () => [Art.folk(G.lk, wm), -46, -142, 92, 152]), 0, 0, k); g.restore();
+    if (!met.includes(G.id) && !S.noMeet) { const by = fy - 58 - hop + (reduced() ? 0 : Math.sin(T * 3 + r * 9) * 1.6); g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, by, 9.5, 0, 7); g.fill(); g.beginPath(); g.moveTo(fx - 4, by + 7); g.lineTo(fx, by + 14); g.lineTo(fx + 4, by + 7); g.fill(); g.fillStyle = '#e2503f'; g.font = '900 14px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', fx, by + 0.5); } }
+}

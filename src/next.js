@@ -236,7 +236,7 @@ $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSet
 
 // ---------- effects ----------
 let turnT = 0;
-function turnFx() { const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
+function turnFx() { const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${pimg(PERSON.draw({ ...boss(S.cur), al: [30, 30], ar: [150, 0], e: 'happy', m: 'grin' }), PERSON.BOX, 96, 153, 'display:block')}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
 
 // ---------- windows & messages ----------
 // Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.

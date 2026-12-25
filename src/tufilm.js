@@ -110,7 +110,8 @@ const TUFILM = (() => {
     }
     let skip = 0; const LT = [null, null]; ['q1', 'q2'].forEach((k, i) => { const s = LETTER.pop(k, i ? 'blue' : 'red', { w: 300, arc: 4 }).replace(/<g class="lj"[^>]*>/g, '<g>').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), vb = s.match(/viewBox="0 0 (\d+) (\d+)"/), w = Math.min(W * 0.86, vb[1] * 0.62), im = new Image(); im.dw = w; im.dh = w * vb[2] / vb[1]; im.width = w * dpr; im.onload = () => { LT[i] = im; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('style="width:300px"', `width="${w * dpr}" height="${im.dh * dpr}"`)); });
     requestAnimationFrame(frame);
-    return { stop: () => { stop = true; }, jump: () => { const t = t0 ? (performance.now() - t0) / 1000 + skip : 0; if (t > 1.2 && t < T4) { skip += T4 - t; return true; } return false; }, at: (v) => { t0 = performance.now(); skip = v; } };
+    return { stop: () => { if (stop) return; stop = true; [0, 1, 2, 3, 4, 5].forEach(sdf); for (const k in PIC) { if (PIC[k].c) PIC[k].c.width = PIC[k].c.height = 0; delete PIC[k]; } }, // the pictures are large: give the memory back
+      jump: () => { const t = t0 ? (performance.now() - t0) / 1000 + skip : 0; if (t > 1.2 && t < T4) { skip += T4 - t; return true; } return false; }, at: (v) => { t0 = performance.now(); skip = v; } };
   }
   return { start, load, POSE, BOX };
 })();

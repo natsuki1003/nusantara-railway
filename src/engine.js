@@ -159,22 +159,13 @@ function spreadSquares(nodes, adj, from, n, okTypes, type) {
   while (chosen.length < n) { const d = bfs(chosen); chosen.push(Object.keys(nodes).filter(ok).sort((a, b) => d[b] - d[a] || (a < b ? -1 : 1))[0]); }
   chosen.forEach((id) => (nodes[id].type = type)); return chosen;
 }
-// [airport, airport, squares in between, how far the arc bends (minus = north)]
-const AIR = [['tangerang', 'palembang', 3, -200], ['tangerang', 'pontianak', 4, -200], ['tangerang', 'kulonprogo', 4, 520], ['kulonprogo', 'bali', 4, 420], ['surabaya', 'banjarmasin', 3, -100], ['bali', 'labuanbajo', 4, 420], ['labuanbajo', 'maumere', 3, -300],
-  ['palembang', 'padang', 3, -200], ['palembang', 'batam', 3, 0], ['padang', 'medan', 3, -160], ['batam', 'medan', 3, -420], ['medan', 'aceh', 2, -160], ['batam', 'pontianak', 4, -420], ['pontianak', 'balikpapan', 5, -700], ['banjarmasin', 'balikpapan', 2, 160], ['balikpapan', 'tarakan', 3, -100],
-  ['surabaya', 'makassar', 5, -420], ['makassar', 'balikpapan', 4, -500], ['makassar', 'palu', 3, -100], ['palu', 'manado', 4, -420], ['makassar', 'kendari', 3, 260], ['kendari', 'ambon', 4, -420], ['manado', 'ternate', 2, -260], ['ternate', 'ambon', 3, 200], ['ternate', 'sorong', 4, -200], ['ambon', 'sorong', 4, 200],
-  ['bali', 'waingapu', 5, 700], ['maumere', 'kupang', 2, 100], ['waingapu', 'kupang', 3, 500], ['kupang', 'ambon', 5, -200], ['sorong', 'manokwari', 2, -260], ['manokwari', 'biak', 2, -260], ['biak', 'jayapura', 4, -500], ['jayapura', 'wamena', 2, 100], ['ambon', 'timika', 5, 300], ['timika', 'merauke', 4, 420], ['wamena', 'merauke', 3, 260]];
-const AIRPORTS = [...new Set(AIR.flatMap((a) => [a[0], a[1]]))];
+// Airports are squares of their own at the water's edge; the air routes run over the sea with few, far-apart squares.
+const AIRPORTS = NM.stations.filter((c) => c.airport).map((c) => c.id);
+const type_ap = (id) => id.startsWith('ap_');
 function buildBoard(mapId) {
   const nodes = {}, adj = {}, edges = [];
-  NM.nodes.forEach(([id, x, y, type]) => { nodes[id] = { id, type, x, y }; adj[id] = []; });
-  NM.links.forEach(([a, b, m]) => { const mode = m === 's' ? 'sea' : 'land'; edges.push({ a, b, mode }); adj[a].push(b); adj[b].push(a); });
-  // air routes: airport stations joined by a few squares in the sky (the token becomes a plane there)
-  AIR.forEach(([a, b, n, bend], k) => {
-    const A = nodes[a], Z = nodes[b], mx = (A.x + Z.x) / 2, my = (A.y + Z.y) / 2 + bend; let prev = a;
-    for (let i = 1; i <= n; i++) { const t = i / (n + 1), u = 1 - t, id = `air${k}_${i}`; nodes[id] = { id, type: i % 2 ? 'plus' : 'card', x: Math.round(u * u * A.x + 2 * u * t * mx + t * t * Z.x), y: Math.round(u * u * A.y + 2 * u * t * my + t * t * Z.y), air: true }; adj[id] = []; edges.push({ a: prev, b: id, mode: 'air' }); adj[prev].push(id); adj[id].push(prev); prev = id; }
-    edges.push({ a: prev, b, mode: 'air' }); adj[prev].push(b); adj[b].push(prev);
-  });
+  NM.nodes.forEach(([id, x, y, type]) => { nodes[id] = { id, type, x, y }; if (/^a\d+$/.test(id)) nodes[id].air = true; adj[id] = []; });
+  NM.links.forEach(([a, b, m]) => { const mode = m === 'a' ? 'air' : m === 's' ? 'sea' : 'land'; edges.push({ a, b, mode }); adj[a].push(b); adj[b].push(a); });
   const cities = NM.stations.map((c) => c.id);
   const helis = spreadSquares(nodes, adj, 'jakarta', HELI_N, ['plus', 'minus'], 'heli');
   spreadSquares(nodes, adj, 'bandung', PRIZE_N, ['event', 'plus'], 'prize');
@@ -184,6 +175,7 @@ function buildBoard(mapId) {
     const seen = { [id]: 1 }; let fr = [id], near = null;
     while (fr.length && !near) { const nx = []; for (const u of fr) for (const v of adj[u]) if (!seen[v]) { seen[v] = 1; if (nodes[v].type === 'city' && !near) near = v; nx.push(v); } fr = nx; }
     nodes[id].near = near;
+    if (type_ap(id)) nodes[id].near = id.slice(3);
     nodes[id].sea = !!seaAt[id];
   }
   return { id: mapId, nodes, adj, edges, cities, helis };
@@ -425,7 +417,7 @@ function newGame(opts) {
   if (n < 2 || n > 4) throw new Error('players must be 2-4');
   const map = MAPS[opts.map] ? opts.map : 'nusantara', area = AREAS[opts.area] ? opts.area : 'all';
   const st = {
-    v: 9, seq: 0, map, area, met: opts.names.map(() => []),
+    v: 10, seq: 0, map, area, met: opts.names.map(() => []),
     adult: !!opts.adult, lv: {},
     players: opts.names.map((name, i) => ({ name: name || 'P' + (i + 1), c: (opts.looks && opts.looks[i] ? opts.looks[i].c : i), v: (opts.looks && opts.looks[i] ? opts.looks[i].v : 'kereta'), pos: AREAS[area].start, cash: START_CASH, cards: ['langganan', 'pindah'], skip: 0, slow: 0, red: 0, save: 0, disc: 0 })),
     festNow: [],
@@ -498,6 +490,8 @@ function land(st, how, path) {
   } else if (kind === 'card') {
     const c = randomCard(st);
     if (giveCard(st, pi, c)) { st.last.card = c; log(st, 'cardGet', { pl: pi, card: c }); }
+  } else if (kind === 'airport') { // now and then a present for the passengers
+    if (rnd(st) < 0.35) { const c = randomCard(st); if (giveCard(st, pi, c)) { st.last.card = c; log(st, 'airGift', { pl: pi, card: c, city: p.pos.slice(3) }, true); } }
   } else if (kind === 'prize') { // prize draw
     const x = rnd(st), v = x < 0.02 ? 0 : x < 0.1 ? 1 : x < 0.3 ? 2 : x < 0.65 ? 3 : 4, amt = [10000, 3000, 1000, 400, 0][v] * yf;
     p.cash += amt; st.last.v = v; st.last.amt = amt; log(st, 'prize', { pl: pi, v, amt }, true);

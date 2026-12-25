@@ -6,7 +6,7 @@
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 9; // rooms only work between devices with the same version
+const GAME_V = 10; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests

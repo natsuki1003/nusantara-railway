@@ -22,3 +22,6 @@ TX.id.rulesBody.push('Saat berhenti di stasiun, kamu bisa bertemu warga setempat
 const THANKS = { aceh: 'Teurimong geunaseh', gayo: 'Berijin', batak: 'Mauliate', mandailing: 'Mauliate', karo: 'Bujur', nias: 'Saohagölö', minang: 'Tarimo kasih', lampung: 'Nerima nihan', sunda: 'Hatur nuhun', baduy: 'Hatur nuhun', jawa: 'Matur nuwun', reog: 'Matur nuwun', samin: 'Matur nuwun', tengger: 'Matur nuwun', madura: 'Mator sakalangkong', bali: 'Matur suksma', baliaga: 'Matur suksma', sasak: 'Tampi asih', manggarai: 'Tiba teing', ngaju: 'Tarima kasih', kenyah: 'Tarima kasih', banjar: 'Tarima kasih', bugis: "Kurru sumange'", makassar: "Tarima kasi'", luwu: "Kurru sumanga'", toraja: "Kurre sumanga'", mandar: "Tarima kasi'", buton: 'Tarima kasi', gorontalo: "Odu'olo", minahasa: 'Makase', banggai: 'Tinatauan', ternate: 'Sukur dofu', ambon: 'Dangke', biak: 'Kasumasa' };
 Object.assign(TX.ja, { thx: (t) => `「${t}」は、この土地の言葉で「ありがとう」。` });
 Object.assign(TX.id, { thx: (t) => `"${t}" = terima kasih dalam bahasa setempat.` });
+
+Object.assign(TX.ja.sq, { airport: '空港' }); Object.assign(TX.id.sq, { airport: 'Bandara' });
+Object.assign(TX.ja.lg, { airport: '飛行機のマス＝空港。海の上を少ないマスで遠くへ行ける' }); Object.assign(TX.id.lg, { airport: 'Petak pesawat = bandara. Lewat udara, jauh tapi petaknya sedikit' });

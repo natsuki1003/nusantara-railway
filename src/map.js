@@ -2,7 +2,7 @@
 // World units: board x*1.3, y*1.14 (slightly tilted). cam = centre of the view + zoom.
 const WX = 1.3, WY = 1.14;
 const cv = $('map'), cx2 = cv.getContext('2d');
-const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#2a9455', card: '#f0b52c', shop: '#8e5bd0', heli: '#f7f3e8', prize: '#f08ab0', redx: '#b01f1f' };
+const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#2a9455', card: '#f0b52c', shop: '#8e5bd0', heli: '#f7f3e8', prize: '#f08ab0', airport: '#4a8fe0', redx: '#b01f1f' };
 const COLS = ['#e2503f', '#3f7fe0', '#2f9f5f', '#9a5bd0', '#f0862c', '#e0659a', '#1f9aa0', '#8a6a4c']; // colours players can pick
 const pcol = (i) => COLS[S && S.players[i] ? S.players[i].c : i]; const pveh = (i) => (S && S.players[i] ? S.players[i].v : 'kereta');
 let cam = null, camTo = null, view = { w: 0, h: 0, dpr: 1, top: 120, bottom: 150 }, dirty = true, W3 = null, fxList = [], tokens = [], raf = 0;
@@ -54,7 +54,7 @@ function world() {
   const spot = {}; B.cities.forEach((c) => { const [x, y] = P[c], near = landSeg.filter((q) => Math.min(Math.hypot(q.a[0] - x, q.a[1] - y), Math.hypot(q.b[0] - x, q.b[1] - y)) < 210);
     const cand = [[44, -20, 0], [-44, -20, 0], [46, 26, 6], [-46, 26, 6], [0, -42, 14], [58, 0, 10], [-58, 0, 10]]; let best = null, bs = -1e9;
     for (const [dx, dy, pen] of cand) { let m = 70; for (const q of near) { const vx = q.b[0] - q.a[0], vy = q.b[1] - q.a[1], t = Math.max(0, Math.min(1, ((x + dx - q.a[0]) * vx + (y + dy - 12 - q.a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(x + dx - q.a[0] - vx * t, (y + dy - 12 - q.a[1] - vy * t) * 1.2)); } if (m - pen > bs) { bs = m - pen; best = [dx, dy]; } } spot[c] = best; });
-  const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P));
+  const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P)); for (const id in B.nodes) if (B.nodes[id].type === 'airport') for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) taken.push([P[id][0] + i * 36, P[id][1] + j * 40]);
   const tg = {}, tk = (x, y) => Math.floor(x / 120) + ',' + Math.floor(y / 120), take = (q) => (tg[tk(q[0], q[1])] = tg[tk(q[0], q[1])] || []).push(q); taken.forEach(take);
   const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
   const water = makeWater(P, isl, B.cities, Object.keys(P).filter((id) => !B.nodes[id].air).map((id) => [P[id][0], P[id][1], B.nodes[id].type === 'city' ? 46 : 30]).concat(Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1] - 8, 44])), landSeg);
@@ -92,7 +92,20 @@ function world() {
     for (let y = Y0 - 60; y < Y1 + 100; y += 290) for (let x = X0 - 60; x < X1 + 60; x += 330) { const r = rndAt(x, y + 2); if (r > 0.62) continue; const X = x + rndAt(y, x) * 260, Y = y + rndAt(x + 1, y) * 220; if (!free(X, Y, 74) || !clear(X, Y, 80) || isl.some((L) => X > L.box[0] - 70 && X < L.box[2] + 70 && Y > L.box[1] - 60 && Y < L.box[3] + 60 && [[-110, 0], [110, 0], [0, -90], [0, 90], [0, 0], [-80, 60], [80, -60], [80, 60], [-80, -60]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) continue; decor.push({ k: r < 0.13 ? 'islet1' : r < 0.22 ? 'islet2' : r < 0.29 ? 'islet3' : 'reef', x: X, y: Y, z: -1, s: 0.85 + r * 0.7 }); }
   }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
-  return (W3 = { B, P, seaN, spot, isl, seg, decor, all, water });
+  const ports = Object.keys(B.nodes).filter((id) => B.nodes[id].type === 'airport').map((id) => { const l = B.adj[id].find((x) => !B.nodes[x].air), dx = P[l][0] - P[id][0], dy = P[l][1] - P[id][1]; return { id, x: P[id][0], y: P[id][1], side: Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd' }; });
+  return (W3 = { ports, B, P, seaN, spot, isl, seg, decor, all, water });
+}
+// an airport on made ground in the sea: apron, runway, terminal, tower, parked planes. side = where the land is
+function airportPic(side) {
+  const { P, L, E, R1, box, cyl, G } = Art._, pl = (x, y, k, r) => Art._.plane(x, y, k, r || 0), rect = (x, y, w, h, r, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const brg = { l: rect(-150, -22, 92, 44, 4, '#c9ced2'), r: rect(58, -22, 92, 44, 4, '#c9ced2'), u: rect(-26, -130, 52, 90, 4, '#c9ced2'), d: rect(-26, 40, 52, 90, 4, '#c9ced2') }[side];
+  const run = side === 'd' ? -58 : 34; // the runway lies on the side of the sea
+  return [`<g opacity=".25" transform="translate(6 12)">${rect(-106, -74, 212, 148, 16, '#0d4a5a')}</g>` + brg + rect(-104, -64, 208, 140, 14, '#8f9aa1') + rect(-104, -74, 208, 142, 14, '#d3d8db') + rect(-98, -69, 196, 131, 10, '#c3cacd')
+    + rect(-96, run, 192, 25, 4, '#6b757c') + L(`M-88 ${run + 12.5}H88`, '#fff', 2.4).replace('/>', ' stroke-dasharray="13 9"/>') + [0, 1, 2, 3].map((i) => rect(-94, run + 3.5 + i * 5, 9, 2.6, 0, '#fff') + rect(85, run + 3.5 + i * 5, 9, 2.6, 0, '#fff')).join('')
+    + [-90, -60, -30, 0, 30, 60, 90].map((x) => `<circle cx="${x}" cy="${run - 2}" r="1.700" fill="#ffe27a"/>`).join('')
+    + G(-62, side === 'd' ? 38 : -28, 0.94, box(-24, -13, 0, 46, 24, 12, '#eef4f8', [6, 1, '#6f9ccc']) + P('M-32 -20Q0 -44 34 -14L30 -8Q0 -34 -30 -14Z', '#4a8fe0'))
+    + G(-18, side === 'd' ? 44 : -40, 0.8, cyl(0, 0, 0, 5, 30, '#f5f1ea') + cyl(0, 0, 30, 8, 8, '#5b8fc7') + cyl(0, 0, 38, 8.500, 3, '#ef6a55'))
+    + pl(56, side === 'd' ? 44 : -40, 0.62) + pl(74, side === 'd' ? 18 : -10, 0.5), -154, -134, 308, 268];
 }
 const wpos = (id) => world().P[id];
 
@@ -156,6 +169,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (!far) { g.save(); for (const [lw, c] of [[34, 'rgba(255,240,170,.16)'], [20, 'rgba(255,236,170,.35)']]) { g.strokeStyle = c; g.lineWidth = lw; for (const L of isl) { g.save(); g.clip(L.path); g.stroke(L.path); g.restore(); } } g.restore(); }
   g.strokeStyle = '#d9b87a'; g.lineWidth = 11; for (const L of isl) g.stroke(L.path); g.strokeStyle = '#f6e2b0'; g.lineWidth = 8; for (const L of isl) g.stroke(L.path);
   paintWater(g, w.water, [x0, y0, x1, y1], z, sc);
+  if (!far) for (const a of w.ports) if (see(a.x, a.y, 170)) put(g, sprite('airport_' + a.side, () => airportPic(a.side)), a.x, a.y);
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
@@ -166,14 +180,14 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
     g.lineCap = 'butt'; g.strokeStyle = '#a5764e'; g.lineWidth = 11; g.setLineDash([3.5, 5.5]); line(land); g.setLineDash([]);
     g.strokeStyle = '#66747c'; g.lineWidth = 1.9; g.beginPath(); for (const s of land) { const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l = Math.hypot(dx, dy), nx = -dy / l * 3.3, ny = dx / l * 3.3; for (const q of [1, -1]) { g.moveTo(s.a[0] + nx * q, s.a[1] + ny * q - 1); g.lineTo(s.b[0] + nx * q, s.b[1] + ny * q - 1); } } g.stroke(); g.lineCap = 'round';
   }
-  const drawAir = () => { if (!air.length) return; g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(31,77,58,.13)'; g.lineWidth = far ? 10 : 7; line(air, far ? 0 : 26); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = far ? 26 : 30; line(air); g.strokeStyle = '#4a8fe0'; g.lineWidth = far ? 6 : 4; g.setLineDash(far ? [16, 18] : [13, 11]); g.lineDashOffset = 0; line(air); g.setLineDash([]); g.restore(); };
+  const drawAir = () => { if (!air.length) return; g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; if (!far) { g.strokeStyle = 'rgba(10,60,80,.14)'; g.lineWidth = 9; line(air, 22); } g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = far ? 22 : 24; line(air); g.strokeStyle = '#fff6d2'; g.lineWidth = far ? Math.max(8, 1.1 / z) : 7; g.setLineDash([0.1, far ? Math.max(22, 3 / z) : 17]); line(air); if (!far) { g.strokeStyle = '#e2862c'; g.lineWidth = 3.4; line(air); } g.setLineDash([]); g.restore(); };
   // squares
   const nodes = w.B.nodes, vfar = z < 0.1;
   drawAir();
-  if (!vfar) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city') continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : 1;
+  if (!vfar) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city') continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : ty === 'airport' ? 1.35 : 1;
     if (n.air) { g.fillStyle = 'rgba(255,255,255,.95)'; const q = far ? 1.3 : 1; for (const [a, b, e] of [[-22, 6, 13], [-8, -4, 16], [10, -3, 15], [23, 6, 12], [0, 9, 18]]) { g.beginPath(); g.ellipse(x + a * q, y + b * q, e * q, e * 0.72 * q, 0, 0, 7); g.fill(); } }
     if (far) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, ty === 'heli' ? 27 : 19, ty === 'heli' ? 22 : 15.5, 0, 0, 7); g.fill(); if (ty === 'heli') { g.fillStyle = '#1f7a4a'; g.beginPath(); g.ellipse(x, y, 25, 20, 0, 0, 7); g.fill(); label(g, x, y, 'H', 'rgba(0,0,0,0)', '#ffe27a', 1, 30); } continue; }
-    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + ({ event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', heli: '<ellipse cx="0" cy="-2.400" rx="15.500" ry="10" fill="#1f7a4a"/><path d="M-4.500 -7.500V3M4.500 -7.500V3M-4.500 -2.300H4.500" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>', prize: '<path d="M-6 -5H6V3H-6Z" fill="#fff"/><path d="M-7 -7.500H7V-4.500H-7Z" fill="#fff3c8"/><path d="M0 -7.500V3" stroke="#e2503f" stroke-width="2.200"/><path d="M0 -8Q-5 -12 -5 -9Q-4 -7.500 0 -7.500Q5 -7.500 5 -9.500Q4 -12 0 -8" fill="none" stroke="#e2503f" stroke-width="1.600"/>', redx: '<path d="M-6 -6L6 2.500M6 -6L-6 2.500" stroke="#ffd23f" stroke-width="3.400" stroke-linecap="round"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>' }[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
+    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + ({ event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', heli: '<ellipse cx="0" cy="-2.400" rx="15.500" ry="10" fill="#1f7a4a"/><path d="M-4.500 -7.500V3M4.500 -7.500V3M-4.500 -2.300H4.500" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>', prize: '<path d="M-6 -5H6V3H-6Z" fill="#fff"/><path d="M-7 -7.500H7V-4.500H-7Z" fill="#fff3c8"/><path d="M0 -7.500V3" stroke="#e2503f" stroke-width="2.200"/><path d="M0 -8Q-5 -12 -5 -9Q-4 -7.500 0 -7.500Q5 -7.500 5 -9.500Q4 -12 0 -8" fill="none" stroke="#e2503f" stroke-width="1.600"/>', redx: '<path d="M-6 -6L6 2.500M6 -6L-6 2.500" stroke="#ffd23f" stroke-width="3.400" stroke-linecap="round"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>', airport: '<g transform="translate(0 -2.500) scale(1.150 .86)"><path d="M-8 1L-1.500 0L-4 -7H-1.500L3.500 -.8L7 -1.500Q9 -1.500 8.800 .2Q8.500 1.300 7 1.500L3.500 2L1 8H-1.500L-.8 2.600L-6.500 3.400Z" fill="#fff"/></g>' }[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
   }
   // standing things, back to front
   const items = [];
@@ -193,7 +207,6 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
         g.fillStyle = col || (dest ? '#e2503f' : '#1f6fa8'); g.beginPath(); g.roundRect(x - 25, y - 16, 50, 28, 12); g.fill();
         g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(x - 21, y - 12.5, 42, 21, 8.5); g.stroke();
         put(g, sprite('sign', () => ['<path d="M-11 6V-3L0 -10L11 -3V6Z" fill="#fff"/><path d="M-3.500 6V0H3.500V6Z" fill="#1f6fa8"/><path d="M-13 -2.500L0 -11L13 -2.500" fill="none" stroke="#ffe27a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>', -16, -14, 32, 24]), x, y - 1.5, 0.92);
-        if (E.AIRPORTS.includes(o)) put(g, sprite('apt', () => ['<circle cx="0" cy="0" r="10.500" fill="#fff"/><circle cx="0" cy="0" r="8.800" fill="#4a8fe0"/><path d="M-6 1L-1 0L-2.500 -5.500H-.7L3 -.8L5.500 -1.200Q7 -1.200 6.800 .2Q6.500 1 5.500 1.200L3 1.700L1 6H-1L-.8 2.200L-5 2.800Z" fill="#fff"/>', -12, -12, 24, 24]), x + 24, y - 15, 1);
         if (sp[1] >= 10) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], 0.86);
       }
       continue;

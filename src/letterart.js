@@ -20,7 +20,7 @@ const LETTER = (() => {
       + layer((u) => `<path d="${u.d}" transform="translate(0 9)" fill="${dark}" stroke="${dark}" stroke-width="25" stroke-linejoin="round"/><path d="${u.d}" fill="${dark}" stroke="${dark}" stroke-width="25" stroke-linejoin="round"/>`)
       + layer((u) => `<path d="${u.d}" fill="${rim}" stroke="${rim}" stroke-width="13" stroke-linejoin="round"/><path d="${u.d}" transform="translate(0 3)" fill="${dark}" fill-rule="evenodd" opacity=".45"/><path d="${u.d}" fill="url(#${id})" fill-rule="evenodd"/><path d="${u.d}" fill="none" stroke="#fff" stroke-width="2.4" opacity=".75" clip-path="inset(0 0 58% 0)"/>`) + '</svg>';
   }
-  const title = (k, pal, w, o = {}) => `<div class="ttl" style="${o.y !== undefined ? `top:${o.y}%;` : ''}">${pop(k, pal, { w, ...o })}</div>`; // over a scene
+  const title = (k, pal, w, o = {}) => `<div class="ttl" style="${o.y !== undefined ? `top:${o.y}%;` : ''}${o.left ? 'right:46%;' : ''}">${pop(k, pal, { w, ...o })}</div>`; // over a scene
   return { ink, pop, title };
 })();
 Object.assign(TX.ja, Object.fromEntries(Object.entries({ bought: '買った！', sold: '売った！', built: '増築！', mono: '独占！', arrive: 'とうちゃく！', champ: '優勝！', change: '変身！', q1: '変わる？', q2: '変わらない？', safe: 'セーフ！', fest: 'お祭り！' }).map(([k, v]) => ['la.' + k, v])));

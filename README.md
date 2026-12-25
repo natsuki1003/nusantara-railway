@@ -12,7 +12,7 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 - `index.html` … 公開されるゲーム本体（`python3 build.py` で src/ から生成）
 - `src/engine.js` … ルール（UIなし・同じ操作なら必ず同じ結果）
 - `src/data_content.js` … 物件・ご当地イベント・お祭り
-- `src/data_map.js` … インドネシア全国のマップ・334駅（`python3 meshgen/gen_map4.py 10` で生成。島の形・海の航路・密度はこのファイルで調整）
+- `src/data_map.js` … インドネシア全国のマップ・334駅・1841マス・空港10か所（`python3 meshgen/gen_map5.py 11` で生成。線路・航路・空路はすべて縦と横だけ。元の駅と島は `meshgen/map_src.py`、カード売り場の並びは `gen_map4.py`）
 - `src/data_new.js` … 追加した駅の物件・できごとと、出会える土地の人たち89組（`python3 meshgen/gen_data.py` で生成。元の文章は `meshgen/st_new*.txt` `people.txt` `festivals.txt`）
 - `src/ui.html` / `src/online.js` … 画面とオンライン対戦
 - `src/database.rules.json` … Firebase Realtime Database のセキュリティルール
@@ -21,6 +21,8 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 `python3 build.py` で `next/index.html` を生成（本番の `index.html` は、切り替えるまで旧版のまま固定）。
 - `src/next.html` / `src/next.js` … 画面の見た目と操作 ／ `src/map.js` … 地図の描画とカメラ
 - `src/art.js` / `src/art2.js` … ゲームの絵（全部コードで描画。art2 は動物・伝統家屋・新しい駅・土地の人たち）
+- `src/person.js` … 動く人の絵（社長・お客さん。腕・足・表情を数字で指定）／ `src/stagebg.js` … 食堂・屋台通り・舞台などの背景 ／ `src/festa.js` … お祭りと季節の町のかざり
+- `src/dice.js` … 立体サイコロ（WebGL。使えない端末は絵で表示）／ `src/tufilm.js` … トゥユルの変身アニメーション ／ `src/letterart.js` … 絵としての文字とおみくじ4枚（字の形は `python3 lettergen/gen_letters.py` で `src/letters.js` に生成。元の字は Noto CJK JP と Archivo Black、SIL Open Font License）
 - `src/art3.js` / `src/art4.js` … 駅の絵の描き直し（208駅。土地の人・名産・家がある小さな場面）／ `src/cards.js` … カードと小物の絵 ／ `src/propic.js` … 物件の絵（名前から選ぶ）
 - `src/water.js` … 川・湖・橋 ／ `src/season.js` … 月ごとの景色と、駅で手をふる土地の人
 - `src/title.js` … タイトル画面 ／ `src/result.js` … 決算と結果発表の画面 ／ `src/scenes.js` / `src/places.js` … できごとの場面

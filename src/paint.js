@@ -37,9 +37,9 @@ const PAINT = (() => {
   // for scenes and buttons: an <img> that fills itself when the picture is ready
   const urls = new Map();
   function url(key, make, q) { let u = urls.get(key); if (!u) { u = render(make(), q).then((c) => new Promise((ok) => c.toBlob((b) => ok(URL.createObjectURL(b))))); urls.set(key, u); u.then((v) => urls.set(key, { v })); } return u; }
-  let seq = 0;
+  let seq = 0; const FIXQ = { 148: 3, 132: 2.5, 104: 3 }; // people and tuyul poses: one size for all scenes, so that they are drawn only once
   function tag(key, make, w, h, style = '', cls = '') { // make() -> [svg, x, y, w, h] in art units; shown at w x h px
-    const m = make(), q = Math.min(4, Math.max(1.5, w / m[3] * Math.min(3, window.devicePixelRatio || 1))), k = key + '@' + Math.round(q * 2), u = url(k, () => m, Math.round(q * 2) / 2 || 1);
+    const m = make(), q = FIXQ[m[3]] || Math.min(4, Math.max(1.5, w / m[3] * Math.min(3, window.devicePixelRatio || 1))), k = key + '@' + Math.round(q * 2), u = url(k, () => m, Math.round(q * 2) / 2 || 1);
     if (u.v) return `<img class="${cls}" src="${u.v}" width="${w}" height="${h}" alt="" draggable="false" style="${style}">`;
     const id = 'pi' + ++seq; u.then((v) => { const e = document.getElementById(id); if (e) { e.src = v; e.style.visibility = ''; } });
     return `<img id="${id}" class="${cls}" width="${w}" height="${h}" alt="" draggable="false" style="visibility:hidden;${style}">`;

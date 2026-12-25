@@ -25,7 +25,7 @@ const PERSON = (() => {
     const rot = q.lean ? `<g transform="rotate(${q.lean})">` : '<g>', dy = leg === 'knee' ? 18 : leg === 'sit' ? 6 : 0;
     return (q.noshadow ? '' : E(4, 1, 24, 6, '#1f4d3a', 0, 0.22)) + (q.seat === 'case' ? P('M-24 -22H24Q28 -22 28 -18V2H-28V-18Q-28 -22 -24 -22Z', '#a8602a') + P('M8 -22H24Q28 -22 28 -18V2H10Z', '#7f451c') + P('M-18 -22h5v24h-5zM13 -22h5v24h-5z', '#f0c95a') + L('M-28 -10H28', '#7f451c', 1.4) : q.seat ? L('M-14 -14L-18 4M14 -14L18 4M-5 -14V5M6 -14V5', '#7a4c28', 4) + E(0, -13, 20, 6, '#8f5a30') + E(0, -16, 20, 6, '#c98a52') : '') + rot + lg + G(0, dy, 1, back + arm(-1, al, sk, sh(c, 0.92), q.hl, q.long) + body + head + arm(1, ar, sk, c, q.hr, q.long)) + '</g>' + (q.over || '');
   }
-  return { draw, BOX: [-66, -160, 132, 172] };
+  return { draw, BOX: [-66, -198, 132, 210] };
 })();
 // in a scene: one or several poses that follow each other
 const flip = (svgs, box, w, x, y, anim = '', style = '', dur = 0.8) => { const h = w * box[3] / box[2], n = svgs.length; return `<div class="sp" style="left:${x}%;bottom:${y}%;width:${w}px;margin-left:${-w / 2}px;${style}"><div style="${anim ? 'animation:' + anim + ';' : ''}height:${h.toFixed(0)}px;position:relative;margin-bottom:${(-w * (box[1] + box[3]) / box[2]).toFixed(0)}px">${svgs.map((s, i) => `<div style="position:absolute;inset:0;${n > 1 ? `animation:fl${n} ${dur}s ${(i * dur / n - dur).toFixed(3)}s infinite` : ''}">${pimg(s, box, w, Math.round(h), 'display:block')}</div>`).join('')}</div></div>`; };

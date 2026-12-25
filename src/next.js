@@ -268,11 +268,11 @@ const folkPic = (G, h = 104) => { const a = Art._.G(-28, 0, 1, Art.folk(G.lk, 0)
 function friendsBook() {
   const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE, got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
   return `<h2>${tx('bookT')} <span class="sub">${esc(S.players[me].name)}・${tx('bookN', [got.length, P.length])}</span></h2><p class="sub" style="margin:0 0 8px">${tx('bookSub')}</p><div class="bookbar"><i style="width:${got.length / P.length * 100}%"></i></div><div class="list">` +
-    got.map((G) => `<div class="folk"><div class="fp">${folkPic(G)}</div><div><b>${esc(q ? G.idn : G.ja)}</b><span class="hi">${esc(G.hi)}</span><span class="sub">${esc(G.f[q ? 1 : 0])}</span><span class="sub">📍 ${G.at.slice(0, 3).map((c) => esc(cityName(c))).join('・')}</span></div></div>`).join('') + `</div><div class="sec">${tx('bookNo')} (${P.length - got.length})</div><div class="unk">${P.filter((g) => !met.includes(g.id)).map((G) => `<button data-st="${G.at[0]}">？ ${esc(cityName(G.at[0]))}</button>`).join('')}</div>${okBtn()}`;
+    got.map((G) => `<div class="folk"><div class="fp">${folkPic(G)}</div><div><b>${esc(q ? G.idn : G.ja)}</b><span class="hi">${esc(G.hi)}</span>${THANKS[G.id] ? `<span class="sub">${q ? 'Terima kasih' : 'ありがとう'} = <strong>${esc(THANKS[G.id])}</strong></span>` : ''}<span class="sub">${esc(G.f[q ? 1 : 0])}</span><span class="sub">📍 ${G.at.slice(0, 3).map((c) => esc(cityName(c))).join('・')}</span></div></div>`).join('') + `</div><div class="sec">${tx('bookNo')} (${P.length - got.length})</div><div class="unk">${P.filter((g) => !met.includes(g.id)).map((G) => `<button data-st="${G.at[0]}">？ ${esc(cityName(G.at[0]))}</button>`).join('')}</div>${okBtn()}`;
 }
 function fmtP(e, l) {
   const p = Object.assign({}, e.p); p._city = e.p.city;
-  if (/^meet/.test(e.k) && e.p.g !== undefined) { const G = E.PEOPLE[e.p.g], q = l === 'id' ? 1 : 0; p.hi = G.hi.replace(/[!?]$/, (x) => (q ? x : x === '!' ? '！' : '？')); p.who = q ? G.idn : G.ja; p.fact = G.f[q]; }
+  if (/^meet/.test(e.k) && e.p.g !== undefined) { const G = E.PEOPLE[e.p.g], q = l === 'id' ? 1 : 0; p.hi = G.hi.replace(/[!?]$/, (x) => (q ? x : x === '!' ? '！' : '？')); p.who = q ? G.idn : G.ja; p.fact = G.f[q]; if (e.k === 'meetAgain' && THANKS[G.id]) { p.hi = THANKS[G.id] + (q ? '!' : '！'); p.thx = TX[l].thx(THANKS[G.id]); } }
   if (e.k === 'local') p.text = E.LOCAL[e.p.city][e.p.i][l === 'id' ? 1 : 0];
   if (e.k === 'festMonth') { const f = E.FESTIVALS[e.p.i]; p.fest = l === 'id' ? f.idn : f.ja; }
   if (e.k === 'festLand') { const f = E.FESTIVALS.find((x) => x.city === e.p.city && x.m === e.m); p.fest = f ? (l === 'id' ? f.idn : f.ja) : ''; }

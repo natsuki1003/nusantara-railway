@@ -1,12 +1,12 @@
 // ===== Texts added with the map of all Indonesia: meetings, friends book, area setting =====
 Object.assign(TX.ja.news, {
   meet: (p) => ['🤝', `「${p.hi}」 ${p.who}に出会った！`, `${p.fact}`],
-  meetAgain: (p) => ['🤝', `「${p.hi}」 また会えたね！`, `${p.who}と再会。${p.pl} はおみやげをもらった（+${p.amt}）`],
+  meetAgain: (p) => ['🤝', `「${p.hi}」 また会えたね！`, `${p.who}と再会。${p.pl} はおみやげをもらった（+${p.amt}）${p.thx ? '　' + p.thx : ''}`],
   meetBonus: (p) => ['📖', `であい帳が ${p.n} 組になった！`, `友だちがふえた ${p.pl} に、お祝い +${p.amt}`],
 });
 Object.assign(TX.id.news, {
   meet: (p) => ['🤝', `"${p.hi}" Bertemu ${p.who}!`, `${p.fact}`],
-  meetAgain: (p) => ['🤝', `"${p.hi}" Ketemu lagi!`, `Bertemu lagi dengan ${p.who}. ${p.pl} dapat oleh-oleh (+${p.amt})`],
+  meetAgain: (p) => ['🤝', `"${p.hi}" Ketemu lagi!`, `Bertemu lagi dengan ${p.who}. ${p.pl} dapat oleh-oleh (+${p.amt})${p.thx ? '. ' + p.thx : ''}`],
   meetBonus: (p) => ['📖', `Buku teman sudah ${p.n} suku!`, `Teman ${p.pl} makin banyak. Hadiah +${p.amt}`],
 });
 Object.assign(TX.ja, { bookT: '📖 であい帳', bookSub: '駅に止まると、その土地の人たちに出会えることがあります。5組ごとにお祝い金！', bookNo: 'まだ出会っていない', bookN: (n, m) => `${n} / ${m} 組`, folkHere: 'この土地の人たち', gift: 'おくりもの', charm: 'お守りをもらった。いいことがありそう', calmed: 'トゥユルが赤ちゃんに戻った！', area: '目的地の範囲', areaD: '地図はいつも全国を走れます。短い年数なら「ジャワ・バリ」が集まりやすくておすすめ', ar: { all: 'インドネシア全国', jawa: 'ジャワ・バリ・ロンボク', barat: '西側（スマトラ〜カリマンタン〜バリ）', timur: '東側（スラウェシ〜パプア）' } });
@@ -17,3 +17,8 @@ Object.assign(REGION_ID, { 'スマトラ北部': 'Sumatra Utara & Aceh', 'スマ
 // one more rule: meeting people
 TX.ja.rulesBody.push('駅に止まると、その土地の人たちに出会えることがある。おみやげをもらえて、5組ごとにお祝い金。「であい帳」に残る。');
 TX.id.rulesBody.push('Saat berhenti di stasiun, kamu bisa bertemu warga setempat. Dapat oleh-oleh, dan ada hadiah setiap 5 suku. Semua tersimpan di Buku Teman.');
+
+// "thank you" in the language of the place (only the ones found in a source; the others keep their greeting)
+const THANKS = { aceh: 'Teurimong geunaseh', gayo: 'Berijin', batak: 'Mauliate', mandailing: 'Mauliate', karo: 'Bujur', nias: 'Saohagölö', minang: 'Tarimo kasih', lampung: 'Nerima nihan', sunda: 'Hatur nuhun', baduy: 'Hatur nuhun', jawa: 'Matur nuwun', reog: 'Matur nuwun', samin: 'Matur nuwun', tengger: 'Matur nuwun', madura: 'Mator sakalangkong', bali: 'Matur suksma', baliaga: 'Matur suksma', sasak: 'Tampi asih', manggarai: 'Tiba teing', ngaju: 'Tarima kasih', kenyah: 'Tarima kasih', banjar: 'Tarima kasih', bugis: "Kurru sumange'", makassar: "Tarima kasi'", luwu: "Kurru sumanga'", toraja: "Kurre sumanga'", mandar: "Tarima kasi'", buton: 'Tarima kasi', gorontalo: "Odu'olo", minahasa: 'Makase', banggai: 'Tinatauan', ternate: 'Sukur dofu', ambon: 'Dangke', biak: 'Kasumasa' };
+Object.assign(TX.ja, { thx: (t) => `「${t}」は、この土地の言葉で「ありがとう」。` });
+Object.assign(TX.id, { thx: (t) => `"${t}" = terima kasih dalam bahasa setempat.` });

@@ -10,15 +10,18 @@ const redraw = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame
 
 // ---------- sprites: SVG art -> bitmap, made only when first seen ----------
 const SPR = new Map(); let spriteGen = 0;
+const SPR_MAX = 72e6; let sprBytes = 0; // about 70 MB of pictures at most; the ones not seen for a while are dropped and drawn again when needed
+const sprQ = (key) => (key.startsWith('fk_') ? 0.42 : key.startsWith('an_') ? 0.66 : key.startsWith('l_') ? 0.8 : 1);
 function sprite(key, make) { // make() -> [svg, x, y, w, h]
   let s = SPR.get(key);
   if (!s) {
-    const m = make(), q = Math.min(3.4, view.dpr * 1.35); s = { x: m[1], y: m[2], w: m[3], h: m[4], c: null }; SPR.set(key, s);
-    PAINT.render(m, q, key === 'fest' || key === 'reef').then((c) => { s.c = c; spriteGen++; redraw(); }).catch(() => {});
+    const m = make(), q = Math.min(3.4, view.dpr * 1.35) * sprQ(key); s = { x: m[1], y: m[2], w: m[3], h: m[4], c: null, t: performance.now() }; SPR.set(key, s);
+    PAINT.render(m, q, key === 'fest' || key === 'reef').then((c) => { s.c = c; s.b = c.width * c.height * 4; sprBytes += s.b; s.t = performance.now(); if (sprBytes > SPR_MAX) sprClean(); spriteGen++; redraw(); }).catch(() => {});
   }
   return s;
 }
-function put(g, s, x, y, k = 1) { if (s.c) g.drawImage(s.c, x + s.x * k, y + s.y * k, s.w * k, s.h * k); }
+function sprClean() { const now = performance.now(), old = [...SPR].filter(([, s]) => s.c && now - s.t > 12000).sort((a, b) => a[1].t - b[1].t); for (const [k, s] of old) { if (sprBytes < SPR_MAX * 0.7) break; sprBytes -= s.b; s.c.width = s.c.height = 0; s.c = null; SPR.delete(k); } }
+function put(g, s, x, y, k = 1) { if (s.c) { s.t = performance.now(); g.drawImage(s.c, x + s.x * k, y + s.y * k, s.w * k, s.h * k); } }
 
 // ---------- world: things that never change ----------
 const rndAt = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };

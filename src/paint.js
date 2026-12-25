@@ -21,16 +21,17 @@ const PAINT = (() => {
   async function render([svg, x, y, w, h], q, plain) {
     const W = Math.ceil(w * q), H = Math.ceil(h * q), solid = svg.replace(PART, (t) => (isShadow(t) ? '' : t)), shadows = solid.length === svg.length ? '' : svg.replace(PART, (t) => (isShadow(t) ? t : ''));
     const [im, sh] = await Promise.all([img(enrich(solid), x, y, w, h, W), shadows ? img(shadows.replace(/opacity="0?\.\d+"/g, 'opacity="1"').replace(/#1f4d3a/g, '#16352a'), x, y, w, h, W) : null]);
-    const c = cvs(W, H), g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); if (plain) return c;
+    const c = cvs(W, H), g = c.getContext('2d'), used = [], cvt = (w1, h1) => { const t = cvs(w1, h1); used.push(t); return t; }; g.drawImage(im, 0, 0, W, H); if (plain) return c;
     // silhouettes: offset copies give a lit rim (upper left) and a shaded rim (lower right)
-    const tint = (col) => { const t = cvs(W, H), k = t.getContext('2d'); k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, W, H); return t; };
-    const dark = tint('#2a1c22'), rim = (dx, dy, col, a) => { const t = cvs(W, H), k = t.getContext('2d'); k.drawImage(tint(col), 0, 0); k.globalCompositeOperation = 'destination-out'; k.drawImage(dark, dx * q, dy * q); g.globalAlpha = a; g.globalCompositeOperation = 'source-atop'; g.drawImage(t, 0, 0); g.globalAlpha = 1; };
+    const tint = (col) => { const t = cvt(W, H), k = t.getContext('2d'); k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, W, H); return t; };
+    const dark = tint('#2a1c22'), rim = (dx, dy, col, a) => { const t = cvt(W, H), k = t.getContext('2d'); k.drawImage(tint(col), 0, 0); k.globalCompositeOperation = 'destination-out'; k.drawImage(dark, dx * q, dy * q); g.globalAlpha = a; g.globalCompositeOperation = 'source-atop'; g.drawImage(t, 0, 0); g.globalAlpha = 1; };
     rim(-2.2, -2.2, '#241433', 0.15); rim(-1, -1, '#241433', 0.15); rim(1.3, 1.5, '#fffbe0', 0.42);
     const lg = g.createLinearGradient(0, 0, W * 0.5, H); lg.addColorStop(0, 'rgba(255,250,215,.2)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(30,20,70,.13)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
     g.fillStyle = g.createPattern(grain(), 'repeat'); g.fillRect(0, 0, W, H);
     // outline behind, soft shadow at the very back
     g.globalCompositeOperation = 'destination-over'; const r = Math.max(1, 0.95 * q); g.globalAlpha = 0.85; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.drawImage(dark, Math.cos(a) * r, Math.sin(a) * r); } g.globalAlpha = 1;
-    if (sh) { const s = cvs(W, H), k = s.getContext('2d'); const f = Math.max(3, Math.round(W / 9)), t = cvs(f, Math.max(3, Math.round(f * H / W))), tk = t.getContext('2d'); tk.drawImage(sh, 0, 0, t.width, t.height); k.globalAlpha = 0.6; k.drawImage(t, 0, 0, W, H); k.globalAlpha = 0.55; k.drawImage(sh, 0, 0, W, H); g.globalAlpha = 0.42; g.drawImage(s, 0, 0); g.globalAlpha = 1; }
+    if (sh) { const s = cvt(W, H), k = s.getContext('2d'); const f = Math.max(3, Math.round(W / 9)), t = cvt(f, Math.max(3, Math.round(f * H / W))), tk = t.getContext('2d'); tk.drawImage(sh, 0, 0, t.width, t.height); k.globalAlpha = 0.6; k.drawImage(t, 0, 0, W, H); k.globalAlpha = 0.55; k.drawImage(sh, 0, 0, W, H); g.globalAlpha = 0.42; g.drawImage(s, 0, 0); g.globalAlpha = 1; }
+    used.forEach((t) => { t.width = t.height = 0; }); // give the memory back at once (phones have little for canvases)
     return c;
   }
   // for scenes and buttons: an <img> that fills itself when the picture is ready

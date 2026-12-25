@@ -59,6 +59,10 @@ function world() {
   const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
   const water = makeWater(P, isl, B.cities, Object.keys(P).filter((id) => !B.nodes[id].air).map((id) => [P[id][0], P[id][1], B.nodes[id].type === 'city' ? 46 : 30]).concat(Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1] - 8, 44])), landSeg);
   const decor = [];
+  // the rare peoples stand with their house in the country next to their station: part of the landscape
+  for (const c in E.MEET_AT) { const L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)), tn = L0.length && L0[0].k.startsWith('tiny'); let best = null;
+    for (let ring = tn ? 34 : 66; ring < 330 && !best; ring += 8) for (let a = 0; a < 16; a++) { const q = a * 0.3927 + ring, x = P[c][0] + Math.cos(q) * ring * 1.2, y = P[c][1] + Math.sin(q) * ring + 14; if (!L0.some((L) => [[-38, 0], [38, 0], [0, 14], [0, -40]].every(([i, j]) => inside(x + i * (tn ? 0.5 : 1), y + j * (tn ? 0.5 : 1), L.pts))) || !free(x, y - 14, tn ? 20 : 40) || !clear(x, y - 14, tn ? 34 : 66) || water.wet(x, y - 6, tn ? 10 : 34) || B.cities.some((o) => Math.abs(P[o][0] - x) < (tn ? 40 : 84) && y > P[o][1] && y - (tn ? 40 : 66) < P[o][1] + 40)) continue; best = [x, y]; break; }
+    if (best) { decor.push({ k: 'fg_' + E.PEOPLE[E.MEET_AT[c]].id, x: best[0], y: best[1], z: 0, s: tn ? 0.62 : 1 }); for (const [i, j] of [[0, 0], [-34, 0], [34, 0], [0, -34]]) take([best[0] + i, best[1] + j]); } }
   // local goods around every station
   B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
@@ -94,6 +98,12 @@ function world() {
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
   const ports = Object.keys(B.nodes).filter((id) => B.nodes[id].type === 'airport').map((id) => { const l = B.adj[id].find((x) => !B.nodes[x].air), dx = P[l][0] - P[id][0], dy = P[l][1] - P[id][1]; return { id, x: P[id][0], y: P[id][1], side: Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd' }; });
   return (W3 = { ports, B, P, seaN, spot, isl, seg, decor, all, water });
+}
+// a small group of a rare people with their house, drawn as one picture
+const FG_HOUSE = { mentawai: 'uma', nias: 'nias', gayo: 'rumoh', sumba: 'sumba', iban: 'betang', kenyah: 'betang', meratus: 'betang', lundayeh: 'betang', toraja: 'tongkonan', halmahera: 'sasadu', arfak: 'arfak', dani: 'honai', mee: 'honai', ngalum: 'honai', atoni: 'ume', korowai: 'treehouse' };
+function folkGroup(id) {
+  const G0 = E.PEOPLE.find((g) => g.id === id), { G, E: El } = Art._, h = FG_HOUSE[id], f = (w, x, y, k) => El(x + 2, y + 1, 11 * k / 0.3, 3.6 * k / 0.3, '#1f4d3a', 0, 0.25) + G(x, y, k, Art.folk(G0.lk, w));
+  return [(h && Art.houses[h] ? G(4, -10, h === 'honai' ? 0.72 : 0.62, Art.houses[h](1)) : G(6, -8, 0.92, Art.goods[id === 'manggarai' ? 'cone' : 'hut']())) + f(1, 22, 6, 0.29) + f(0, -14, 9, 0.31) + G(5, 12, 0.36, Art.propArt(G0.lk[7])), -62, -80, 124, 100];
 }
 // an airport on made ground in the sea: apron, runway, terminal, tower, parked planes. side = where the land is
 function airportPic(side) {
@@ -160,7 +170,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (!far) { g.fillStyle = pat('sea'); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   const isl = w.isl.filter((L) => L.box[2] > x0 && L.box[0] < x1 && L.box[3] > y0 && L.box[1] < y1), seg = w.seg.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 30 && Math.min(s.a[0], s.b[0]) < x1 + 30 && Math.max(s.a[1], s.b[1]) > y0 - 30 && Math.min(s.a[1], s.b[1]) < y1 + 30);
   const line = (list, dy = 0) => { g.beginPath(); for (const s of list) { g.moveTo(s.a[0], s.a[1] + dy); g.lineTo(s.b[0], s.b[1] + dy); } g.stroke(); };
-  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
+  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('fg_') ? folkGroup(k.slice(3)) : k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
   g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
   if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
   g.strokeStyle = '#eafcfb'; g.lineWidth = far ? Math.max(7, 0.7 / z) : 5; g.setLineDash([0.1, far ? Math.max(18, 2.2 / z) : 12]); line(sea); g.setLineDash([]);
@@ -250,7 +260,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V); lifeFolk(g, now, V);
+  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {

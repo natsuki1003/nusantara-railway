@@ -956,6 +956,9 @@ const NEW = typeof module !== 'undefined' ? require('./data_new.js') : global.NU
 for (const [id, d] of Object.entries(NEW.NEW_ST)) { C.PROPS_NUSANTARA[id] = d.p; C.LOCAL[id] = d.l; }
 C.FESTIVALS.push(...NEW.FEST);
 const PEOPLE = NEW.PEOPLE, PEOPLE_AT = {}; PEOPLE.forEach((g, i) => g.at.forEach((c) => (PEOPLE_AT[c] = i)));
+// Only the rare peoples of one special place can be met (the others just give the scenes their local clothes).
+const RARE = { mentawai: 'mentawai', rimba: 'bukit12', nias: 'nias', gayo: 'takengon', enggano: 'enggano', baduy: 'baduy', samin: 'blora', tengger: 'bromo', baliaga: 'tenganan', bajau: 'wakatobi', manggarai: 'waerebo', lamaholot: 'lamalera', abui: 'alor', atoni: 'fatumnasi', rote: 'rote', sabu: 'sabu', sumba: 'ratenggaro', iban: 'sentarum', kenyah: 'mahulu', meratus: 'loksado', lundayeh: 'krayan', kajang: 'kajang', toraja: 'toraja', buton: 'baubau', halmahera: 'jailolo', seram: 'sawai', tanimbar: 'tanimbar', arfak: 'arfak', mee: 'paniai', dani: 'wamena', ngalum: 'oksibil', asmat: 'asmat', korowai: 'korowai', marind: 'wasur', modo: 'komodo' };
+const MEET_AT = {}; PEOPLE.forEach((g, i) => { if (RARE[g.id]) MEET_AT[RARE[g.id]] = i; });
 { // the map file holds every station: build the city list from it
   NM.stations.forEach((s) => CITIES.push(Object.assign({ id: s.id, ja: s.ja, idn: s.idn, ic: s.ic, region: s.region }, C.CITY_PATCH[s.id] || {})));
   Object.assign(PROPS, C.PROPS_NUSANTARA);
@@ -1418,10 +1421,9 @@ function land(st, how, path) {
 }
 // Meeting the people of the place: each people is met once per player and kept in the player's friends book.
 function meet(st, pi) {
-  const p = st.players[pi], g = PEOPLE_AT[p.pos]; if (g === undefined || st.noMeet) return false;
+  const p = st.players[pi], g = MEET_AT[p.pos]; if (g === undefined || st.noMeet) return false;
   const G = PEOPLE[g], mine = st.met[pi], yf = yearFactor(st);
-  if (mine.includes(G.id)) { if (rnd(st) >= 0.12) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
-  if (rnd(st) >= 0.9) return false;
+  if (mine.includes(G.id)) { if (rnd(st) >= 0.3) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
   mine.push(G.id); const e = { pl: pi, g, n: mine.length }; let amt = 0;
   if (G.g.t) { if (st.tuyul.holder === pi && st.tuyul.level > 0) { st.tuyul = { holder: pi, level: 0, turns: 0 }; e.calm = 1; } else amt = 500 * yf; }
   else if (G.g.k) { if (p.cards.length < HAND_MAX) { p.cards.push(G.g.k); e.card = G.g.k; } else amt = 500 * yf; }
@@ -1803,7 +1805,7 @@ function selfTest() {
   });
   t('土地の人との出会い / Bertemu warga setempat', () => {
     PEOPLE.forEach((g) => { g.at.forEach((c) => ok(CITY[c], 'no station ' + c)); ok(!g.g.k || CARDS[g.g.k], 'no card ' + g.g.k); ok(g.f[0] && g.f[1] && g.gt[0] && g.gt[1], 'text ' + g.id); });
-    let met = 0; for (let k = 1; k < 30; k++) { let s = newGame({ names: ['A', 'B'], seed: k }); const c = s.dest, h = BOARDS.nusantara.adj[c][0]; s.players[0].pos = h; s.players[0].cards = ['becak']; s = apply(s, { type: 'USE_CARD', card: 'becak' }); if (!s.options[c]) continue; s = apply(s, { type: 'MOVE', to: c }); met += s.met[0].length; ok(!s.met[1].length, 'wrong player'); } ok(met > 5, 'nobody met: ' + met); return PEOPLE.length + ' peoples';
+    let met = 0; for (const c of Object.keys(MEET_AT)) { let s = newGame({ names: ['A', 'B'], seed: 4 }); if (s.dest === c) continue; const h = BOARDS.nusantara.adj[c][0]; s.players[0].pos = h; s.players[0].cards = ['becak']; s = apply(s, { type: 'USE_CARD', card: 'becak' }); if (!s.options[c]) continue; s = apply(s, { type: 'MOVE', to: c }); met += s.met[0].length; ok(!s.met[1].length, 'wrong player'); } ok(met > 20, 'too few met: ' + met); return met + ' peoples';
   });
   t('目的地の範囲 / Wilayah tujuan', () => { ['jawa', 'barat', 'timur'].forEach((ar) => { let s = newGame({ names: ['A', 'B'], seed: 5, area: ar }); for (let i = 0; i < 40; i++) { ok(AREAS[ar].of(REG_AREA(CITY[s.dest].region)), ar + ' ' + s.dest); s.phase = 'start'; s.cardUsed = false; s.players[0].cards = ['ganti']; s = apply(s, { type: 'USE_CARD', card: 'ganti' }); } }); });
   return R;
@@ -1811,7 +1813,7 @@ function selfTest() {
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
   board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
-  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
+  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);
 
@@ -2227,14 +2229,14 @@ Object.assign(TX.id.news, {
   meetAgain: (p) => ['🤝', `"${p.hi}" Ketemu lagi!`, `Bertemu lagi dengan ${p.who}. ${p.pl} dapat oleh-oleh (+${p.amt})${p.thx ? '. ' + p.thx : ''}`],
   meetBonus: (p) => ['📖', `Buku teman sudah ${p.n} suku!`, `Teman ${p.pl} makin banyak. Hadiah +${p.amt}`],
 });
-Object.assign(TX.ja, { bookT: '📖 であい帳', bookSub: '駅に止まると、その土地の人たちに出会えることがあります。5組ごとにお祝い金！', bookNo: 'まだ出会っていない', bookN: (n, m) => `${n} / ${m} 組`, folkHere: 'この土地の人たち', gift: 'おくりもの', charm: 'お守りをもらった。いいことがありそう', calmed: 'トゥユルが赤ちゃんに戻った！', area: '目的地の範囲', areaD: '地図はいつも全国を走れます。短い年数なら「ジャワ・バリ」が集まりやすくておすすめ', ar: { all: 'インドネシア全国', jawa: 'ジャワ・バリ・ロンボク', barat: '西側（スマトラ〜カリマンタン〜バリ）', timur: '東側（スラウェシ〜パプア）' } });
-Object.assign(TX.id, { bookT: '📖 Buku teman', bookSub: 'Saat berhenti di stasiun, kamu bisa bertemu warga setempat. Setiap 5 suku ada hadiah!', bookNo: 'Belum bertemu', bookN: (n, m) => `${n} / ${m} suku`, folkHere: 'Warga di sini', gift: 'Hadiah', charm: 'Dapat jimat pembawa rezeki', calmed: 'Tuyul jadi bayi lagi!', area: 'Wilayah tujuan', areaD: 'Seluruh peta selalu bisa dilalui. Untuk main singkat, "Jawa–Bali" paling pas', ar: { all: 'Seluruh Indonesia', jawa: 'Jawa–Bali–Lombok', barat: 'Barat (Sumatra–Kalimantan–Bali)', timur: 'Timur (Sulawesi–Papua)' } });
+Object.assign(TX.ja, { bookT: '📖 であい帳', bookSub: 'めずらしい人たちが、ふるさとの駅で待っています。5組ごとにお祝い金！', bookNo: 'まだ出会っていない', bookN: (n, m) => `${n} / ${m} 組`, folkHere: 'この土地の人たち', gift: 'おくりもの', charm: 'お守りをもらった。いいことがありそう', calmed: 'トゥユルが赤ちゃんに戻った！', area: '目的地の範囲', areaD: '地図はいつも全国を走れます。短い年数なら「ジャワ・バリ」が集まりやすくておすすめ', ar: { all: 'インドネシア全国', jawa: 'ジャワ・バリ・ロンボク', barat: '西側（スマトラ〜カリマンタン〜バリ）', timur: '東側（スラウェシ〜パプア）' } });
+Object.assign(TX.id, { bookT: '📖 Buku teman', bookSub: 'Suku-suku yang unik menunggu di kampung halamannya. Setiap 5 suku ada hadiah!', bookNo: 'Belum bertemu', bookN: (n, m) => `${n} / ${m} suku`, folkHere: 'Warga di sini', gift: 'Hadiah', charm: 'Dapat jimat pembawa rezeki', calmed: 'Tuyul jadi bayi lagi!', area: 'Wilayah tujuan', areaD: 'Seluruh peta selalu bisa dilalui. Untuk main singkat, "Jawa–Bali" paling pas', ar: { all: 'Seluruh Indonesia', jawa: 'Jawa–Bali–Lombok', barat: 'Barat (Sumatra–Kalimantan–Bali)', timur: 'Timur (Sulawesi–Papua)' } });
 Object.assign(FEAT_ID, Object.fromEntries(Object.entries(NUSA_NEW.NEW_ST).map(([k, v]) => [k, v.fi])));
 Object.assign(REGION_ID, { 'スマトラ北部': 'Sumatra Utara & Aceh', 'スマトラ中部': 'Sumatra Tengah & Kepri', 'カリマンタン西・中部': 'Kalimantan Barat & Tengah', 'カリマンタン南・東部': 'Kalimantan Selatan, Timur & Utara', 'スラウェシ南部': 'Sulawesi Selatan', 'スラウェシ中・西部': 'Sulawesi Tengah & Barat', 'スラウェシ北部': 'Sulawesi Utara & Gorontalo', 'スラウェシ南東部': 'Sulawesi Tenggara', 'ソロール・アロール': 'Flores Timur, Lembata & Alor', 'スンバ': 'Sumba', '東ヌサトゥンガラ・ティモール': 'Timor, Rote & Sabu', '北マルク': 'Maluku Utara', 'マルク': 'Maluku', '西パプア': 'Papua Barat', 'パプア北部・島': 'Papua Utara', 'パプア高地・南部': 'Papua Tengah & Selatan' });
 
 // one more rule: meeting people
-TX.ja.rulesBody.push('駅に止まると、その土地の人たちに出会えることがある。おみやげをもらえて、5組ごとにお祝い金。「であい帳」に残る。');
-TX.id.rulesBody.push('Saat berhenti di stasiun, kamu bisa bertemu warga setempat. Dapat oleh-oleh, dan ada hadiah setiap 5 suku. Semua tersimpan di Buku Teman.');
+TX.ja.rulesBody.push('バドゥイやトラジャなど、めずらしい人たちがくらす駅がある。止まると出会えて、おみやげがもらえる。5組ごとにお祝い金。「であい帳」に残る。');
+TX.id.rulesBody.push('Ada stasiun tempat tinggal suku yang unik, seperti Baduy atau Toraja. Berhenti di sana untuk bertemu dan dapat oleh-oleh. Ada hadiah setiap 5 suku, tersimpan di Buku Teman.');
 
 // "thank you" in the language of the place (only the ones found in a source; the others keep their greeting)
 const THANKS = { aceh: 'Teurimong geunaseh', gayo: 'Berijin', batak: 'Mauliate', mandailing: 'Mauliate', karo: 'Bujur', nias: 'Saohagölö', minang: 'Tarimo kasih', lampung: 'Nerima nihan', sunda: 'Hatur nuhun', baduy: 'Hatur nuhun', jawa: 'Matur nuwun', reog: 'Matur nuwun', samin: 'Matur nuwun', tengger: 'Matur nuwun', madura: 'Mator sakalangkong', bali: 'Matur suksma', baliaga: 'Matur suksma', sasak: 'Tampi asih', manggarai: 'Tiba teing', ngaju: 'Tarima kasih', kenyah: 'Tarima kasih', banjar: 'Tarima kasih', bugis: "Kurru sumange'", makassar: "Tarima kasi'", luwu: "Kurru sumanga'", toraja: "Kurre sumanga'", mandar: "Tarima kasi'", buton: 'Tarima kasi', gorontalo: "Odu'olo", minahasa: 'Makase', banggai: 'Tinatauan', ternate: 'Sukur dofu', ambon: 'Dangke', biak: 'Kasumasa' };
@@ -3470,6 +3472,10 @@ function world() {
   const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
   const water = makeWater(P, isl, B.cities, Object.keys(P).filter((id) => !B.nodes[id].air).map((id) => [P[id][0], P[id][1], B.nodes[id].type === 'city' ? 46 : 30]).concat(Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1] - 8, 44])), landSeg);
   const decor = [];
+  // the rare peoples stand with their house in the country next to their station: part of the landscape
+  for (const c in E.MEET_AT) { const L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)), tn = L0.length && L0[0].k.startsWith('tiny'); let best = null;
+    for (let ring = tn ? 34 : 66; ring < 330 && !best; ring += 8) for (let a = 0; a < 16; a++) { const q = a * 0.3927 + ring, x = P[c][0] + Math.cos(q) * ring * 1.2, y = P[c][1] + Math.sin(q) * ring + 14; if (!L0.some((L) => [[-38, 0], [38, 0], [0, 14], [0, -40]].every(([i, j]) => inside(x + i * (tn ? 0.5 : 1), y + j * (tn ? 0.5 : 1), L.pts))) || !free(x, y - 14, tn ? 20 : 40) || !clear(x, y - 14, tn ? 34 : 66) || water.wet(x, y - 6, tn ? 10 : 34) || B.cities.some((o) => Math.abs(P[o][0] - x) < (tn ? 40 : 84) && y > P[o][1] && y - (tn ? 40 : 66) < P[o][1] + 40)) continue; best = [x, y]; break; }
+    if (best) { decor.push({ k: 'fg_' + E.PEOPLE[E.MEET_AT[c]].id, x: best[0], y: best[1], z: 0, s: tn ? 0.62 : 1 }); for (const [i, j] of [[0, 0], [-34, 0], [34, 0], [0, -34]]) take([best[0] + i, best[1] + j]); } }
   // local goods around every station
   B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
@@ -3505,6 +3511,12 @@ function world() {
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
   const ports = Object.keys(B.nodes).filter((id) => B.nodes[id].type === 'airport').map((id) => { const l = B.adj[id].find((x) => !B.nodes[x].air), dx = P[l][0] - P[id][0], dy = P[l][1] - P[id][1]; return { id, x: P[id][0], y: P[id][1], side: Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd' }; });
   return (W3 = { ports, B, P, seaN, spot, isl, seg, decor, all, water });
+}
+// a small group of a rare people with their house, drawn as one picture
+const FG_HOUSE = { mentawai: 'uma', nias: 'nias', gayo: 'rumoh', sumba: 'sumba', iban: 'betang', kenyah: 'betang', meratus: 'betang', lundayeh: 'betang', toraja: 'tongkonan', halmahera: 'sasadu', arfak: 'arfak', dani: 'honai', mee: 'honai', ngalum: 'honai', atoni: 'ume', korowai: 'treehouse' };
+function folkGroup(id) {
+  const G0 = E.PEOPLE.find((g) => g.id === id), { G, E: El } = Art._, h = FG_HOUSE[id], f = (w, x, y, k) => El(x + 2, y + 1, 11 * k / 0.3, 3.6 * k / 0.3, '#1f4d3a', 0, 0.25) + G(x, y, k, Art.folk(G0.lk, w));
+  return [(h && Art.houses[h] ? G(4, -10, h === 'honai' ? 0.72 : 0.62, Art.houses[h](1)) : G(6, -8, 0.92, Art.goods[id === 'manggarai' ? 'cone' : 'hut']())) + f(1, 22, 6, 0.29) + f(0, -14, 9, 0.31) + G(5, 12, 0.36, Art.propArt(G0.lk[7])), -62, -80, 124, 100];
 }
 // an airport on made ground in the sea: apron, runway, terminal, tower, parked planes. side = where the land is
 function airportPic(side) {
@@ -3571,7 +3583,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (!far) { g.fillStyle = pat('sea'); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   const isl = w.isl.filter((L) => L.box[2] > x0 && L.box[0] < x1 && L.box[3] > y0 && L.box[1] < y1), seg = w.seg.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 30 && Math.min(s.a[0], s.b[0]) < x1 + 30 && Math.max(s.a[1], s.b[1]) > y0 - 30 && Math.min(s.a[1], s.b[1]) < y1 + 30);
   const line = (list, dy = 0) => { g.beginPath(); for (const s of list) { g.moveTo(s.a[0], s.a[1] + dy); g.lineTo(s.b[0], s.b[1] + dy); } g.stroke(); };
-  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
+  const sea = seg.filter((s) => s.sea), land = seg.filter((s) => !s.sea && !s.air), air = seg.filter((s) => s.air), dkey = (k) => () => (k.startsWith('fg_') ? folkGroup(k.slice(3)) : k.startsWith('an_') ? [Art._.ANIMAL[k.slice(3)](), -56, -78, 112, 92] : k.startsWith('g_') ? [Art.goods[k.slice(2)](), -40, -58, 80, 72] : Art.decor[k]);
   g.save(); g.translate(0, 8); if (!far) { g.strokeStyle = 'rgba(150,232,225,.22)'; g.lineWidth = 74; for (const L of isl) g.stroke(L.path); g.strokeStyle = 'rgba(150,232,225,.35)'; g.lineWidth = 48; for (const L of isl) g.stroke(L.path); } g.strokeStyle = sc[1]; g.lineWidth = 26; for (const L of isl) g.stroke(L.path);
   if (!far) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.4; g.setLineDash([26, 14, 8, 18]); g.lineDashOffset = 0; g.save(); g.translate(0, 9); for (const L of isl) { g.lineWidth = 25; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(L.path); } g.restore(); g.setLineDash([]); } g.restore();
   g.strokeStyle = '#eafcfb'; g.lineWidth = far ? Math.max(7, 0.7 / z) : 5; g.setLineDash([0.1, far ? Math.max(18, 2.2 / z) : 12]); line(sea); g.setLineDash([]);
@@ -3661,7 +3673,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V); lifeFolk(g, now, V);
+  const V = [x0, y0, x1, y1]; if (!far) lifeUnder(g, now, V);
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
@@ -3820,15 +3832,6 @@ function flipMonth() {
   n.textContent = t[lang === 'id' ? 1 : 0]; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
 }
 
-// the people of the place stand beside their station and wave; "!" = the player on turn has not met them yet
-function lifeFolk(g, now, V) {
-  if (!S || cam.z < 0.55) return; const w = world(), T = now / 1000, met = (S.met && S.met[S.cur]) || [], here = new Set(S.players.map((p) => p.pos));
-  for (const id of w.B.cities) { const gi = E.PEOPLE_AT[id]; if (gi === undefined) continue; const [x, y] = w.P[id]; if (x < V[0] - 80 || x > V[2] + 80 || y < V[1] - 80 || y > V[3] + 80) continue;
-    const o = w.spot[id], G = E.PEOPLE[gi], r = rndAt(x | 0, y | 0), sx = o[0] > 0 ? -1 : 1, fx = x + sx * (here.has(id) ? 62 : 41), fy = y + 13, wm = r > 0.5 ? 1 : 0, hop = reduced() ? 0 : Math.max(0, Math.sin(T * 5 + r * 40)) * (Math.sin(T * 0.8 + r * 20) > 0.35 ? 5 : 0), k = 0.36;
-    g.fillStyle = 'rgba(31,77,58,.25)'; g.beginPath(); g.ellipse(fx + 1, fy + 1, 11, 4, 0, 0, 7); g.fill();
-    g.save(); g.translate(fx, fy - hop); if (!reduced()) g.rotate(Math.sin(T * 2.4 + r * 30) * 0.05); if (sx < 0) g.scale(-1, 1); put(g, sprite('fk_' + G.id + wm, () => [Art.folk(G.lk, wm), -46, -142, 92, 152]), 0, 0, k); g.restore();
-    if (!met.includes(G.id) && !S.noMeet) { const by = fy - 58 - hop + (reduced() ? 0 : Math.sin(T * 3 + r * 9) * 1.6); g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, by, 8, 0, 7); g.fill(); g.beginPath(); g.moveTo(fx - 3.5, by + 6); g.lineTo(fx, by + 12); g.lineTo(fx + 3.5, by + 6); g.fill(); g.fillStyle = '#ef8a24'; g.font = '900 12px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', fx, by + 0.5); } }
-}
 
 // ===== Backdrops of the cut-in scenes by kind of place: beach, savanna, jungle, rice terraces, highland, city =====
 const BGS = {};
@@ -4228,8 +4231,8 @@ const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || pcol(S.c
 const cardPic = (k, w, h = Math.round(w * 1.25)) => pimg(Art.card[k](), [-40, -50, 80, 100], w, h, 'display:block', 'cpic');
 const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${cardPic(k, 44, 55)}</span>`;
 function cardItem(k, btn) { return `<div class="item"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span>${btn}</div>`; }
-const cityHead = (id, sub) => { const g = E.PEOPLE_AT[id], K = g !== undefined && !S.noMeet ? E.PEOPLE[g].lk : null; // the town as a small landscape: backdrop, its picture, its people
-  return `<div class="hd town">${placeBg(placeKind(id))}${clouds('day')}${ssp(id, 21, 3, 128)}${K ? spr(Art.folk(K, id.length % 2), '-46 -142 92 152', 44, 43.5, 5, 'wavy 1.6s infinite') : ''}<div class="nm"><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`; };
+const cityHead = (id, sub) => { const g = E.MEET_AT[id], K = g !== undefined && !S.noMeet ? E.PEOPLE[g].lk : null; // the town as a small landscape: backdrop, its picture, its people
+  return `<div class="hd town">${placeBg(placeKind(id))}${clouds('day')}${ssp(id, 21, 3, 128)}${K ? spr(Art.folk(K, id.length % 2), '-46 -142 92 152', 44, 43.5, 5, 'wavy 1.6s infinite') : S.players[S.cur].pos === id && S.phase === 'landed' ? vsp(S.cur, 42, 4, 62) : ''}<div class="nm"><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`; };
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
@@ -4414,7 +4417,7 @@ const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; 
 // friends book: everyone this player has met
 const folkPic = (G, h = 104) => { const a = Art._.G(-28, 0, 1, Art.folk(G.lk, 0)) + Art._.G(32, 0, 1, Art.folk(G.lk, 1)) + Art._.G(82, 4, 0.9, Art.propArt(G.lk[7])); return pimg(a, [-62, -142, 190, 154], Math.round(h * 190 / 154), h, 'display:block'); };
 function friendsBook() {
-  const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE, got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
+  const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE.filter((g) => E.RARE[g.id]), got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
   return `<h2>${tx('bookT')} <span class="sub">${esc(S.players[me].name)}・${tx('bookN', [got.length, P.length])}</span></h2><p class="sub" style="margin:0 0 8px">${tx('bookSub')}</p><div class="bookbar"><i style="width:${got.length / P.length * 100}%"></i></div><div class="list">` +
     got.map((G) => `<div class="folk"><div class="fp">${folkPic(G)}</div><div><b>${esc(q ? G.idn : G.ja)}</b><span class="hi">${esc(G.hi)}</span>${THANKS[G.id] ? `<span class="sub">${q ? 'Terima kasih' : 'ありがとう'} = <strong>${esc(THANKS[G.id])}</strong></span>` : ''}<span class="sub">${esc(G.f[q ? 1 : 0])}</span><span class="sub">📍 ${G.at.slice(0, 3).map((c) => esc(cityName(c))).join('・')}</span></div></div>`).join('') + `</div><div class="sec">${tx('bookNo')} (${P.length - got.length})</div><div class="unk">${P.filter((g) => !met.includes(g.id)).map((G) => `<button data-st="${G.at[0]}">？ ${esc(cityName(G.at[0]))}</button>`).join('')}</div>${okBtn()}`;
 }

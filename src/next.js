@@ -81,8 +81,8 @@ const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || pcol(S.c
 const cardPic = (k, w, h = Math.round(w * 1.25)) => pimg(Art.card[k](), [-40, -50, 80, 100], w, h, 'display:block', 'cpic');
 const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${cardPic(k, 44, 55)}</span>`;
 function cardItem(k, btn) { return `<div class="item"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span>${btn}</div>`; }
-const cityHead = (id, sub) => { const g = E.PEOPLE_AT[id], K = g !== undefined && !S.noMeet ? E.PEOPLE[g].lk : null; // the town as a small landscape: backdrop, its picture, its people
-  return `<div class="hd town">${placeBg(placeKind(id))}${clouds('day')}${ssp(id, 21, 3, 128)}${K ? spr(Art.folk(K, id.length % 2), '-46 -142 92 152', 44, 43.5, 5, 'wavy 1.6s infinite') : ''}<div class="nm"><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`; };
+const cityHead = (id, sub) => { const g = E.MEET_AT[id], K = g !== undefined && !S.noMeet ? E.PEOPLE[g].lk : null; // the town as a small landscape: backdrop, its picture, its people
+  return `<div class="hd town">${placeBg(placeKind(id))}${clouds('day')}${ssp(id, 21, 3, 128)}${K ? spr(Art.folk(K, id.length % 2), '-46 -142 92 152', 44, 43.5, 5, 'wavy 1.6s infinite') : S.players[S.cur].pos === id && S.phase === 'landed' ? vsp(S.cur, 42, 4, 62) : ''}<div class="nm"><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`; };
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
@@ -267,7 +267,7 @@ const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; 
 // friends book: everyone this player has met
 const folkPic = (G, h = 104) => { const a = Art._.G(-28, 0, 1, Art.folk(G.lk, 0)) + Art._.G(32, 0, 1, Art.folk(G.lk, 1)) + Art._.G(82, 4, 0.9, Art.propArt(G.lk[7])); return pimg(a, [-62, -142, 190, 154], Math.round(h * 190 / 154), h, 'display:block'); };
 function friendsBook() {
-  const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE, got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
+  const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE.filter((g) => E.RARE[g.id]), got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
   return `<h2>${tx('bookT')} <span class="sub">${esc(S.players[me].name)}・${tx('bookN', [got.length, P.length])}</span></h2><p class="sub" style="margin:0 0 8px">${tx('bookSub')}</p><div class="bookbar"><i style="width:${got.length / P.length * 100}%"></i></div><div class="list">` +
     got.map((G) => `<div class="folk"><div class="fp">${folkPic(G)}</div><div><b>${esc(q ? G.idn : G.ja)}</b><span class="hi">${esc(G.hi)}</span>${THANKS[G.id] ? `<span class="sub">${q ? 'Terima kasih' : 'ありがとう'} = <strong>${esc(THANKS[G.id])}</strong></span>` : ''}<span class="sub">${esc(G.f[q ? 1 : 0])}</span><span class="sub">📍 ${G.at.slice(0, 3).map((c) => esc(cityName(c))).join('・')}</span></div></div>`).join('') + `</div><div class="sec">${tx('bookNo')} (${P.length - got.length})</div><div class="unk">${P.filter((g) => !met.includes(g.id)).map((G) => `<button data-st="${G.at[0]}">？ ${esc(cityName(G.at[0]))}</button>`).join('')}</div>${okBtn()}`;
 }

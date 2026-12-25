@@ -49,6 +49,9 @@ const NEW = typeof module !== 'undefined' ? require('./data_new.js') : global.NU
 for (const [id, d] of Object.entries(NEW.NEW_ST)) { C.PROPS_NUSANTARA[id] = d.p; C.LOCAL[id] = d.l; }
 C.FESTIVALS.push(...NEW.FEST);
 const PEOPLE = NEW.PEOPLE, PEOPLE_AT = {}; PEOPLE.forEach((g, i) => g.at.forEach((c) => (PEOPLE_AT[c] = i)));
+// Only the rare peoples of one special place can be met (the others just give the scenes their local clothes).
+const RARE = { mentawai: 'mentawai', rimba: 'bukit12', nias: 'nias', gayo: 'takengon', enggano: 'enggano', baduy: 'baduy', samin: 'blora', tengger: 'bromo', baliaga: 'tenganan', bajau: 'wakatobi', manggarai: 'waerebo', lamaholot: 'lamalera', abui: 'alor', atoni: 'fatumnasi', rote: 'rote', sabu: 'sabu', sumba: 'ratenggaro', iban: 'sentarum', kenyah: 'mahulu', meratus: 'loksado', lundayeh: 'krayan', kajang: 'kajang', toraja: 'toraja', buton: 'baubau', halmahera: 'jailolo', seram: 'sawai', tanimbar: 'tanimbar', arfak: 'arfak', mee: 'paniai', dani: 'wamena', ngalum: 'oksibil', asmat: 'asmat', korowai: 'korowai', marind: 'wasur', modo: 'komodo' };
+const MEET_AT = {}; PEOPLE.forEach((g, i) => { if (RARE[g.id]) MEET_AT[RARE[g.id]] = i; });
 { // the map file holds every station: build the city list from it
   NM.stations.forEach((s) => CITIES.push(Object.assign({ id: s.id, ja: s.ja, idn: s.idn, ic: s.ic, region: s.region }, C.CITY_PATCH[s.id] || {})));
   Object.assign(PROPS, C.PROPS_NUSANTARA);
@@ -511,10 +514,9 @@ function land(st, how, path) {
 }
 // Meeting the people of the place: each people is met once per player and kept in the player's friends book.
 function meet(st, pi) {
-  const p = st.players[pi], g = PEOPLE_AT[p.pos]; if (g === undefined || st.noMeet) return false;
+  const p = st.players[pi], g = MEET_AT[p.pos]; if (g === undefined || st.noMeet) return false;
   const G = PEOPLE[g], mine = st.met[pi], yf = yearFactor(st);
-  if (mine.includes(G.id)) { if (rnd(st) >= 0.12) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
-  if (rnd(st) >= 0.9) return false;
+  if (mine.includes(G.id)) { if (rnd(st) >= 0.3) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
   mine.push(G.id); const e = { pl: pi, g, n: mine.length }; let amt = 0;
   if (G.g.t) { if (st.tuyul.holder === pi && st.tuyul.level > 0) { st.tuyul = { holder: pi, level: 0, turns: 0 }; e.calm = 1; } else amt = 500 * yf; }
   else if (G.g.k) { if (p.cards.length < HAND_MAX) { p.cards.push(G.g.k); e.card = G.g.k; } else amt = 500 * yf; }
@@ -896,7 +898,7 @@ function selfTest() {
   });
   t('土地の人との出会い / Bertemu warga setempat', () => {
     PEOPLE.forEach((g) => { g.at.forEach((c) => ok(CITY[c], 'no station ' + c)); ok(!g.g.k || CARDS[g.g.k], 'no card ' + g.g.k); ok(g.f[0] && g.f[1] && g.gt[0] && g.gt[1], 'text ' + g.id); });
-    let met = 0; for (let k = 1; k < 30; k++) { let s = newGame({ names: ['A', 'B'], seed: k }); const c = s.dest, h = BOARDS.nusantara.adj[c][0]; s.players[0].pos = h; s.players[0].cards = ['becak']; s = apply(s, { type: 'USE_CARD', card: 'becak' }); if (!s.options[c]) continue; s = apply(s, { type: 'MOVE', to: c }); met += s.met[0].length; ok(!s.met[1].length, 'wrong player'); } ok(met > 5, 'nobody met: ' + met); return PEOPLE.length + ' peoples';
+    let met = 0; for (const c of Object.keys(MEET_AT)) { let s = newGame({ names: ['A', 'B'], seed: 4 }); if (s.dest === c) continue; const h = BOARDS.nusantara.adj[c][0]; s.players[0].pos = h; s.players[0].cards = ['becak']; s = apply(s, { type: 'USE_CARD', card: 'becak' }); if (!s.options[c]) continue; s = apply(s, { type: 'MOVE', to: c }); met += s.met[0].length; ok(!s.met[1].length, 'wrong player'); } ok(met > 20, 'too few met: ' + met); return met + ' peoples';
   });
   t('目的地の範囲 / Wilayah tujuan', () => { ['jawa', 'barat', 'timur'].forEach((ar) => { let s = newGame({ names: ['A', 'B'], seed: 5, area: ar }); for (let i = 0; i < 40; i++) { ok(AREAS[ar].of(REG_AREA(CITY[s.dest].region)), ar + ' ' + s.dest); s.phase = 'start'; s.cardUsed = false; s.players[0].cards = ['ganti']; s = apply(s, { type: 'USE_CARD', card: 'ganti' }); } }); });
   return R;
@@ -904,6 +906,6 @@ function selfTest() {
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
   board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
-  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
+  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);

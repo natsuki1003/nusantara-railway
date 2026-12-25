@@ -26,7 +26,7 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
-  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
+  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);

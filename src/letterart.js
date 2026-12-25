@@ -23,8 +23,8 @@ const LETTER = (() => {
   const title = (k, pal, w, o = {}) => `<div class="ttl" style="${o.y !== undefined ? `top:${o.y}%;` : ''}${o.left ? 'right:46%;' : ''}">${pop(k, pal, { w, ...o })}</div>`; // over a scene
   return { ink, pop, title };
 })();
-Object.assign(TX.ja, Object.fromEntries(Object.entries({ bought: '買った！', sold: '売った！', built: '増築！', mono: '独占！', arrive: 'とうちゃく！', champ: '優勝！', change: '変身！', q1: '変わる？', q2: '変わらない？', safe: 'セーフ！', fest: 'お祭り！' }).map(([k, v]) => ['la.' + k, v])));
-Object.assign(TX.id, Object.fromEntries(Object.entries({ bought: 'Dibeli!', sold: 'Dijual!', built: 'Dibangun!', mono: 'Monopoli!', arrive: 'Sampai!', champ: 'Juara!', change: 'Berubah!', q1: 'Berubah?', q2: 'Tetap sama?', safe: 'Aman!', fest: 'Festival!' }).map(([k, v]) => ['la.' + k, v])));
+TX.ja.la = { bought: '買った！', sold: '売った！', built: '増築！', mono: '独占！', arrive: 'とうちゃく！', champ: '優勝！', change: '変身！', q1: '変わる？', q2: '変わらない？', safe: 'セーフ！', fest: 'お祭り！' };
+TX.id.la = { bought: 'Dibeli!', sold: 'Dijual!', built: 'Dibangun!', mono: 'Monopoli!', arrive: 'Sampai!', champ: 'Juara!', change: 'Berubah!', q1: 'Berubah?', q2: 'Tetap sama?', safe: 'Aman!', fest: 'Festival!' };
 
 // ---------- the four fortune pictures (600 x 320): slip, sky and letters are one drawing ----------
 const OMIPIC = (() => {

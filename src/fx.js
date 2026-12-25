@@ -11,9 +11,9 @@ function rollFx(wait = 0) {
 }
 // the card that is used flies in front of everybody
 let cutT = 0;
-function cutin(k, who) {
+function cutin(k, who, pi = S.cur) {
   if (reduced() || !k || (ON && (ON.replaying || ON.late > 2))) return 0; const el = $('cutFx'); clearTimeout(cutT);
-  el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
+  el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div><div class="cutw">${pimg(PERSON.draw({ ...boss(pi), ar: [150, 0], al: [40, 110], e: 'open', m: 'yell', b: 6 }), PERSON.LOW, 150, 184, 'display:block')}</div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
 }
 // a property was bought: its picture pops up with a red stamp (does not stop the game)
 let buyT = 0, buyN = 0, buyAt = 0;

@@ -22,14 +22,14 @@ function lifeSeason(g, now, V) {
         g.save(); g.translate(kx, ky); g.rotate(tilt); g.fillStyle = c; g.beginPath(); g.moveTo(0, -19); g.lineTo(15, -2); g.lineTo(0, 17); g.lineTo(-15, -2); g.fill(); g.fillStyle = c2; g.beginPath(); g.moveTo(0, -19); g.lineTo(15, -2); g.lineTo(0, -2); g.fill(); g.beginPath(); g.moveTo(0, 17); g.lineTo(-15, -2); g.lineTo(0, -2); g.fill(); g.restore(); } }
   }
   const cell = 420; for (let cx = Math.floor(x0 / cell); cx <= Math.floor(x1 / cell); cx++) for (let cy = Math.floor(y0 / cell); cy <= Math.floor(y1 / cell); cy++) {
-    const r = rndAt(cx + 41, cy + 7), bx = (cx + 0.2 + r * 0.6) * cell, by = (cy + 0.2 + rndAt(cx, cy + 90) * 0.6) * cell, land = w.isl.some((L) => bx > L.box[0] && bx < L.box[2] && by > L.box[1] && by < L.box[3] && onLand(L, bx, by));
+    const r = rndAt(cx + 41, cy + 7), bx = (cx + 0.2 + r * 0.6) * cell, by = (cy + 0.2 + rndAt(cx, cy + 90) * 0.6) * cell, land = isLand(bx, by);
     if (wet) for (let i = 0; i < 4; i++) { const t = (T * 0.9 + i * 0.27 + r) % 1, n = Math.floor(T * 0.9 + i * 0.27 + r), u = cx * cell + rndAt(n + cx, i + cy) * cell, v = cy * cell + rndAt(n + cy, i + cx + 50) * cell; g.globalAlpha = (1 - t) * 0.55; g.strokeStyle = '#eafcff'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(u, v, 3 + t * 13, 1.6 + t * 6.5, 0, 0, 7); g.stroke(); }
     else if (land) { if (r < 0.62) { const k = r * 40, px = bx + Math.sin(T * 0.5 + k) * 46 + Math.sin(T * 1.7 + k) * 13, py = by + Math.cos(T * 0.4 + k * 2) * 28 - Math.abs(Math.sin(T * 2.3 + k)) * 9, f = 0.25 + Math.abs(Math.sin(T * 11 + k)) * 0.75, c = ['#ffd23f', '#6fb7ff', '#ff9a4a', '#fff'][Math.floor(r * 60) % 4]; g.fillStyle = 'rgba(31,77,58,.18)'; g.beginPath(); g.ellipse(px, py + 22, 5, 2, 0, 0, 7); g.fill(); g.fillStyle = c; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(px + s * 4.4 * f, py - 2, 4.6 * f, 5.2, s * 0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(px + s * 3.4 * f, py + 4, 3.2 * f, 3.6, -s * 0.4, 0, 7); g.fill(); } g.fillStyle = '#33302c'; g.fillRect(px - 0.8, py - 5, 1.6, 10); } }
-    else for (let i = 0; i < 3; i++) { const t = (T * 0.45 + i / 3 + r) % 1, n = Math.floor(T * 0.45 + i / 3 + r), u = cx * cell + rndAt(n + cx * 3, i + cy) * cell, v = cy * cell + rndAt(n + cy * 3, i + cx + 20) * cell; if (w.isl.some((L) => u > L.box[0] && u < L.box[2] && v > L.box[1] && v < L.box[3] && onLand(L, u, v))) continue; g.globalAlpha = Math.sin(t * Math.PI) * 0.8; g.fillStyle = '#fff'; star4(g, u, v, 5.5); }
+    else for (let i = 0; i < 3; i++) { const t = (T * 0.45 + i / 3 + r) % 1, n = Math.floor(T * 0.45 + i / 3 + r), u = cx * cell + rndAt(n + cx * 3, i + cy) * cell, v = cy * cell + rndAt(n + cy * 3, i + cx + 20) * cell; if (isLand(u, v)) continue; g.globalAlpha = Math.sin(t * Math.PI) * 0.8; g.fillStyle = '#fff'; star4(g, u, v, 5.5); }
     g.globalAlpha = 1; }
 }
 let KYv = 0; const KY = () => (KYv = KYv || world().P.anyer[1] - 260);
-const onLand = (L, x, y) => inside(x, y, L.pts);
+const LANDC = new Map(), isLand = (x, y) => { const k = Math.round(x) * 100003 + Math.round(y); let v = LANDC.get(k); if (v === undefined) { if (LANDC.size > 4000) LANDC.clear(); v = world().isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts)); LANDC.set(k, v); } return v; };
 // light over the whole picture: warm sun rays in the dry months, a cool veil in the rain
 function skyLight(g, now) {
   if (reduced() || !S || S.phase === 'over') return; const wet = E.isRainy(S.month), W = view.w, H = view.h;

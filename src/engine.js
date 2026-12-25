@@ -561,9 +561,10 @@ function monthEvent(st) {
 }
 
 function settleYear(st) {
+  const best = st.players.map((_, pi) => { let b = null; for (const [id, o] of Object.entries(st.owners)) if (o === pi) { const p = PROP[id], v = Math.round(p.price * p.rate / 100 * propMult(st, p)); if (!b || v > b[1]) b = [id, v]; } return b; }); // the property that earned the most
   st.settlement = st.players.map((_, pi) => { const amt = yearlyIncome(st, pi); st.players[pi].cash += amt; return amt; });
   st.settleSeq++;
-  st.history.push({ year: st.year, assets: st.players.map((_, i) => assets(st, i)), income: st.settlement });
+  st.history.push({ year: st.year, assets: st.players.map((_, i) => assets(st, i)), income: st.settlement, best });
   log(st, 'settle', { year: st.year, amts: st.settlement });
   st.mods = st.mods.filter((m) => m.year > st.year);
 }

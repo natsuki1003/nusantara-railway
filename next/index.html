@@ -29,6 +29,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #when{background:var(--green);color:#fff;border-radius:16px;box-shadow:0 4px 0 var(--green2),0 8px 14px rgba(20,60,60,.22);padding:5px 12px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;font-weight:800;line-height:1.1;white-space:nowrap}
 #when.flip{animation:flipM .7s cubic-bezier(.3,1.4,.5,1)}@keyframes flipM{0%{transform:perspective(300px) rotateX(-92deg);filter:brightness(1.7)}60%{transform:perspective(300px) rotateX(16deg)}100%{transform:none}}
 .gotc{display:flex;gap:10px;align-items:center}.gc{display:inline-flex;gap:6px;align-items:center}.gc .cpic{border-radius:5px;overflow:hidden}.spot{position:absolute;bottom:0;width:120px;height:120%;margin-left:-60px;background:linear-gradient(180deg,rgba(255,240,170,.55),rgba(255,240,170,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sway 2s infinite alternate}.spot.b{animation-delay:-1s;background:linear-gradient(180deg,rgba(255,150,190,.5),rgba(255,150,190,0))}@keyframes climb{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.overlay.result .box,.overlay.result>*{max-width:470px}.rs{display:flex;flex-direction:column;gap:8px}.cut.rtop{height:88px;border-radius:14px;flex:none}.rtitle{position:absolute;inset:0;display:grid;place-items:center}.rtitle span{background:var(--red);color:#fff;font-weight:900;font-size:25px;padding:7px 30px 9px;border:4px solid #fff;border-radius:14px;box-shadow:0 6px 0 rgba(120,30,20,.55),0 12px 20px rgba(80,30,0,.3);animation:pop .5s .1s both;letter-spacing:.04em}
+.cols{display:flex;gap:8px;align-items:flex-end;justify-content:center;padding:0 4px}.rcol{flex:1;max-width:120px;min-width:0;text-align:center}.rarea{position:relative;height:176px;border-bottom:4px solid var(--line)}.rin{position:absolute;inset:76px 0 0}.rbar{position:absolute;left:8%;right:8%;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,0) 40%,rgba(0,0,0,.16)),var(--c);border-radius:9px 9px 0 0;box-shadow:inset 0 5px 0 rgba(255,255,255,.4);transform-origin:50% 100%;animation:riseB .9s var(--d) cubic-bezier(.3,1.3,.5,1) both}.rbar b{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#4a3a14;border:2.5px solid #fff}@keyframes riseB{from{transform:scaleY(0)}}
+.rv{position:absolute;left:0;right:0;display:grid;place-items:center;animation:riseV .9s var(--d) cubic-bezier(.3,1.3,.5,1) both}.rv>div{position:relative;animation:hop .6s calc(var(--d) + .9s) 5}@keyframes riseV{from{bottom:0}}.rcrown{position:absolute;left:50%;top:-14px;margin-left:-17px;z-index:2;animation:drop .7s 1.5s cubic-bezier(.3,1.5,.6,1) both}.rnum{font-weight:900;font-size:14px;white-space:nowrap}.rname{font-weight:800;font-size:13px;padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrows{display:flex;flex-direction:column;gap:6px}.rrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;background:var(--soft,#f6efe2);border-left:7px solid var(--c);border-radius:12px;padding:7px 11px}.rl b:first-child{font-weight:900;margin-right:8px}.ri{text-align:right;margin-left:auto}.ri b{font-weight:900;font-size:16px;color:var(--blue);margin-left:5px}.rb{flex-basis:100%;display:flex;align-items:center;gap:7px;font-size:13px}.rb i{font-style:normal;font-size:11px;font-weight:800;background:#fbe6ae;border-radius:6px;padding:1px 6px;margin-right:6px}.rs>#mOk{position:sticky;bottom:0;box-shadow:0 6px 0 #a8301f,0 18px 0 14px #fffdf8;z-index:3;flex:none}.rs .scroll{display:block;overflow-y:auto}.rs .scroll>*{margin-bottom:8px}.rs svg.lc{display:block;width:100%!important;height:auto!important}.lc .ln{stroke-dasharray:1;animation:lnd 1.4s .5s ease-out both}@keyframes lnd{from{stroke-dashoffset:1}}
+#buyFx{position:fixed;z-index:11;left:50%;top:calc(118px + env(safe-area-inset-top));width:min(330px,88vw);margin-left:calc(min(330px,88vw)/-2);display:flex;align-items:center;gap:10px;background:#fffdf8;border:4px solid var(--c);border-radius:20px;box-shadow:0 12px 26px rgba(10,40,40,.4);padding:6px 14px 6px 8px;pointer-events:none;box-sizing:border-box}#buyFx[hidden]{display:none}#buyFx.go{animation:bfx 1.5s both}.bft{flex:1;min-width:0}.bft b{display:block;font-weight:900;font-size:15px;line-height:1.25}.bft span{font-size:12.5px;font-weight:800;color:var(--c)}#buyFx i{position:absolute;right:-8px;top:-20px;font-style:normal;font-weight:900;font-size:18px;color:#d9301f;border:4px solid #d9301f;border-radius:10px;padding:2px 9px;background:rgba(255,253,248,.94);transform:rotate(9deg);animation:stamp .35s .22s cubic-bezier(.3,1.5,.6,1) both;white-space:nowrap}@keyframes stamp{from{transform:rotate(-14deg) scale(3);opacity:0}}@keyframes bfx{0%{transform:translateY(-40px) scale(.7);opacity:0}12%,80%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:0}}
 #monthNote{position:absolute;left:8px;top:calc(100% + 8px);background:#fffdf8;color:var(--green2);font-weight:800;font-size:13px;border-radius:999px;padding:5px 14px;box-shadow:0 4px 12px rgba(10,40,40,.28);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}#monthNote.on{animation:mNote 3.4s ease both}@keyframes mNote{0%{opacity:0;transform:translateY(-8px)}12%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 #when b{font-size:21px;font-weight:900}#when span{font-size:11.5px;opacity:.92}
 #dest{flex:1;display:flex;align-items:center;gap:4px;padding:3px 10px 5px 6px;text-align:left;min-height:0}
@@ -104,7 +109,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #log div{border-bottom:1px dashed var(--line);padding:4px 0;font-size:13.5px}.tests div{font-size:12.5px;padding:2px 0}
 #setup{background:linear-gradient(#8fdccb,#3fa9b8)}#titleArt{display:block;width:100%;height:auto;margin:-6px 0 4px}
 .title{text-align:center;font-size:29px!important;color:var(--red);margin:0 0 2px!important;letter-spacing:.02em}.title span{display:block;font-size:14px;color:var(--green);font-weight:800}
-.pi{object-fit:contain;flex:none}.dirs .mid .pi{width:58px;height:44px}.hd .pi{width:74px;height:74px}.item .ic .pi{width:66px;height:50px}.item .ic.pic{width:50px;margin:-4px -3px -2px -5px}.item .ic.pic .pi{width:50px;height:43px}.lookbtn .pi{width:62px;height:46px}
+.pi{object-fit:contain;flex:none}.dirs .mid .pi{width:58px;height:44px}.hd .pi{width:74px;height:74px}.item .ic .pi{width:66px;height:50px}.item .ic.pic{width:50px;margin:-4px -3px -2px -5px}.item .ic.pic .pi{width:50px;height:45px}.lookbtn .pi{width:62px;height:46px}
 /* cut-in scenes */
 #stage{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(166px + env(safe-area-inset-bottom));width:min(560px,100%);padding:0 8px;pointer-events:none}
 .cut{position:relative;height:min(250px,36svh);border-radius:20px;border:5px solid #fffdf8;box-shadow:0 5px 0 var(--edge),0 14px 30px rgba(10,40,40,.4);overflow:hidden;animation:up .2s ease-out;background:linear-gradient(#8fdcee 0 58%,#8ccf6e 58%)}
@@ -194,7 +199,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </div></div>
 <div id="stage" hidden></div>
 <div id="coach" hidden><div id="spot"></div><div id="coachBox"></div></div>
-<div class="fx" id="diceFx" hidden></div><div class="fx" id="cutFx" hidden></div><div class="fx" id="turnFx" hidden></div>
+<div class="fx" id="diceFx" hidden></div><div class="fx" id="cutFx" hidden></div><div class="fx" id="turnFx" hidden></div><div id="buyFx" aria-hidden="true" hidden></div>
 <div class="overlay" id="modal" hidden><div class="dialog" id="modalBody"></div></div>
 <script>
 // ===== Nusantara map (generated by meshgen/gen_map4.py — do not edit by hand) =====
@@ -1455,9 +1460,10 @@ function monthEvent(st) {
 }
 
 function settleYear(st) {
+  const best = st.players.map((_, pi) => { let b = null; for (const [id, o] of Object.entries(st.owners)) if (o === pi) { const p = PROP[id], v = Math.round(p.price * p.rate / 100 * propMult(st, p)); if (!b || v > b[1]) b = [id, v]; } return b; }); // the property that earned the most
   st.settlement = st.players.map((_, pi) => { const amt = yearlyIncome(st, pi); st.players[pi].cash += amt; return amt; });
   st.settleSeq++;
-  st.history.push({ year: st.year, assets: st.players.map((_, i) => assets(st, i)), income: st.settlement });
+  st.history.push({ year: st.year, assets: st.players.map((_, i) => assets(st, i)), income: st.settlement, best });
   log(st, 'settle', { year: st.year, amts: st.settlement });
   st.mods = st.mods.filter((m) => m.year > st.year);
 }
@@ -1863,7 +1869,7 @@ const TX = {
       tCome: (p) => [TLV[p.lv], `${['トゥユル・ベイビー', 'トゥユル', 'トゥユル王'][p.lv]}が ${p.pl} に取りついた！`, '目的地から一番遠い人に、お金を盗む妖怪がやってきた…'],
       blocked: (p) => ['💂', `${p.to} のサトパム(警備員)が ${p.card} をふせいだ！`, `${p.pl} の攻撃は失敗`], siput: (p) => ['🐌', `${p.pl} のカタツムリカード！`, `${p.to} は2回のあいだサイコロ1個・出目半分`],
       tukar: (p) => ['🔁', `${p.pl} の入れかえカード！`, `${p.to} と居場所が入れかわった`],
-      local: (p) => [E.CITY[p._city].ic, `${p.city}にて`, p.text + `（${p.amt.startsWith('Rp -') ? '' : '+'}${p.amt}）`],
+      local: (p) => [E.CITY[p._city].ic, `${p.city}にて`, p.text + `（${/^[−-]/.test(p.amt) ? '' : '+'}${p.amt}）`],
       festMonth: (p) => ['🎉', '今月のお祭り', p.list + '　→ この街の物件は今年の利益1.5倍、今月ここに止まるとご祝儀'],
       festLand: (p) => ['🎊', `${p.city}は${p.fest}の真っ最中！`, `${p.pl} はお祭りでご祝儀 +${p.amt}`],
       season: (p) => ['🧺', '名産の季節', p.text],
@@ -1936,7 +1942,7 @@ const TX = {
       tCome: (p) => [TLV[p.lv], `${['Bayi Tuyul', 'Tuyul', 'Raja Tuyul'][p.lv]} ikut ${p.pl}!`, 'Makhluk pencuri uang datang ke pemain yang paling jauh…'],
       blocked: (p) => ['💂', `Satpam ${p.to} menangkis ${p.card}!`, `Serangan ${p.pl} gagal`], siput: (p) => ['🐌', `Kartu Siput ${p.pl}!`, `${p.to} 2 giliran cuma 1 dadu, angka dibagi dua`],
       tukar: (p) => ['🔁', `Kartu Tukar Tempat ${p.pl}!`, `Bertukar posisi dengan ${p.to}`],
-      local: (p) => [E.CITY[p._city].ic, `Di ${p.city}`, p.text + ` (${p.amt.startsWith('Rp -') ? '' : '+'}${p.amt})`],
+      local: (p) => [E.CITY[p._city].ic, `Di ${p.city}`, p.text + ` (${/^[−-]/.test(p.amt) ? '' : '+'}${p.amt})`],
       festMonth: (p) => ['🎉', 'Festival bulan ini', p.list + ' → properti kota ini untung 1,5x tahun ini, berhenti di sini bulan ini dapat angpau'],
       festLand: (p) => ['🎊', `${p.city} sedang ${p.fest}!`, `${p.pl} dapat saweran festival +${p.amt}`],
       season: (p) => ['🧺', 'Musim hasil bumi', p.text],
@@ -3140,6 +3146,63 @@ const PAINT = (() => {
   return { render, tag, tile };
 })();
 
+// ===== Rivers and lakes on the islands. River: from the hills past the towns to the sea; lake: the best free spot near its town =====
+const RIVERS = [ // [Japanese, Indonesian, width, towns from the source to the mouth, [dx, dy] on to the sea, start offset]
+  ['カプアス川', 'Sungai Kapuas', 30, 'sentarum sintang sanggau pontianak', [-1, 0.15], [260, -60]], ['マハカム川', 'Sungai Mahakam', 28, 'mahulu melak tenggarong samarinda', [1, 0.35], [-200, -60]], ['バリト川', 'Sungai Barito', 28, 'muarateweh amuntai banjarmasin', [-0.2, 1], [40, -300]], ['カハヤン川', 'Sungai Kahayan', 22, 'palangkaraya', [-0.1, 1], [60, -420]],
+  ['バタンハリ川', 'Sungai Batanghari', 24, 'bukit12 jambi', [1, -0.3], [-240, 60]], ['ムシ川', 'Sungai Musi', 28, 'lahat palembang', [0.9, -0.5], [-140, 40]], ['シアック川', 'Sungai Siak', 22, 'pekanbaru siak', [1, -0.4], [-240, 60]],
+  ['マンブラモ川', 'Sungai Mamberamo', 28, 'wamena mambramo', [-0.1, -1], [160, 60]], ['ディグル川', 'Sungai Digul', 26, 'dekai korowai mappi', [-0.6, 1], [120, -120]], ['マロ川', 'Sungai Maro', 20, 'merauke', [-0.8, 0.7], [60, -460]],
+  ['ブンガワン・ソロ川', 'Bengawan Solo', 22, 'wonogiri solo bojonegoro lamongan', [0.5, -1], [0, 120]], ['ブランタス川', 'Sungai Brantas', 18, 'malang kediri jombang sidoarjo', [1, 0.1], [60, 60]], ['チタルム川', 'Sungai Citarum', 18, 'bandung purwakarta karawang', [-0.1, -1], [60, 80]], ['スラユ川', 'Sungai Serayu', 18, 'wonosobo banjarnegara cilacap', [0, 1], [60, -60]], ['パル川', 'Sungai Palu', 18, 'palu', [0.05, -1], [30, 330]],
+];
+const LAKES = [['toba', 150, 'トバ湖', 'Danau Toba', 1], ['bukittinggi', 80, 'マニンジャウ湖', 'Danau Maninjau'], ['batusangkar', 86, 'シンカラック湖', 'Danau Singkarak'], ['kerinci', 74, 'クリンチ湖', 'Danau Kerinci'], ['ranau', 90, 'ラナウ湖', 'Danau Ranau'], ['takengon', 84, 'ラウト・タワール湖', 'Danau Laut Tawar'], ['sengkang', 86, 'テンペ湖', 'Danau Tempe'], ['sorowako', 90, 'マタノ湖', 'Danau Matano'], ['poso', 100, 'ポソ湖', 'Danau Poso'], ['tondano', 72, 'トンダノ湖', 'Danau Tondano'], ['gorontalo', 64, 'リンボト湖', 'Danau Limboto'], ['sentani', 92, 'スンタニ湖', 'Danau Sentani'], ['paniai', 92, 'パニアイ湖', 'Danau Paniai'], ['sentarum', 84, 'スンタルム湖', 'Danau Sentarum'], ['kintamani', 54, 'バトゥール湖', 'Danau Batur'], ['bedugul', 46, 'ブラタン湖', 'Danau Beratan'], ['ambarawa', 52, 'ラワ・プニン', 'Rawa Pening'], ['purwakarta', 58, 'ジャティルフール湖', 'Waduk Jatiluhur'], ['wonogiri', 54, 'ガジャ・ムンクル湖', 'Waduk Gajah Mungkur'], ['kelimutu', 46, 'クリムトゥ', 'Kelimutu']];
+function makeWater(P, isl, cities, nodes, landSeg) {
+  const at = (x, y) => isl.find((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts));
+  const rivers = []; for (const [ja, id, w, towns, dir, st] of RIVERS) {
+    const T = towns.split(' ').filter((c) => P[c]); if (!T.length) continue; const isle = at(...P[T[0]]); if (!isle) continue;
+    let k = [[P[T[0]][0] + st[0], P[T[0]][1] + st[1]], ...T.map((c, i) => { const s = rndAt(P[c][0], i + 3) > 0.5 ? 1 : -1; return [P[c][0] + s * 78, P[c][1] + (rndAt(P[c][1], 7) - 0.5) * 60]; })]; const last = k[k.length - 1]; for (let i = 1; i <= 6; i++) k.push([last[0] + dir[0] * i * 170, last[1] + dir[1] * i * 170]);
+    // more points with a bend in each stretch, then a smooth curve through them
+    const q = []; for (let i = 0; i < k.length - 1; i++) { const [a, b] = [k[i], k[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / 150)); for (let j = 0; j < n; j++) { const t = j / n, h = j ? (rndAt(a[0] + j * 31, a[1] + w) - 0.5) * 110 : 0; q.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / d * h, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / d * h]); } }
+    const o = []; for (let i = 0; i < q.length - 1; i++) { const p0 = q[Math.max(0, i - 1)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(q.length - 1, i + 2)]; for (let t = 0; t < 1; t += 0.125) { const f = (j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t ** 3); o.push([f(0), f(1)]); } }
+    const bx = [Math.min(...o.map((p) => p[0])) - 130, Math.min(...o.map((p) => p[1])) - 130, Math.max(...o.map((p) => p[0])) + 130, Math.max(...o.map((p) => p[1])) + 130], near = nodes.filter((c) => c[0] > bx[0] && c[0] < bx[2] && c[1] > bx[1] && c[1] < bx[3]);
+    for (let r = 0; r < 14; r++) { for (const p of o) for (const c of near) { const dx = p[0] - c[0], dy = (p[1] - c[1]) * 1.15, d = Math.hypot(dx, dy) || 1, m = c[2] + w * 0.7; if (d < m) { p[0] += dx / d * (m - d) * 0.6; p[1] += dy / d * (m - d) * 0.6; } } for (let i = 1; i < o.length - 1; i++) { o[i][0] = o[i][0] * 0.5 + (o[i - 1][0] + o[i + 1][0]) * 0.25; o[i][1] = o[i][1] * 0.5 + (o[i - 1][1] + o[i + 1][1]) * 0.25; } }
+    let s = 0; while (s < o.length && !inside(o[s][0], o[s][1], isle.pts)) s++; let e = s; while (e < o.length && inside(o[e][0], o[e][1], isle.pts)) e++; if (e - s < 8) continue; const pts = o.slice(s, Math.min(o.length, e + 1)); if (e >= o.length) pts.length = Math.max(8, pts.length);
+    rivers.push({ ja, id, w, pts, sea: e < o.length && pts.length > 2 ? (() => { const a = pts[pts.length - 3], b = pts[pts.length - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / d * 17, b[1] + (b[1] - a[1]) / d * 17]; })() : null, box: [Math.min(...pts.map((p) => p[0])) - 60, Math.min(...pts.map((p) => p[1])) - 60, Math.max(...pts.map((p) => p[0])) + 60, Math.max(...pts.map((p) => p[1])) + 60] });
+  }
+  const nearSeg = (x, y, R) => { let m = R; for (const s of landSeg) { if (Math.min(s.a[0], s.b[0]) > x + R || Math.max(s.a[0], s.b[0]) < x - R || Math.min(s.a[1], s.b[1]) > y + R || Math.max(s.a[1], s.b[1]) < y - R) continue; const vx = s.b[0] - s.a[0], vy = s.b[1] - s.a[1], t = Math.max(0, Math.min(1, ((x - s.a[0]) * vx + (y - s.a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(x - s.a[0] - vx * t, (y - s.a[1] - vy * t) * 1.45)); } return m; };
+  const lakes = []; for (const [c, max, ja, id, big] of LAKES) { if (!P[c]) continue; let best = null; const near = nodes.filter((o) => Math.abs(o[0] - P[c][0]) < 560 && Math.abs(o[1] - P[c][1]) < 560); for (let a = 0; a < 24; a++) for (let r = 90; r <= 330; r += 20) { const x = P[c][0] + Math.cos(a * Math.PI / 12) * r, y = P[c][1] + Math.sin(a * Math.PI / 12) * r; const L = at(x, y); if (!L) continue; let m = nearSeg(x, y, max + 24) - 20; for (const o of near) m = Math.min(m, Math.hypot(o[0] - x, (o[1] - y) * 1.4) - o[2] - 4); if (m < 30) continue; for (const t of [0, 1, 2, 3, 4, 5, 6, 7]) { const q = t * Math.PI / 4; while (m > 26 && !inside(x + Math.cos(q) * (m + 26), y + Math.sin(q) * (m * 0.62 + 26), L.pts)) m -= 6; } for (const o of lakes) if (Math.hypot(o.x - x, o.y - y) < o.r + m + 30) m = 0; const sc = Math.min(m, max) - r * 0.2; if (m > 30 && (!best || sc > best.sc)) best = { sc, x, y, r: Math.min(m, max) }; }
+    if (!best) continue; const pts = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, k = 0.86 + rndAt(best.x + i, best.y) * 0.24; return [best.x + Math.cos(a) * best.r * k, best.y + Math.sin(a) * best.r * 0.62 * k]; }); lakes.push({ c, ja, id, big, x: best.x, y: best.y, r: best.r, pts, path: smoothPath(pts), box: [best.x - best.r - 30, best.y - best.r - 30, best.x + best.r + 30, best.y + best.r + 30] }); }
+  // where a track crosses a river there is a bridge
+  const bridges = []; for (const r of rivers) for (const s of landSeg) { if (Math.max(s.a[0], s.b[0]) < r.box[0] || Math.min(s.a[0], s.b[0]) > r.box[2] || Math.max(s.a[1], s.b[1]) < r.box[1] || Math.min(s.a[1], s.b[1]) > r.box[3]) continue; for (let i = 1; i < r.pts.length; i++) { const [p, q] = [r.pts[i - 1], r.pts[i]], d = (q[0] - p[0]) * (s.b[1] - s.a[1]) - (q[1] - p[1]) * (s.b[0] - s.a[0]); if (Math.abs(d) < 1e-6) continue; const t = ((s.a[0] - p[0]) * (s.b[1] - s.a[1]) - (s.a[1] - p[1]) * (s.b[0] - s.a[0])) / d, u = ((s.a[0] - p[0]) * (q[1] - p[1]) - (s.a[1] - p[1]) * (q[0] - p[0])) / d; if (t < 0 || t > 1 || u < 0 || u > 1) continue; const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), ux = (s.b[0] - s.a[0]) / L, uy = (s.b[1] - s.a[1]) / L, sn = Math.max(0.45, Math.abs(d) / (L * Math.hypot(q[0] - p[0], q[1] - p[1]))), h = Math.min(L * Math.min(1, 1), r.w * 0.5 / sn + 11), x = s.a[0] + (s.b[0] - s.a[0]) * u, y = s.a[1] + (s.b[1] - s.a[1]) * u, h1 = Math.min(h, u * L), h2 = Math.min(h, (1 - u) * L); bridges.push([x - ux * h1, y - uy * h1, x + ux * h2, y + uy * h2, ux, uy]); } }
+  const wet = (x, y, m) => { for (const r of rivers) if (x > r.box[0] - m && x < r.box[2] + m && y > r.box[1] - m && y < r.box[3] + m) for (const p of r.pts) if (Math.hypot(p[0] - x, p[1] - y) < r.w * 0.5 + m) return true; for (const l of lakes) if (((x - l.x) / (l.r * 1.12 + m)) ** 2 + ((y - l.y) / (l.r * 0.7 + m)) ** 2 < 1) return true; return false; };
+  return { rivers, lakes, bridges, wet };
+}
+const inBox = (b, V) => b[0] < V[2] && b[2] > V[0] && b[1] < V[3] && b[3] > V[1];
+function trace(g, r, dy = 0) { g.beginPath(); r.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1] + dy) : g.moveTo(p[0], p[1] + dy))); }
+function taper(g, r, w0, w1, dy = 0) { // narrow at the source, wide at the sea
+  const n = r.pts.length, step = Math.max(4, Math.floor(n / 9)); for (let i = 0; i < n - 1; i += step) { g.lineWidth = w0 + (w1 - w0) * Math.min(1, (i + step / 2) / n * 1.5); g.lineCap = r.sea && i + step >= n - 1 ? 'butt' : 'round'; g.beginPath(); for (let j = i; j <= Math.min(n - 1, i + step); j++) g.lineTo(r.pts[j][0], r.pts[j][1] + dy); g.stroke(); }
+}
+function paintWater(g, W, V, z, sc) {
+  const far = z < 0.5, k = far ? Math.max(1, 0.34 / z) : 1; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const R = W.rivers.filter((r) => inBox(r.box, V)), Q = W.lakes.filter((l) => inBox(l.box, V)), a = '#6cc7d6', b = '#8fdbe2';
+  if (!far) { g.strokeStyle = '#a7834f'; for (const r of R) taper(g, r, r.w * 0.4 + 9, r.w + 12, -2); g.strokeStyle = '#e9d6a2'; for (const r of R) taper(g, r, r.w * 0.4 + 7, r.w + 9); g.lineWidth = 12; g.strokeStyle = '#a7834f'; for (const l of Q) { g.save(); g.translate(0, -2); g.stroke(l.path); g.restore(); } g.lineWidth = 10; g.strokeStyle = '#e9d6a2'; for (const l of Q) g.stroke(l.path); }
+  g.strokeStyle = a; for (const r of R) taper(g, r, r.w * 0.4 * k, r.w * k); for (const l of Q) { g.fillStyle = a; g.fill(l.path); if (far) { g.lineWidth = 10 * k; g.stroke(l.path); } }
+  if (!far) { g.strokeStyle = b; for (const r of R) taper(g, r, r.w * 0.16, r.w * 0.5, 1); for (const l of Q) { g.save(); g.clip(l.path); g.fillStyle = '#4fb0c6'; g.beginPath(); g.ellipse(l.x, l.y - l.r * 0.5, l.r * 1.1, l.r * 0.42, 0, 0, 7); g.fill(); g.fillStyle = b; g.beginPath(); g.ellipse(l.x - l.r * 0.12, l.y + l.r * 0.12, l.r * 0.66, l.r * 0.3, 0, 0, 7); g.fill(); g.restore(); if (l.big) { g.fillStyle = '#e9d6a2'; g.beginPath(); g.ellipse(l.x + l.r * 0.12, l.y + 2, l.r * 0.36, l.r * 0.19, -0.15, 0, 7); g.fill(); g.fillStyle = '#77bb5e'; g.beginPath(); g.ellipse(l.x + l.r * 0.12, l.y - 1, l.r * 0.32, l.r * 0.155, -0.15, 0, 7); g.fill(); } } }
+  // the mouth opens into the sea
+  g.lineCap = 'round'; for (const r of R) if (r.sea) { const e = r.pts[r.pts.length - 1], p = r.pts[Math.max(0, r.pts.length - 3)]; g.strokeStyle = a; g.lineWidth = (r.w - 2) * k; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(e[0], e[1]); g.lineTo(e[0] + (r.sea[0] - e[0]) * 0.3, e[1] + (r.sea[1] - e[1]) * 0.3); g.stroke(); if (!far) { g.strokeStyle = b; g.lineWidth = r.w * 0.5; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(r.sea[0], r.sea[1]); g.stroke(); } }
+  if (!far) { // names on the water
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const tag = (t, x, y, r, fs) => { g.save(); g.translate(x, y); g.rotate(r); g.font = `italic 800 ${fs}px "M PLUS Rounded 1c",sans-serif`; g.strokeStyle = 'rgba(38,120,150,.75)'; g.lineWidth = 3.4; g.strokeText(t, 0, 0); g.fillStyle = '#fff'; g.fillText(t, 0, 0); g.restore(); };
+    for (const l of Q) tag(lang === 'id' ? l.id : l.ja, l.x, l.y + (l.big ? l.r * 0.4 : l.r * 0.12), 0, Math.min(13, l.r / 5));
+    for (const r of R) { if (r.w < 20) continue; const n = r.pts.length, step = 40; for (let s = 14; s < n - 8; s += step) { let b = null; for (let i = s; i < Math.min(n - 6, s + step - 8); i++) { const p = r.pts[i - 5], q = r.pts[i + 5], c = r.pts[i], a = Math.atan2(q[1] - p[1], q[0] - p[0]), bend = Math.hypot(c[0] - (p[0] + q[0]) / 2, c[1] - (p[1] + q[1]) / 2), br = Math.min(200, ...W.bridges.map((v) => Math.hypot((v[0] + v[2]) / 2 - c[0], (v[1] + v[3]) / 2 - c[1]))), sc = bend * 4 - br * 0.5 + Math.abs(Math.sin(a)) * 30; if (!b || sc < b.sc) b = { sc, c, a: Math.abs(a) > Math.PI / 2 ? a + Math.PI : a, br }; } if (b && b.br > 62) tag(lang === 'id' ? r.id : r.ja, b.c[0], b.c[1], b.a, 11.5); } }
+  }
+  g.restore();
+}
+function paintBridges(g, W, V) {
+  g.save(); g.lineCap = 'butt'; for (const [x1, y1, x2, y2, ux, uy] of W.bridges) { if (x1 < V[0] - 60 || x1 > V[2] + 60 || y1 < V[1] - 60 || y1 > V[3] + 60) continue;
+    const ln = (w, c, dy) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1 + dy); g.lineTo(x2, y2 + dy); g.stroke(); }; ln(25, 'rgba(20,70,90,.25)', 10); ln(25, '#8b7f70', 6); ln(25, '#c9bca6', 1); g.strokeStyle = '#efe6d4'; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x1 - uy * 11.5 * s, y1 + ux * 11.5 * s); g.lineTo(x2 - uy * 11.5 * s, y2 + ux * 11.5 * s); g.stroke(); } } g.restore();
+}
+function flowWater(g, W, V, now) { // light running downstream, rings on the lakes
+  g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.2; for (const r of W.rivers) if (inBox(r.box, V)) for (const [o, d, sp] of [[-0.2, [13, 84], 26], [0.18, [8, 120], 34]]) { g.setLineDash(d); g.lineDashOffset = -(now / 1000 * sp) % (d[0] + d[1]); g.save(); g.translate(r.w * o, r.w * o * 0.6); trace(g, r); g.stroke(); g.restore(); } g.setLineDash([]);
+  for (const l of W.lakes) if (inBox(l.box, V)) for (let i = 0; i < 4; i++) { const t = (now / 4200 + i / 4) % 1, n = Math.floor(now / 4200 + i / 4), x = l.x + (rndAt(n + i, l.x) - 0.5) * l.r * 1.2, y = l.y + (rndAt(n, l.y + i) - 0.5) * l.r * 0.6; g.globalAlpha = Math.sin(t * Math.PI) * 0.85; g.beginPath(); g.moveTo(x - 7, y); g.quadraticCurveTo(x - 3.5, y - 3, x, y); g.quadraticCurveTo(x + 3.5, y + 3, x + 7, y); g.stroke(); } g.restore();
+}
 // ===== Map view: draws the board on a canvas (camera, sprites, moving trains) =====
 // World units: board x*1.3, y*1.14 (slightly tilted). cam = centre of the view + zoom.
 const WX = 1.3, WY = 1.14;
@@ -3196,12 +3259,13 @@ function world() {
   const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P));
   const tg = {}, tk = (x, y) => Math.floor(x / 120) + ',' + Math.floor(y / 120), take = (q) => (tg[tk(q[0], q[1])] = tg[tk(q[0], q[1])] || []).push(q); taken.forEach(take);
   const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
+  const water = makeWater(P, isl, B.cities, Object.keys(P).filter((id) => !B.nodes[id].air).map((id) => [P[id][0], P[id][1], B.nodes[id].type === 'city' ? 46 : 30]).concat(Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1] - 8, 44])), landSeg);
   const decor = [];
   // local goods around every station
   B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
     for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
-      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
+      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || water.wet(x, y - 4, 30) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
   for (const L of isl) {
     const tn = L.k.startsWith('tiny');
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
@@ -3212,7 +3276,7 @@ function world() {
       if (L.lush) k = r < 0.6 ? 'tree' : r < 0.86 ? 'pine' : r < 0.96 ? 'tree2' : null;
       if (r > 0.93 && !L.lush && !L.dry && free(X, Y, 62)) k = 'paddy'; else if (r > 0.965 && free(X, Y, 66)) k = rndAt(x, 9) > 0.5 ? 'mt' : 'volcano';
       if (tn) k = k && !/paddy|mt|volcano|pine|rock/.test(k) ? (r < 0.4 ? 'palm' : 'tree2') : null;
-      if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
+      if (k && !water.wet(X, Y - 4, k === 'paddy' || k === 'mt' || k === 'volcano' ? 52 : 15) && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
   { // the open sea: islets and reefs, away from the lanes
@@ -3220,7 +3284,7 @@ function world() {
     for (let y = Y0 - 60; y < Y1 + 100; y += 290) for (let x = X0 - 60; x < X1 + 60; x += 330) { const r = rndAt(x, y + 2); if (r > 0.62) continue; const X = x + rndAt(y, x) * 260, Y = y + rndAt(x + 1, y) * 220; if (!free(X, Y, 74) || !clear(X, Y, 80) || isl.some((L) => X > L.box[0] - 70 && X < L.box[2] + 70 && Y > L.box[1] - 60 && Y < L.box[3] + 60 && [[-110, 0], [110, 0], [0, -90], [0, 90], [0, 0], [-80, 60], [80, -60], [80, 60], [-80, -60]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) continue; decor.push({ k: r < 0.13 ? 'islet1' : r < 0.22 ? 'islet2' : r < 0.29 ? 'islet3' : 'reef', x: X, y: Y, z: -1, s: 0.85 + r * 0.7 }); }
   }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
-  return (W3 = { B, P, seaN, spot, isl, seg, decor, all });
+  return (W3 = { B, P, seaN, spot, isl, seg, decor, all, water });
 }
 const wpos = (id) => world().P[id];
 
@@ -3283,11 +3347,13 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   for (const L of isl) { g.fillStyle = landCol(L); g.fill(L.path); if (!far) { g.fillStyle = pat('grass'); g.fill(L.path); } }
   if (!far) { g.save(); for (const [lw, c] of [[34, 'rgba(255,240,170,.16)'], [20, 'rgba(255,236,170,.35)']]) { g.strokeStyle = c; g.lineWidth = lw; for (const L of isl) { g.save(); g.clip(L.path); g.stroke(L.path); g.restore(); } } g.restore(); }
   g.strokeStyle = '#d9b87a'; g.lineWidth = 11; for (const L of isl) g.stroke(L.path); g.strokeStyle = '#f6e2b0'; g.lineWidth = 8; for (const L of isl) g.stroke(L.path);
+  paintWater(g, w.water, [x0, y0, x1, y1], z, sc);
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
   if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? Math.max(26, 1.7 / z) : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? Math.max(10, 0.6 / z) : 6; line(land); }
   else {
+    paintBridges(g, w.water, [x0, y0, x1, y1]);
     g.strokeStyle = 'rgba(31,77,58,.2)'; g.lineWidth = 17; line(land, 7); g.strokeStyle = '#a58d73'; g.lineWidth = 16; line(land, 4); g.strokeStyle = '#e4d5bf'; line(land);
     g.lineCap = 'butt'; g.strokeStyle = '#a5764e'; g.lineWidth = 11; g.setLineDash([3.5, 5.5]); line(land); g.setLineDash([]);
     g.strokeStyle = '#66747c'; g.lineWidth = 1.9; g.beginPath(); for (const s of land) { const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l = Math.hypot(dx, dy), nx = -dy / l * 3.3, ny = dx / l * 3.3; for (const q of [1, -1]) { g.moveTo(s.a[0] + nx * q, s.a[1] + ny * q - 1); g.lineTo(s.b[0] + nx * q, s.b[1] + ny * q - 1); } } g.stroke(); g.lineCap = 'round';
@@ -3329,7 +3395,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy, lv]) => { if (z < 0.035 ? !lv : lv === 2) return; const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
 }
 const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
-function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
+function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
 function ensureStill(now) {
   const s = still, vw = view.w / cam.z, vh = view.h / cam.z, key = stillKey(), aim = camTo ? camTo.to : cam;
   const covers = s.c && s.k0 === view.dpr && s.x - s.W / 2 / s.z <= cam.x - vw / 2 + 0.5 && s.x + s.W / 2 / s.z >= cam.x + vw / 2 - 0.5 && s.y - s.H / 2 / s.z <= cam.y - vh / 2 + 0.5 && s.y + s.H / 2 / s.z >= cam.y + vh / 2 - 0.5;
@@ -3437,6 +3503,7 @@ const LSPR = {
 };
 function lifeUnder(g, now, V) { // things on the water and the ground: below the trains
   if (reduced()) return; const W = lifeWorld(), z = cam.z, [x0, y0, x1, y1] = V, hit = (b) => b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
+  flowWater(g, world().water, V, now);
   for (const b of W.boats) if (hit(b.box)) { const p = along(b, now), x = p.x + p.nx * b.off, y = p.y + p.ny * b.off * 0.7; if (!see(x, y)) continue; const bob = Math.sin(now / 460 + b.ph * 9) * 1.4;
     g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(x - p.ux * 12, y - p.uy * 12 + 5); g.quadraticCurveTo(x - p.ux * 28 + s * p.nx * 4, y - p.uy * 28 + s * p.ny * 4 + 6, x - p.ux * 46 + s * p.nx * 11, y - p.uy * 46 + s * p.ny * 9 + 6); } g.stroke(); flipPut(g, LSPR[b.kind](), x, y + bob, 1, p.left); }
   // dolphins jump out of the sea in an arc, whales blow
@@ -3498,14 +3565,14 @@ function lifeSeason(g, now, V) {
         g.save(); g.translate(kx, ky); g.rotate(tilt); g.fillStyle = c; g.beginPath(); g.moveTo(0, -19); g.lineTo(15, -2); g.lineTo(0, 17); g.lineTo(-15, -2); g.fill(); g.fillStyle = c2; g.beginPath(); g.moveTo(0, -19); g.lineTo(15, -2); g.lineTo(0, -2); g.fill(); g.beginPath(); g.moveTo(0, 17); g.lineTo(-15, -2); g.lineTo(0, -2); g.fill(); g.restore(); } }
   }
   const cell = 420; for (let cx = Math.floor(x0 / cell); cx <= Math.floor(x1 / cell); cx++) for (let cy = Math.floor(y0 / cell); cy <= Math.floor(y1 / cell); cy++) {
-    const r = rndAt(cx + 41, cy + 7), bx = (cx + 0.2 + r * 0.6) * cell, by = (cy + 0.2 + rndAt(cx, cy + 90) * 0.6) * cell, land = w.isl.some((L) => bx > L.box[0] && bx < L.box[2] && by > L.box[1] && by < L.box[3] && onLand(L, bx, by));
+    const r = rndAt(cx + 41, cy + 7), bx = (cx + 0.2 + r * 0.6) * cell, by = (cy + 0.2 + rndAt(cx, cy + 90) * 0.6) * cell, land = isLand(bx, by);
     if (wet) for (let i = 0; i < 4; i++) { const t = (T * 0.9 + i * 0.27 + r) % 1, n = Math.floor(T * 0.9 + i * 0.27 + r), u = cx * cell + rndAt(n + cx, i + cy) * cell, v = cy * cell + rndAt(n + cy, i + cx + 50) * cell; g.globalAlpha = (1 - t) * 0.55; g.strokeStyle = '#eafcff'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(u, v, 3 + t * 13, 1.6 + t * 6.5, 0, 0, 7); g.stroke(); }
     else if (land) { if (r < 0.62) { const k = r * 40, px = bx + Math.sin(T * 0.5 + k) * 46 + Math.sin(T * 1.7 + k) * 13, py = by + Math.cos(T * 0.4 + k * 2) * 28 - Math.abs(Math.sin(T * 2.3 + k)) * 9, f = 0.25 + Math.abs(Math.sin(T * 11 + k)) * 0.75, c = ['#ffd23f', '#6fb7ff', '#ff9a4a', '#fff'][Math.floor(r * 60) % 4]; g.fillStyle = 'rgba(31,77,58,.18)'; g.beginPath(); g.ellipse(px, py + 22, 5, 2, 0, 0, 7); g.fill(); g.fillStyle = c; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(px + s * 4.4 * f, py - 2, 4.6 * f, 5.2, s * 0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(px + s * 3.4 * f, py + 4, 3.2 * f, 3.6, -s * 0.4, 0, 7); g.fill(); } g.fillStyle = '#33302c'; g.fillRect(px - 0.8, py - 5, 1.6, 10); } }
-    else for (let i = 0; i < 3; i++) { const t = (T * 0.45 + i / 3 + r) % 1, n = Math.floor(T * 0.45 + i / 3 + r), u = cx * cell + rndAt(n + cx * 3, i + cy) * cell, v = cy * cell + rndAt(n + cy * 3, i + cx + 20) * cell; if (w.isl.some((L) => u > L.box[0] && u < L.box[2] && v > L.box[1] && v < L.box[3] && onLand(L, u, v))) continue; g.globalAlpha = Math.sin(t * Math.PI) * 0.8; g.fillStyle = '#fff'; star4(g, u, v, 5.5); }
+    else for (let i = 0; i < 3; i++) { const t = (T * 0.45 + i / 3 + r) % 1, n = Math.floor(T * 0.45 + i / 3 + r), u = cx * cell + rndAt(n + cx * 3, i + cy) * cell, v = cy * cell + rndAt(n + cy * 3, i + cx + 20) * cell; if (isLand(u, v)) continue; g.globalAlpha = Math.sin(t * Math.PI) * 0.8; g.fillStyle = '#fff'; star4(g, u, v, 5.5); }
     g.globalAlpha = 1; }
 }
 let KYv = 0; const KY = () => (KYv = KYv || world().P.anyer[1] - 260);
-const onLand = (L, x, y) => inside(x, y, L.pts);
+const LANDC = new Map(), isLand = (x, y) => { const k = Math.round(x) * 100003 + Math.round(y); let v = LANDC.get(k); if (v === undefined) { if (LANDC.size > 4000) LANDC.clear(); v = world().isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts)); LANDC.set(k, v); } return v; };
 // light over the whole picture: warm sun rays in the dry months, a cool veil in the rain
 function skyLight(g, now) {
   if (reduced() || !S || S.phase === 'over') return; const wet = E.isRainy(S.month), W = view.w, H = view.h;
@@ -3626,6 +3693,8 @@ const clouds = (k) => Array.from({ length: CLD[k] || 0 }, (_, i) => `<i class="c
 // the 28 things that can happen on a "?" square, each with its own picture. m = the player's vehicle
 const crowd = (n, y = 6, w = 46) => many(n, (i, a) => { const G = E.PEOPLE[Math.floor(a * E.PEOPLE.length)]; return spr(Art.folk(G.lk, i % 2), '-46 -142 92 152', w, 8 + i * 84 / Math.max(1, n - 1), y + (i % 2) * 3, `hop .5s ${(i * 0.09).toFixed(2)}s infinite`); });
 const gd = (k, x, y, w, a = '', s = '') => gsp(Art.goods[k] ? k : 'noodle', x, y, w, a, s), ani = (k, x, y, w, a = '', s = '') => spr(Art._.ANIMAL[k](), '-54 -80 108 92', w, x, y, a, s), art = (f, b, x, y, w, a = '', s = '') => spr(f, b, w, x, y, a, s);
+// people of the place dance at its festival
+const festFolk = (c, one) => { const g = E.PEOPLE_AT[c]; if (g === undefined) return (one ? '' : gsp('dancer', 18, 10, 92, 'hop .5s infinite')) + gsp('drum', 82, 10, 84, 'hop .5s .25s infinite'); const K = E.PEOPLE[g].lk, f = (w, x, d) => spr(Art.folk(K, w), '-46 -142 92 152', 94, x, 5, `wavy .8s ${d}s infinite`); return one ? f(1, 84, 0) : f(0, 15, 0) + f(1, 85, 0.2) + spr(Art.propArt(K[7]), '-46 -70 92 78', 56, 30, 3, 'hop .5s infinite'); };
 const EVSC = [
   (m) => ['day', ssp('malang', 62, 10, 170, 'pop .5s both') + m(20, 'hop .45s infinite') + pr('cup', 88, 6, 60, 'pop .4s .4s both') + coinRain(10)],
   (m) => ['day', '<div class="road"></div>' + ['#3f7fe0', '#2f9f5f', '#e2503f'].map((c, i) => spr(Art.vehicle(i === 1 ? 'bajaj' : 'angkot', c), '-46 -52 92 70', 88, 34 + i * 27, 12, `shake .16s ${i * 0.05}s infinite`)).join('') + m(8, 'shake .16s infinite') + pr('anger', 62, 56, 56, 'twinkle .7s infinite') + coinFly(10, -4, 5)],
@@ -3683,8 +3752,8 @@ const SC = {
   nekat: (e) => [e.p.win ? 'fest' : 'night', diceRow(e.p.dice, 36, 84) + (e.p.win ? confetti() + coinRain() : '')], barter: (e) => ['day', RAIL + vsp(e.p.pl, 22, 12, 100, 'hop .4s 4') + vsp(e.p.to, 78, 12, 100, 'shake .15s 8') + csp(e.p.card || 'ojek', 78, 42, 60, 'swapL 1.200s .2s both')], pajak: (e) => ['day', RAIL + vsp(e.p.to, 24, 12, 100, 'shake .16s infinite') + coinFly(26, 74) + vsp(e.p.pl, 78, 12, 100, 'hop .5s infinite')], arisan: (e) => ['day', RAIL + vsp(e.p.pl, 50, 12, 110, 'hop .5s infinite') + coinFly(10, 46, 8) + coinFly(90, 54, 8)], rent: (e) => ['day', ssp(e.p.city, 50, 20, 120) + vsp(e.p.pl, 20, 8, 96, 'shake .2s infinite') + coinFly(22, 76, 10) + vsp(e.p.to, 80, 8, 96, 'hop .5s infinite')],
   akuisisi: (e) => ['day', vsp(e.p.pl, 20, 12, 100, 'hop .4s 4') + vsp(e.p.to, 80, 12, 100, 'shake .15s 8') + hs(76, 34, 84, 'swapL 1.300s .2s both')], blocked: (e) => ['day', vsp(e.p.to, 34, 12, 110, 'hop .4s 3') + spr(Art.satpam(), '-26 -80 60 90', 104, 64, 6, 'hop .6s 3') + pr('shield', 80, 42, 62, 'twinkle .8s infinite')], jamu: (e) => ['day', vsp(e.p.pl, 22, 12, 100, 'hop .4s 4') + pr('jamuCup', 30, 46, 60) + tsp(S.tuyul.level, 32, 12, 100, 'swapR 1.300s .2s both') + vsp(e.p.to, 82, 12, 100)],
   prize: (e) => [e.p.v < 3 ? 'fest' : 'day', `<div class="gara"><div style="animation:turn 1.600s ease-in-out both"><svg viewBox="-60 -60 120 120" width="150"><polygon points="-22,-52 22,-52 52,-22 52,22 22,52 -22,52 -52,22 -52,-22" fill="#e2503f" stroke="#8f2417" stroke-width="5"/><polygon points="-13,-31 13,-31 31,-13 31,13 13,31 -13,31 -31,13 -31,-13" fill="#fff3c8"/><text y="12" text-anchor="middle" font-size="32" font-weight="900" fill="#e2503f">?</text></svg></div></div>` + `<i class="ballp" style="background:${['linear-gradient(135deg,#ffe27a,#f0862c)', '#e2503f', '#3f7fe0', '#3fb08c', '#fff'][e.p.v]}"></i>` + (e.p.v < 3 ? `<div class="late">${confetti(24)}</div>` : '')],
-  event: (e) => { const f = EVSC[e.p.ev], m = (x, an) => vsp(e.p.pl, x, 10, 96, an); return f ? f(m) : ['day', RAIL + vsp(e.p.pl, 50, 14, 128, 'hop .45s infinite') + coinRain(14)]; }, local: (e) => ['day', ssp(e.p.city, 62, 12, 150, 'pop .5s both') + vsp(e.p.pl, 24, 12, 96, e.p.amt >= 0 ? 'hop .45s infinite' : 'shake .2s infinite') + (e.p.amt >= 0 ? coinRain(10) : coinFly(26, 2, 6))],
-  festMonth: (e) => ['festn', fire(18, 18, '#ffd23f') + fire(82, 16, '#8fdcee', 0.5) + fire(52, 10, '#ff9ab0', 1) + ssp(e.p.city, 50, 12, 150, 'pop .6s both') + gsp('dancer', 18, 10, 92, 'hop .5s infinite') + gsp('drum', 82, 10, 84, 'hop .5s .25s infinite') + '<div class="lan"></div>'], festLand: (e) => ['festn', fire(24, 18, '#ffd23f') + fire(76, 16, '#ff9ab0', 0.6) + ssp(e.p.city, 64, 12, 140) + vsp(e.p.pl, 26, 12, 104, 'hop .45s infinite') + coinRain(10) + '<div class="lan"></div>'],
+  event: (e) => { const f = EVSC[e.p.ev], m = (x, an) => vsp(e.p.pl, x, 10, 96, an); return f ? f(m) : ['day', RAIL + vsp(e.p.pl, 50, 14, 128, 'hop .45s infinite') + coinRain(14)]; }, local: (e) => { const g = E.PEOPLE_AT[e.p.city], K = g === undefined ? null : E.PEOPLE[g], gd2 = Art.goodsAt[e.p.city] || [], up = e.p.amt >= 0; return ['day', ssp(e.p.city, 54, 14, 156, 'pop .5s both') + (gd2[0] ? gsp(gd2[0], K ? 38 : 80, 5, 78, `pop .4s .3s both,hop .7s .8s ${up ? 'infinite' : 2}`) : '') + (K ? spr(Art.folk(K.lk, S.seq % 2), '-46 -142 92 152', 92, 84, 4, `inR .5s .2s ease-out both,${up ? 'wavy 1s .8s infinite' : 'shake .2s .8s 6'}`) : gd2[1] ? gsp(gd2[1], 92, 12, 62, 'pop .4s .45s both') : '') + vsp(e.p.pl, 16, 10, 94, up ? 'drive .7s ease-out both,hop .45s .7s infinite' : 'shake .2s infinite') + (up ? coinRain(10) : coinFly(18, -6, 6))]; },
+  festMonth: (e) => ['festn', fire(18, 18, '#ffd23f') + fire(82, 16, '#8fdcee', 0.5) + fire(52, 10, '#ff9ab0', 1) + ssp(e.p.city, 50, 12, 150, 'pop .6s both') + festFolk(e.p.city) + '<div class="lan"></div>'], festLand: (e) => ['festn', fire(24, 18, '#ffd23f') + fire(76, 16, '#ff9ab0', 0.6) + ssp(e.p.city, 52, 12, 140) + festFolk(e.p.city, 1) + vsp(e.p.pl, 18, 10, 96, 'hop .45s infinite') + coinRain(10) + '<div class="lan"></div>'],
   month: (e) => (MONTHSC[e.p.ev] ? MONTHSC[e.p.ev](e.p) : ['day', RAIL + S.players.map((_, i) => vsp(i, 18 + i * 64 / Math.max(1, S.players.length - 1), 12, 90, e.p.amt >= 0 ? 'hop .5s infinite' : 'shake .18s infinite')).join('') + (e.p.amt >= 0 ? coinRain(18) : many(3, (i) => coinFly(20 + i * 30, 20 + i * 30, 4)))]),
   rainy: () => ['rain', RAINS + spr(Art.smoke(0, 0, 2, '#dfe8ec'), '-14 -46 60 60', 150, 26, 56, 'sway 2s infinite alternate') + spr(Art.smoke(0, 0, 2, '#dfe8ec'), '-14 -46 60 60', 150, 70, 58, 'sway 2.400s infinite alternate') + gsp('rice', 26, 6) + gsp('duck', 60, 6, 84, 'hop .5s infinite')], dry: () => ['day', '<div class="sun"></div>' + gsp('umbrella', 26, 8, 100) + gsp('coconut', 52, 8) + gsp('surf', 78, 8, 100)], nyepi: () => ['night', ssp('bali', 50, 12, 150) + pr('candle', 20, 16, 62, 'twinkle 2s infinite') + pr('candle', 80, 16, 62, 'twinkle 2s .6s infinite')],
   forcedSale: (e) => ['dusk', vsp(e.p.pl, 22, 12, 104, 'shake .2s infinite') + many(Math.min(5, e.p.n || 1), (i) => hs(46 + i * 12, 10, 66, `tossaway 1.700s ${(0.3 + i * 0.22).toFixed(2)}s both`))], buy: (e) => ['fest', confetti() + ssp(e.p.city, 58, 12, 150, 'pop .5s both') + pr('crown', 58, 66, 60, 'drop .7s .4s both') + vsp(e.p.pl, 22, 12, 100, 'hop .45s infinite')], upgrade: (e) => ['day', hs(56, 10, 110, 'growup 1.200s both') + vsp(e.p.pl, 22, 12, 100, 'hop .45s infinite') + pr('hammer', 82, 40, 62, 'hop .3s infinite')], heliDebt: (e) => ['day', spr(Art.heli(), '-46 -40 96 66', 150, 66, 40, 'sway .8s infinite alternate') + vsp(e.p.pl, 24, 12, 104, 'hop .45s infinite') + coinRain(16)],
@@ -3732,11 +3801,11 @@ const PX = { // a few pictures that are only needed here
 };
 const PIC_TAG = { coffee: 'coffee', food: 'tumpeng', tour: 'umbrella', farm: 'rice', craft: 'batik', industry: 'factory', other: 'warung' }, PIC_OK = {};
 const propKey = (id) => PIC_OK[id] || (PIC_OK[id] = ((pr) => { for (const [k, r] of PROPIC) if ((PX[k] || Art.goods[k]) && r.test(pr.ja)) return k; return PIC_TAG[pr.tag] || 'warung'; })(E.PROP[id]));
-const propIcon = (id, w = 46) => pimg((PX[propKey(id)] || Art.goods[propKey(id)])(), [-34, -50, 68, 58], w, Math.round(w * 58 / 68), 'display:block');
+const propIcon = (id, w = 46) => pimg((PX[propKey(id)] || Art.goods[propKey(id)])(), [-35, -49, 70, 63], w, Math.round(w * 63 / 70), 'display:block');
 if (typeof module !== 'undefined') module.exports = { PROPIC };
 // ===== Show effects: tumbling dice, card cut-in, bursts on the map, the final ceremony =====
-Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bought: 'お買い上げ！' });
-Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bought: 'Terbeli!' });
+Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bStamp: 'お買い上げ！', uStamp: '増築！' });
+Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bStamp: 'Terbeli!', uStamp: 'Dibangun!' });
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const FACE = { 1: [0, 0], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0], 6: [0, 180] }; // how to turn the cube so that this number looks at you
 const cube3 = () => `<div class="d3"><div class="d3s"></div><div class="d3b"><div class="d3t"><div class="d3c">${[1, 2, 3, 4, 5, 6].map((n) => `<b class="f${n}">${Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="p"' : ''}></i>`).join('')}</b>`).join('')}</div></div></div></div>`;
@@ -3760,6 +3829,13 @@ function cutin(k, who) {
   if (reduced() || !k || (ON && (ON.replaying || ON.late > 2))) return 0; const el = $('cutFx'); clearTimeout(cutT);
   el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
 }
+// a property was bought: its picture pops up with a red stamp (does not stop the game)
+let buyT = 0, buyN = 0, buyAt = 0;
+function buyFx(id, pi, up) {
+  const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT); buyN = performance.now() - buyAt < 700 ? buyN + 1 : 1; buyAt = performance.now();
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(up ? 'uStamp' : 'bStamp'))}${buyN > 1 ? ` ×${buyN}` : ''}</i>`;
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
+}
 // bursts on the map: coins, stars, red puffs
 const bursts = []; const burst = (id, kind, n = 14) => { if (reduced()) return; const p = wpos(id); if (p) { bursts.push({ x: p[0], y: p[1], t: performance.now(), kind, n, s: Math.random() * 99 }); redraw(); } };
 function drawBursts(g, now) {
@@ -3769,6 +3845,36 @@ function drawBursts(g, now) {
       if (b.kind === 'star') { g.fillStyle = ['#ffe27a', '#fff', '#ff9ab0', '#8fdcee'][k % 4]; star4(g, x, y, 10); } else if (b.kind === 'red') { g.fillStyle = k % 2 ? '#e2503f' : '#8f2417'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
       else { const w = Math.abs(Math.cos(t * 14 + k)); g.fillStyle = '#c98d10'; g.beginPath(); g.ellipse(x, y + 1.6, r * (0.25 + w * 0.75), r, 0, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(x, y, r * (0.2 + w * 0.7), r * 0.92, 0, 0, 7); g.fill(); g.fillStyle = '#fff3b0'; g.beginPath(); g.ellipse(x - w * 1.5, y - 2, r * 0.25 * w, r * 0.4, 0, 0, 7); g.fill(); } }
     g.globalAlpha = 1; }
+}
+// ===== Yearly settlement and final result: columns rise with the vehicles on top, numbers count up, a small line chart of all years =====
+const RT = { ja: { best: '稼ぎ頭', none: 'まだ物件がない', chart: '資産のうつりかわり', props: (n) => `物件${n}件`, meets: (n) => `であい${n}組`, start: 'はじめ', yr: (y) => `${y}年目` }, id: { best: 'Penghasil terbesar', none: 'Belum punya properti', chart: 'Perjalanan aset', props: (n) => `${n} properti`, meets: (n) => `${n} suku`, start: 'Awal', yr: (y) => `Thn ${y}` } };
+const rt = (k, n) => { const v = RT[lang === 'id' ? 'id' : 'ja'][k]; return typeof v === 'function' ? v(n) : v; };
+function countUp() { // every [data-num] runs from 0 to its number
+  document.querySelectorAll('[data-num]').forEach((el) => { const to = +el.dataset.num, sg = el.dataset.sg || '', d = +el.dataset.d || 0, ms = 1100; el.removeAttribute('data-num'); if (reduced()) { el.textContent = sg + money(to); return; } const t0 = performance.now() + d; el.textContent = sg + money(0);
+    const f = (t) => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - k) ** 3; const m = Math.abs(to) > 20 ? 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(to) * Math.max(e, 0.01))) - 1) : 1; el.textContent = sg + money(k >= 1 ? to : Math.round(to * e / m) * m); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+}
+const MED = ['#f6c93f', '#c9d2d8', '#d9925a', '#8fa3a8'];
+function columns(vals, order) { // order = players from first to last; the last one rises first
+  const max = Math.max(1, ...vals), n = order.length, seat = n < 3 ? order : [order[1], order[0], ...order.slice(2)];
+  return `<div class="cols">${seat.map((i) => { const k = order.indexOf(i), h = Math.max(34, Math.max(0, vals[i]) / max * 100), d = (n - 1 - k) * 260;
+    return `<div class="rcol" style="--c:${pcol(i)};--d:${d}ms"><div class="rnum" data-num="${vals[i]}" data-d="${d}"></div><div class="rarea"><div class="rin"><div class="rv" style="bottom:calc(${h}% - 13px)"><div>${k === 0 ? `<i class="rcrown">${pimg(Art.prop.crown(), [-30, -40, 60, 50], 34, 28)}</i>` : ''}${pimg(Art.vehicle(pveh(i), pcol(i)), [-46, -52, 92, 70], 72, 55)}</div></div><div class="rbar" style="height:${h}%"><b style="background:${MED[k]}">${k + 1}</b></div></div></div><div class="rname">${esc(S.players[i].name)}</div></div>`; }).join('')}</div>`;
+}
+function lineChart(H) {
+  if (H.length < 2) return ''; const W = 320, h = 104, all = H.flatMap((x) => x.assets), max = Math.max(1, ...all), min = Math.min(0, ...all), X = (i) => 14 + i * (W - 28) / (H.length - 1), Y = (v) => 10 + (1 - (v - min) / (max - min)) * (h - 34);
+  let o = [0, 0.5, 1].map((k) => `<path d="M8 ${10 + k * (h - 34)}H${W - 8}" stroke="#dfe6df" stroke-width="1.200"/>`).join('') + H.map((x, i) => `<text x="${X(i)}" y="${h - 6}" font-size="11" font-weight="700" fill="#66807a" text-anchor="${i === 0 ? 'start' : i === H.length - 1 ? 'end' : 'middle'}">${i ? rt('yr', x.year) : rt('start')}</text>`).join('');
+  S.players.forEach((_, p) => { const d = H.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x.assets[p]).toFixed(1)}`).join(''); o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="6.500" stroke-linejoin="round" stroke-linecap="round"/><path class="ln" pathLength="1" d="${d}" fill="none" stroke="${pcol(p)}" stroke-width="3.800" stroke-linejoin="round" stroke-linecap="round"/>` + H.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.assets[p]).toFixed(1)}" r="4" fill="#fff" stroke="${pcol(p)}" stroke-width="2.600"/>`).join(''); });
+  return `<div class="sec">${rt('chart')}</div><svg class="lc" viewBox="0 0 ${W} ${h}" width="100%" role="img" aria-label="${rt('chart')}">${o}</svg>`;
+}
+const partyTop = (title) => `<div class="cut c-fest rtop">${backdrop('fest') || ''}${confetti(26)}${coinRain(14)}<div class="rtitle"><span>${esc(title)}</span></div></div>`;
+function showSettlement() {
+  const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]);
+  openModal(`<div class="rs">${partyTop(tx('settleTitle', [now.year]))}${columns(now.assets, order)}<div class="rrows">` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i], b = now.best && now.best[i];
+    return `<div class="rrow" style="--c:${pcol(i)}"><div class="rl"><b>${esc(p.name)}</b><span class="sub">${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></span></div><div class="ri"><span class="sub">${tx('income')}</span><b data-num="${now.income[i]}" data-sg="+" data-d="${500 + k * 160}"></b></div>${now.best ? `<div class="rb">${b ? `${propIcon(b[0], 38)}<span><i>${rt('best')}</i>${esc(propName(b[0]))} <b>+${money(b[1])}</b></span>` : `<span>${rt('none')}</span>`}</div>` : ''}</div>`; }).join('') + `</div>${H.length > 2 ? lineChart(H) : ''}<button class="main" id="mOk" style="width:100%">OK</button></div>`, 'result');
+  countUp();
+}
+function overPanel() {
+  const r = E.ranking(S), v = S.players.map((_, i) => r.find((x) => x.i === i).assets);
+  return `<div class="panel sheet rs"><h2 style="margin:0;text-align:center;font-size:20px">${tx('overTitle')} ・ <span style="color:var(--red)">${tx('winner', [esc(r[0].name)])}</span></h2><div class="scroll">${columns(v, r.map((x) => x.i))}${lineChart(S.history)}<div class="rrows">${r.map((x) => `<div class="rrow" style="--c:${pcol(x.i)}"><div class="rl"><b>${esc(x.name)}</b><span class="sub">${rt('props', Object.values(S.owners).filter((o) => o === x.i).length)} ・ ${rt('meets', (S.met[x.i] || []).length)}</span></div></div>`).join('')}</div></div><button class="main" id="bNew">${tx('newGame')}</button></div>`;
 }
 // ===== Screen for phones: Momotetsu-like commands (card / dice / more), direction pad, message window =====
 Object.assign(TX.ja, { cCard: 'カード', cDice: 'サイコロ', cMore: 'その他', cFly: '飛行機に乗る', all: '全体', here: '現在地', left: 'あと', sqs: 'マス', can: 'いけるかな', bk: '戻る', stopHere: 'ここに止まる', bulk: (a) => `まとめ買い ${a}`, fin: '買い物を終える', nextT: 'つぎへ', wait: (n) => `${n} の番です`, nextDest: 'つぎの目的地は…', destIs: (c) => `${c}！`, myInfo: '社長の情報', hist: 'できごと', walkQ: '進む方向を選んでね', canQ: '光っている駅やマスをタップ', myCards: '手持ちカード', cardRule: 'サイコロの前に1枚だけ使えます', used: 'このターンはもう使いました', bought: (n) => `${n}が買い物中…`, rolling: 'サイコロを振っています…', boss: (n) => `${n}社長の番です！`, farL: 'あと', noMoney: 'お金が足りません', legend: 'マスの見方', view: 'この駅の物件' });
@@ -3800,7 +3906,7 @@ function applyLocal(a) {
   save(); canMode = false;
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
-  if (a.type === 'BUY' || a.type === 'UPGRADE') { burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
@@ -3863,8 +3969,7 @@ function renderAct() {
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
   el.className = '';
   if (S.phase === 'over') {
-    const r = E.ranking(S);
-    el.innerHTML = `<div class="panel sheet"><h2 style="margin:0;text-align:center;font-size:22px">${tx('overTitle')}</h2><div style="text-align:center;font-weight:900;font-size:19px;color:var(--red)">🏆 ${tx('winner', [r[0].name])}</div>` + r.map((x, k) => `<div class="item own" style="--c:${pcol(x.i)}"><span class="ic">${['🥇', '🥈', '🥉', '4'][k]}</span><b>${esc(x.name)}</b><span class="sub">${tx('assets')}</span><span class="end" style="font-size:15px">${money(x.assets)}</span></div>`).join('') + `<button class="main" id="bNew">${tx('newGame')}</button></div>`;
+    el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
   const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
@@ -4034,11 +4139,6 @@ function showNews() {
   const a = TX[L1()].news[e.k](fmtP(e, L1()));
   const at = { arrive: 1, festLand: 1, festMonth: 1, pindah: 1, angin: 1, kopdar: 1, warp: 1, local: 1, rent: 1, kTown: 1 }[e.k] && e.p.city; if (at && wpos(e.p.city)) follow(e.p.city);
   talk(e, a[0] || '📣', esc(a[1]), esc(a[2] || ''), e.k === 'meet' ? giftLine(e) : '');
-}
-function showSettlement() {
-  const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]), max = Math.max(1, ...now.assets);
-  openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
-    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
 const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span class="gc">${cardPic(e.p.card, 26, 33)} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met

@@ -27,6 +27,7 @@ const LSPR = {
 };
 function lifeUnder(g, now, V) { // things on the water and the ground: below the trains
   if (reduced()) return; const W = lifeWorld(), z = cam.z, [x0, y0, x1, y1] = V, hit = (b) => b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
+  flowWater(g, world().water, V, now);
   for (const b of W.boats) if (hit(b.box)) { const p = along(b, now), x = p.x + p.nx * b.off, y = p.y + p.ny * b.off * 0.7; if (!see(x, y)) continue; const bob = Math.sin(now / 460 + b.ph * 9) * 1.4;
     g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(x - p.ux * 12, y - p.uy * 12 + 5); g.quadraticCurveTo(x - p.ux * 28 + s * p.nx * 4, y - p.uy * 28 + s * p.ny * 4 + 6, x - p.ux * 46 + s * p.nx * 11, y - p.uy * 46 + s * p.ny * 9 + 6); } g.stroke(); flipPut(g, LSPR[b.kind](), x, y + bob, 1, p.left); }
   // dolphins jump out of the sea in an arc, whales blow

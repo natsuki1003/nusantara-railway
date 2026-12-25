@@ -18,5 +18,5 @@ const PX = { // a few pictures that are only needed here
 };
 const PIC_TAG = { coffee: 'coffee', food: 'tumpeng', tour: 'umbrella', farm: 'rice', craft: 'batik', industry: 'factory', other: 'warung' }, PIC_OK = {};
 const propKey = (id) => PIC_OK[id] || (PIC_OK[id] = ((pr) => { for (const [k, r] of PROPIC) if ((PX[k] || Art.goods[k]) && r.test(pr.ja)) return k; return PIC_TAG[pr.tag] || 'warung'; })(E.PROP[id]));
-const propIcon = (id, w = 46) => pimg((PX[propKey(id)] || Art.goods[propKey(id)])(), [-34, -50, 68, 58], w, Math.round(w * 58 / 68), 'display:block');
+const propIcon = (id, w = 46) => pimg((PX[propKey(id)] || Art.goods[propKey(id)])(), [-35, -49, 70, 63], w, Math.round(w * 63 / 70), 'display:block');
 if (typeof module !== 'undefined') module.exports = { PROPIC };

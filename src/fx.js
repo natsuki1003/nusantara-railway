@@ -1,6 +1,6 @@
 // ===== Show effects: tumbling dice, card cut-in, bursts on the map, the final ceremony =====
-Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bought: 'お買い上げ！' });
-Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bought: 'Terbeli!' });
+Object.assign(TX.ja, { sumIs: (n) => `合計 ${n}`, usedCard: (n) => `${n} がカードを使った！`, arrived: 'とうちゃく！', champ: (n) => `優勝は ${n}！`, champSub: (a) => `資産 ${a}`, bStamp: 'お買い上げ！', uStamp: '増築！' });
+Object.assign(TX.id, { sumIs: (n) => `Total ${n}`, usedCard: (n) => `${n} memakai kartu!`, arrived: 'Sampai!', champ: (n) => `Juaranya ${n}!`, champSub: (a) => `Aset ${a}`, bStamp: 'Terbeli!', uStamp: 'Dibangun!' });
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const FACE = { 1: [0, 0], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0], 6: [0, 180] }; // how to turn the cube so that this number looks at you
 const cube3 = () => `<div class="d3"><div class="d3s"></div><div class="d3b"><div class="d3t"><div class="d3c">${[1, 2, 3, 4, 5, 6].map((n) => `<b class="f${n}">${Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="p"' : ''}></i>`).join('')}</b>`).join('')}</div></div></div></div>`;
@@ -23,6 +23,13 @@ let cutT = 0;
 function cutin(k, who) {
   if (reduced() || !k || (ON && (ON.replaying || ON.late > 2))) return 0; const el = $('cutFx'); clearTimeout(cutT);
   el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
+}
+// a property was bought: its picture pops up with a red stamp (does not stop the game)
+let buyT = 0, buyN = 0, buyAt = 0;
+function buyFx(id, pi, up) {
+  const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT); buyN = performance.now() - buyAt < 700 ? buyN + 1 : 1; buyAt = performance.now();
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(up ? 'uStamp' : 'bStamp'))}${buyN > 1 ? ` ×${buyN}` : ''}</i>`;
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
 // bursts on the map: coins, stars, red puffs
 const bursts = []; const burst = (id, kind, n = 14) => { if (reduced()) return; const p = wpos(id); if (p) { bursts.push({ x: p[0], y: p[1], t: performance.now(), kind, n, s: Math.random() * 99 }); redraw(); } };

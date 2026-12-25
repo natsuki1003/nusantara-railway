@@ -54,12 +54,13 @@ function world() {
   const taken = Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1]]).concat(Object.values(P));
   const tg = {}, tk = (x, y) => Math.floor(x / 120) + ',' + Math.floor(y / 120), take = (q) => (tg[tk(q[0], q[1])] = tg[tk(q[0], q[1])] || []).push(q); taken.forEach(take);
   const clear = (x, y, d) => { const a = Math.floor(x / 120), b = Math.floor(y / 120); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of tg[(a + i) + ',' + (b + j)] || []) if (Math.hypot(q[0] - x, (q[1] - y) * 1.25) <= d) return false; return true; };
+  const water = makeWater(P, isl, B.cities, Object.keys(P).filter((id) => !B.nodes[id].air).map((id) => [P[id][0], P[id][1], B.nodes[id].type === 'city' ? 46 : 30]).concat(Object.entries(spot).map(([c, o]) => [P[c][0] + o[0], P[c][1] + o[1] - 8, 44])), landSeg);
   const decor = [];
   // local goods around every station
   B.cities.forEach((c) => { const g = Art.goodsAt[c], L0 = isl.filter((L) => inside(P[c][0], P[c][1], L.pts)); if (!g || !L0.length) return; let k = 0, tries = 0;
     const want = L0[0].k.startsWith('tiny') ? 0 : 5;
     for (let ring = 62; ring < 210 && k < want; ring += 13) for (let a = 0; a < 9 && k < want; a++) { const q = rndAt(P[c][0] + ring, a + 1) * 6.283 + a * 0.7, x = P[c][0] + Math.cos(q) * ring * 1.15, y = P[c][1] + Math.sin(q) * ring; if (++tries > 90) break;
-      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
+      if (!L0.some((L) => inside(x - 24, y + 4, L.pts) && inside(x + 24, y + 4, L.pts) && inside(x, y - 26, L.pts) && inside(x, y + 14, L.pts)) || water.wet(x, y - 4, 30) || !free(x, y - 8, 27) || !clear(x, y - 6, 50)) continue; decor.push({ k: 'g_' + g[k % g.length], x, y, z: 0, s: 0.86, good: true }); take([x, y]); k++; } });
   for (const L of isl) {
     const tn = L.k.startsWith('tiny');
     for (let y = L.box[1]; y < L.box[3]; y += 46) for (let x = L.box[0]; x < L.box[2]; x += 52) {
@@ -70,7 +71,7 @@ function world() {
       if (L.lush) k = r < 0.6 ? 'tree' : r < 0.86 ? 'pine' : r < 0.96 ? 'tree2' : null;
       if (r > 0.93 && !L.lush && !L.dry && free(X, Y, 62)) k = 'paddy'; else if (r > 0.965 && free(X, Y, 66)) k = rndAt(x, 9) > 0.5 ? 'mt' : 'volcano';
       if (tn) k = k && !/paddy|mt|volcano|pine|rock/.test(k) ? (r < 0.4 ? 'palm' : 'tree2') : null;
-      if (k && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
+      if (k && !water.wet(X, Y - 4, k === 'paddy' || k === 'mt' || k === 'volcano' ? 52 : 15) && free(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 60 : 24) && clear(X, Y, k === 'paddy' || k === 'mt' || k === 'volcano' ? 78 : 36) && rndAt(X, 3) < 0.72) decor.push({ k, x: X, y: Y, z: k === 'paddy' ? -1 : 0, s: k === 'paddy' ? 1 : 0.8 + a * 0.35 });
     }
   }
   { // the open sea: islets and reefs, away from the lanes
@@ -78,7 +79,7 @@ function world() {
     for (let y = Y0 - 60; y < Y1 + 100; y += 290) for (let x = X0 - 60; x < X1 + 60; x += 330) { const r = rndAt(x, y + 2); if (r > 0.62) continue; const X = x + rndAt(y, x) * 260, Y = y + rndAt(x + 1, y) * 220; if (!free(X, Y, 74) || !clear(X, Y, 80) || isl.some((L) => X > L.box[0] - 70 && X < L.box[2] + 70 && Y > L.box[1] - 60 && Y < L.box[3] + 60 && [[-110, 0], [110, 0], [0, -90], [0, 90], [0, 0], [-80, 60], [80, -60], [80, 60], [-80, -60]].some(([a, b]) => inside(X + a, Y + b, L.pts)))) continue; decor.push({ k: r < 0.13 ? 'islet1' : r < 0.22 ? 'islet2' : r < 0.29 ? 'islet3' : 'reef', x: X, y: Y, z: -1, s: 0.85 + r * 0.7 }); }
   }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
-  return (W3 = { B, P, seaN, spot, isl, seg, decor, all });
+  return (W3 = { B, P, seaN, spot, isl, seg, decor, all, water });
 }
 const wpos = (id) => world().P[id];
 
@@ -141,11 +142,13 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   for (const L of isl) { g.fillStyle = landCol(L); g.fill(L.path); if (!far) { g.fillStyle = pat('grass'); g.fill(L.path); } }
   if (!far) { g.save(); for (const [lw, c] of [[34, 'rgba(255,240,170,.16)'], [20, 'rgba(255,236,170,.35)']]) { g.strokeStyle = c; g.lineWidth = lw; for (const L of isl) { g.save(); g.clip(L.path); g.stroke(L.path); g.restore(); } } g.restore(); }
   g.strokeStyle = '#d9b87a'; g.lineWidth = 11; for (const L of isl) g.stroke(L.path); g.strokeStyle = '#f6e2b0'; g.lineWidth = 8; for (const L of isl) g.stroke(L.path);
+  paintWater(g, w.water, [x0, y0, x1, y1], z, sc);
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
   if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? Math.max(26, 1.7 / z) : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? Math.max(10, 0.6 / z) : 6; line(land); }
   else {
+    paintBridges(g, w.water, [x0, y0, x1, y1]);
     g.strokeStyle = 'rgba(31,77,58,.2)'; g.lineWidth = 17; line(land, 7); g.strokeStyle = '#a58d73'; g.lineWidth = 16; line(land, 4); g.strokeStyle = '#e4d5bf'; line(land);
     g.lineCap = 'butt'; g.strokeStyle = '#a5764e'; g.lineWidth = 11; g.setLineDash([3.5, 5.5]); line(land); g.setLineDash([]);
     g.strokeStyle = '#66747c'; g.lineWidth = 1.9; g.beginPath(); for (const s of land) { const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l = Math.hypot(dx, dy), nx = -dy / l * 3.3, ny = dx / l * 3.3; for (const q of [1, -1]) { g.moveTo(s.a[0] + nx * q, s.a[1] + ny * q - 1); g.lineTo(s.b[0] + nx * q, s.b[1] + ny * q - 1); } } g.stroke(); g.lineCap = 'round';
@@ -187,7 +190,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy, lv]) => { if (z < 0.035 ? !lv : lv === 2) return; const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
 }
 const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
-function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
+function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
 function ensureStill(now) {
   const s = still, vw = view.w / cam.z, vh = view.h / cam.z, key = stillKey(), aim = camTo ? camTo.to : cam;
   const covers = s.c && s.k0 === view.dpr && s.x - s.W / 2 / s.z <= cam.x - vw / 2 + 0.5 && s.x + s.W / 2 / s.z >= cam.x + vw / 2 - 0.5 && s.y - s.H / 2 / s.z <= cam.y - vh / 2 + 0.5 && s.y + s.H / 2 / s.z >= cam.y + vh / 2 - 0.5;

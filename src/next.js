@@ -28,7 +28,7 @@ function applyLocal(a) {
   save(); canMode = false;
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
-  if (a.type === 'BUY' || a.type === 'UPGRADE') { burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
@@ -91,8 +91,7 @@ function renderAct() {
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
   el.className = '';
   if (S.phase === 'over') {
-    const r = E.ranking(S);
-    el.innerHTML = `<div class="panel sheet"><h2 style="margin:0;text-align:center;font-size:22px">${tx('overTitle')}</h2><div style="text-align:center;font-weight:900;font-size:19px;color:var(--red)">🏆 ${tx('winner', [r[0].name])}</div>` + r.map((x, k) => `<div class="item own" style="--c:${pcol(x.i)}"><span class="ic">${['🥇', '🥈', '🥉', '4'][k]}</span><b>${esc(x.name)}</b><span class="sub">${tx('assets')}</span><span class="end" style="font-size:15px">${money(x.assets)}</span></div>`).join('') + `<button class="main" id="bNew">${tx('newGame')}</button></div>`;
+    el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
   const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
@@ -262,11 +261,6 @@ function showNews() {
   const a = TX[L1()].news[e.k](fmtP(e, L1()));
   const at = { arrive: 1, festLand: 1, festMonth: 1, pindah: 1, angin: 1, kopdar: 1, warp: 1, local: 1, rent: 1, kTown: 1 }[e.k] && e.p.city; if (at && wpos(e.p.city)) follow(e.p.city);
   talk(e, a[0] || '📣', esc(a[1]), esc(a[2] || ''), e.k === 'meet' ? giftLine(e) : '');
-}
-function showSettlement() {
-  const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]), max = Math.max(1, ...now.assets);
-  openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
-    return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
 const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span class="gc">${cardPic(e.p.card, 26, 33)} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met

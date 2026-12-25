@@ -44,6 +44,6 @@ function placeBg(kind) {
   return (BGS[kind] = `<i class="bg" style="background-image:url(&quot;data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">${o}</svg>`)}&quot;)"></i>`);
 }
 function sceneBg(k, e) { // day scenes take the look of the place where they happen
-  if (k !== 'day' || !S) return backdrop(k); const B = E.board(S), p = e.p || {}; let c = e.city || p.city; if (!E.CITY[c]) { const pl = S.players[p.to !== undefined && typeof p.to === 'number' ? p.to : p.pl] || S.players[S.cur], n = B.nodes[c] || B.nodes[pl.pos]; c = n && (n.type === 'city' ? n.id : n.near); }
+  if (ROOMS.has(k)) return ROOMS.bg(k); if (k !== 'day' || !S) return backdrop(k); const B = E.board(S), p = e.p || {}; let c = e.city || p.city; if (!E.CITY[c]) { const pl = S.players[p.to !== undefined && typeof p.to === 'number' ? p.to : p.pl] || S.players[S.cur], n = B.nodes[c] || B.nodes[pl.pos]; c = n && (n.type === 'city' ? n.id : n.near); }
   try { return c ? placeBg(placeKind(c)) : backdrop(k); } catch (x) { return backdrop(k); }
 }

@@ -21,6 +21,9 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 `python3 build.py` で `next/index.html` を生成（本番の `index.html` は、切り替えるまで旧版のまま固定）。
 - `src/next.html` / `src/next.js` … 画面の見た目と操作 ／ `src/map.js` … 地図の描画とカメラ
 - `src/art.js` / `src/art2.js` … ゲームの絵（全部コードで描画。art2 は動物・伝統家屋・新しい駅・土地の人たち）
+- `src/art3.js` / `src/art4.js` … 駅の絵の描き直し（169駅。土地の人・名産・家がある小さな場面）／ `src/cards.js` … カードと小物の絵 ／ `src/propic.js` … 物件の絵（名前から選ぶ）
+- `src/water.js` … 川・湖・橋 ／ `src/season.js` … 月ごとの景色と、駅で手をふる土地の人
+- `src/title.js` … タイトル画面 ／ `src/result.js` … 決算と結果発表の画面 ／ `src/scenes.js` / `src/places.js` … できごとの場面
 - `src/life.js` … 地図の上の動き（船・飛行機・鳥・イルカ・雲・火山の煙）／ `src/fx.js` … サイコロ・カード・コインなどの演出／ `src/paint.js` … 絵の仕上げ（陰影・輪郭・質感）／ `src/scenes.js` … できごとの場面と変身の演出
 - `src/tutorial.js` … 2〜3分の遊び方体験
 - `src/text.js` / `src/text2.js` / `src/text3.js` / `src/data_feat_id.js` … 日本語・インドネシア語の文章

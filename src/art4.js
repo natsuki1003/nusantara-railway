@@ -125,6 +125,10 @@ const N = {
   merauke: () => lawn(54, '#b3c86a') + G(-8, -4, 0.94, old.merauke()) + G(30, 8, 0.6, animal('wallaby') ),
 };
 Object.assign(ST, N);
+// houses of each region as map decorations too
+const HS4 = A4.houses, small = (k, z) => () => G(0, 2, z, HS4[k](1));
+Object.assign(A4.goods, { hut: () => SHD(8, 5, 28, 7) + L('M-16 5V-7M-5 7V-7M6 7V-7M17 5V-7', '#6b4a30', 2.600) + P('M-20 -22H21V-5H-20Z', '#dcbd84') + L('M-20 -16H21M-20 -11H21M-10 -22V-5M11 -22V-5', '#b9945a', 1) + P('M-5 -5V-18H5V-5Z', '#6b4a30') + P('M-29 -19L-13 -42H15L30 -19Q0 -12 -29 -19Z', '#8a6a44') + P('M8 -42H15L30 -19Q22 -16 14 -15.500Z', '#66492c') + L('M-21 -22L-10 -40M-10 -18L-3 -41M4 -17L4 -41', '#a98556', 1.200), hkaro: small('karo', 0.62), hdayak: small('betang', 0.56), hnias: small('nias', 0.54), htoraja: small('tongkonan', 0.56), huma: small('uma', 0.56), harfak: small('arfak', 0.56), haceh: small('rumoh', 0.56), hsasadu: small('sasadu', 0.54) });
+for (const [c, g] of Object.entries({ bajawa: 'hut', baduy: 'hut', kajang: 'hut', kelimutu: 'hut', berastagi: 'hkaro', palangkaraya: 'hdayak', sentarum: 'hdayak', sintang: 'hdayak', sanggau: 'hdayak', malinau: 'hdayak', mahulu: 'hdayak', nias: 'hnias', toraja: 'htoraja', mentawai: 'huma', arfak: 'harfak', aceh: 'haceh', jailolo: 'hsasadu' })) if (A4.goodsAt[c]) A4.goodsAt[c] = [g, ...A4.goodsAt[c].filter((x) => x !== 'cone')].slice(0, 3);
 A4.N4 = Object.keys(N);
 if (typeof module !== 'undefined') module.exports = {};
 }

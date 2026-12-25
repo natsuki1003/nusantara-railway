@@ -81,7 +81,8 @@ const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || pcol(S.c
 const cardPic = (k, w, h = Math.round(w * 1.25)) => pimg(Art.card[k](), [-40, -50, 80, 100], w, h, 'display:block', 'cpic');
 const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${cardPic(k, 44, 55)}</span>`;
 function cardItem(k, btn) { return `<div class="item"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span>${btn}</div>`; }
-const cityHead = (id, sub) => `<div class="hd">${pic(Art.station(id))}<div><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`;
+const cityHead = (id, sub) => { const g = E.PEOPLE_AT[id], K = g !== undefined && !S.noMeet ? E.PEOPLE[g].lk : null; // the town as a small landscape: backdrop, its picture, its people
+  return `<div class="hd town">${placeBg(placeKind(id))}${clouds('day')}${ssp(id, 21, 3, 128)}${K ? spr(Art.folk(K, S.seq % 2), '-46 -142 92 152', 44, 43.5, 5, 'wavy 1.6s infinite') : ''}<div class="nm"><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`; };
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';

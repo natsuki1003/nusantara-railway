@@ -102,7 +102,7 @@ function clampCam(c) { const a = world().all; c.z = Math.min(2.2, Math.max(zMin(
 const offY = () => (view.bottom - view.top) / 2; // the panels cover top and bottom: aim at the middle of what is left
 function moveCam(to, ms = 420) { if (!cam || reduced() || !ms) { cam = clampCam({ ...to }); camTo = null; return redraw(); } camTo = { from: { ...cam }, to: clampCam({ ...to }), t0: performance.now(), ms }; redraw(); }
 const zNormal = () => (view.w > 900 ? 1.15 : 1);
-function follow(pos, soft) { if (!S) return; const p = wpos(pos); if (!p) return; const z = cam && cam.z > 0.62 ? cam.z : zNormal(); moveCam({ x: p[0], y: p[1] - 24 + offY() / z, z }, soft ? 260 : 420); }
+function follow(pos, soft, up) { if (!S) return; const p = wpos(pos); if (!p) return; const z = cam && cam.z > 0.62 ? cam.z : zNormal(); moveCam({ x: p[0], y: p[1] - 24 + (offY() + (up || 0)) / z, z }, soft ? 260 : 420); }
 function fitAll() { const a = world().all; moveCam({ x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2, z: zMin() }); }
 function fitTwo(p, q, lo = 0) { const w = Math.abs(p[0] - q[0]) + 180, h = Math.abs(p[1] - q[1]) + 240, z = Math.max(lo, Math.min(1.1, view.w / w, (view.h - view.top - view.bottom) / h)); moveCam({ x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2 + offY() / z, z }); }
 const toWorld = (px, py) => [cam.x + (px - view.w / 2) / cam.z, cam.y + (py - view.h / 2) / cam.z];

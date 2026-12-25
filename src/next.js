@@ -257,7 +257,7 @@ function showNews() {
   if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
   if (e.k === '_settle') { showSettlement(); return gate(e); }
   if (e.k === 'tChange') { nowId = e.id; e.auto = !ctrlMe() && (e.id <= (ON.adv || 0)); showChange(e); if (!ctrlMe() && !e.auto) gate(e); return; }
-  if (e.k === '_dest') { follow(e.city); return talk(e, '', `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
+  if (e.k === '_dest') { follow(e.city, 0, window.innerWidth < 900 ? view.h * 0.12 : 0); return talk(e, '', `<span style="font-size:14px;color:var(--mute)">${tx('nextDest')}</span><br><span style="font-size:25px;color:var(--red)">${tx('destIs', [cityName(e.city)])}</span>`, `${cityFeat(e.city)}`, `<div class="sub">${tx('destSub', [money(S.destBonus)])}</div>`); }
   const a = TX[L1()].news[e.k](fmtP(e, L1()));
   const at = { arrive: 1, festLand: 1, festMonth: 1, pindah: 1, angin: 1, kopdar: 1, warp: 1, local: 1, rent: 1, kTown: 1 }[e.k] && e.p.city; if (at && wpos(e.p.city)) follow(e.p.city);
   talk(e, a[0] || '📣', esc(a[1]), esc(a[2] || ''), e.k === 'meet' ? giftLine(e) : '');

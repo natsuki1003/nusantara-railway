@@ -157,7 +157,7 @@ function frame() {
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
-  if (more && !raf) { if (camTo || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, cost < 7 ? 34 : cost < 14 ? 50 : 80); }
+  if (more && !raf) { if (camTo || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, !$('modal').hidden ? 160 : cost < 7 ? 34 : cost < 14 ? 50 : 80); }
 }
 let cost = 5; // how long one picture takes (ms): slow phones get fewer pictures while nothing moves
 const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));

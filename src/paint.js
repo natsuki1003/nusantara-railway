@@ -18,30 +18,32 @@ const PAINT = (() => {
   function grain() { if (noise) return noise; noise = document.createElement('canvas'); noise.width = noise.height = 128; const g = noise.getContext('2d'), d = g.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0.5 ? 255 : 0; d.data[i + 3] = Math.abs(v - 0.5) * 20; } g.putImageData(d, 0, 0); return noise; }
   const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const img = (svg, x, y, w, h, px) => new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.wrap(svg, x, y, w, h, px)); });
-  async function render([svg, x, y, w, h], q, plain) {
+  async function render([svg, x, y, w, h], q, plain, fast) { // fast = people in scenes: the same look with fewer passes
     const W = Math.ceil(w * q), H = Math.ceil(h * q), solid = svg.replace(PART, (t) => (isShadow(t) ? '' : t)), shadows = solid.length === svg.length ? '' : svg.replace(PART, (t) => (isShadow(t) ? t : ''));
     const [im, sh] = await Promise.all([img(enrich(solid), x, y, w, h, W), shadows ? img(shadows.replace(/opacity="0?\.\d+"/g, 'opacity="1"').replace(/#1f4d3a/g, '#16352a'), x, y, w, h, W) : null]);
     const c = cvs(W, H), g = c.getContext('2d'), used = [], cvt = (w1, h1) => { const t = cvs(w1, h1); used.push(t); return t; }; g.drawImage(im, 0, 0, W, H); if (plain) return c;
     // silhouettes: offset copies give a lit rim (upper left) and a shaded rim (lower right)
     const tint = (col) => { const t = cvt(W, H), k = t.getContext('2d'); k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, W, H); return t; };
-    const dark = tint('#2a1c22'), rim = (dx, dy, col, a) => { const t = cvt(W, H), k = t.getContext('2d'); k.drawImage(tint(col), 0, 0); k.globalCompositeOperation = 'destination-out'; k.drawImage(dark, dx * q, dy * q); g.globalAlpha = a; g.globalCompositeOperation = 'source-atop'; g.drawImage(t, 0, 0); g.globalAlpha = 1; };
-    rim(-2.2, -2.2, '#241433', 0.15); rim(-1, -1, '#241433', 0.15); rim(1.3, 1.5, '#fffbe0', 0.42);
+    const dark = tint('#2a1c22'), rim = (dx, dy, col, a) => { const t = tint(col), k = t.getContext('2d'); k.globalCompositeOperation = 'destination-out'; k.drawImage(dark, dx * q, dy * q); g.globalAlpha = a; g.globalCompositeOperation = 'source-atop'; g.drawImage(t, 0, 0); g.globalAlpha = 1; };
+    if (fast) rim(-1.8, -1.8, '#241433', 0.24); else { rim(-2.2, -2.2, '#241433', 0.15); rim(-1, -1, '#241433', 0.15); } rim(1.3, 1.5, '#fffbe0', 0.42);
     const lg = g.createLinearGradient(0, 0, W * 0.5, H); lg.addColorStop(0, 'rgba(255,250,215,.2)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(30,20,70,.13)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
     g.fillStyle = g.createPattern(grain(), 'repeat'); g.fillRect(0, 0, W, H);
     // outline behind, soft shadow at the very back
-    g.globalCompositeOperation = 'destination-over'; const r = Math.max(1, 0.95 * q); g.globalAlpha = 0.85; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.drawImage(dark, Math.cos(a) * r, Math.sin(a) * r); } g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-over'; const r = Math.max(1, 0.95 * q); g.globalAlpha = 0.85; const nO = fast ? 8 : 12; for (let i = 0; i < nO; i++) { const a = i / nO * 6.283; g.drawImage(dark, Math.cos(a) * r, Math.sin(a) * r); } g.globalAlpha = 1;
     if (sh) { const s = cvt(W, H), k = s.getContext('2d'); const f = Math.max(3, Math.round(W / 9)), t = cvt(f, Math.max(3, Math.round(f * H / W))), tk = t.getContext('2d'); tk.drawImage(sh, 0, 0, t.width, t.height); k.globalAlpha = 0.6; k.drawImage(t, 0, 0, W, H); k.globalAlpha = 0.55; k.drawImage(sh, 0, 0, W, H); g.globalAlpha = 0.42; g.drawImage(s, 0, 0); g.globalAlpha = 1; }
     used.forEach((t) => { t.width = t.height = 0; }); // give the memory back at once (phones have little for canvases)
     return c;
   }
   // for scenes and buttons: an <img> that fills itself when the picture is ready
-  const urls = new Map();
-  function url(key, make, q) { let u = urls.get(key); if (!u) { u = render(make(), q).then((c) => new Promise((ok) => c.toBlob((b) => ok(URL.createObjectURL(b))))); urls.set(key, u); u.then((v) => urls.set(key, { v })); } return u; }
-  let seq = 0; const FIXQ = { 148: 3, 132: 2.5, 104: 3 }; // people and tuyul poses: one size for all scenes, so that they are drawn only once
+  const urls = new Map(), jobs = [[], []]; let busyN = 0, low = 0; // pictures wait in line: first the ones that show a scene, then the extra poses
+  const pump = () => { while (busyN < 99) { const j = jobs[0].shift() || jobs[1].shift(); if (!j) return; busyN++; j().finally(() => { busyN--; pump(); }); } };
+  const line = (f) => new Promise((ok, ng) => { jobs[low ? 1 : 0].push(() => f().then(ok, ng)); pump(); });
+  function url(key, make, q, fast) { let u = urls.get(key); if (!u) { u = line(() => render(make(), q, 0, fast).then((c) => new Promise((ok) => c.toBlob((b) => { c.width = c.height = 0; ok(URL.createObjectURL(b)); })))); urls.set(key, u); u.then((v) => urls.set(key, { v })); } return u; }
+  let seq = 0; const FIXQ = { 148: 3, 132: 2.4, 104: 3 }; // people and tuyul poses: one size for all scenes, so that they are drawn only once
   function tag(key, make, w, h, style = '', cls = '') { // make() -> [svg, x, y, w, h] in art units; shown at w x h px
-    const m = make(), q = FIXQ[m[3]] || Math.min(4, Math.max(1.5, w / m[3] * Math.min(3, window.devicePixelRatio || 1))), k = key + '@' + Math.round(q * 2), u = url(k, () => m, Math.round(q * 2) / 2 || 1);
+    const m = make(), q = FIXQ[m[3]] || Math.min(4, Math.max(1.5, w / m[3] * Math.min(3, window.devicePixelRatio || 1))), k = key + '@' + Math.round(q * 2), u = url(k, () => m, Math.round(q * 2) / 2 || 1, !!FIXQ[m[3]]);
     if (u.v) return `<img class="${cls}" src="${u.v}" width="${w}" height="${h}" alt="" draggable="false" style="${style}">`;
-    const id = 'pi' + ++seq; u.then((v) => { const e = document.getElementById(id); if (e) { e.src = v; e.style.visibility = ''; } });
+    const id = 'pi' + ++seq; u.then((v) => { const e = document.getElementById(id); if (e) { e.src = v; e.style.visibility = ''; const f = e.closest('.flp'); if (f && ![...f.querySelectorAll('img')].some((x) => !x.getAttribute('src'))) f.classList.add('rdy'); } });
     return `<img id="${id}" class="${cls}" width="${w}" height="${h}" alt="" draggable="false" style="visibility:hidden;${style}">`;
   }
   // ground textures, drawn once
@@ -54,5 +56,5 @@ const PAINT = (() => {
     if (kind === 'sea') { for (let i = 0; i < 90; i++) { const x = r() * 256, y = r() * 256, w = 5 + r() * 13; g.strokeStyle = r() > 0.45 ? 'rgba(255,255,255,.17)' : 'rgba(10,70,110,.16)'; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 2.6, x + w, y); g.stroke(); } }
     return c;
   }
-  return { render, tag, tile };
+  return { render, tag, tile, extra: (f) => { low = 1; try { return f(); } finally { low = 0; } } };
 })();

@@ -19,12 +19,12 @@ function cutin(k, who) {
 let buyT = 0, buyN = 0, buyAt = 0;
 function buyFx(id, pi, up) {
   const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT); buyN = performance.now() - buyAt < 700 ? buyN + 1 : 1; buyAt = performance.now();
-  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(up ? 'uStamp' : 'bStamp'))}${buyN > 1 ? ` ×${buyN}` : ''}</i>`;
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i>${LETTER.pop(up ? 'built' : 'bought', up ? 'blue' : 'red', { w: 150, step: 0.05, d: 0.16 })}${buyN > 1 ? `<em>×${buyN}</em>` : ''}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
 function cardFx(k, pi, sell, n) {
   const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT);
-  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i class="${lang === 'id' ? 'w' : ''}">${esc(txt(sell ? 'sStamp' : 'cStamp'))}</i>`;
+  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i>${LETTER.pop(sell ? 'sold' : 'bought', sell ? 'green' : 'red', { w: 150, step: 0.05, d: 0.16 })}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
 // bursts on the map: coins, stars, red puffs

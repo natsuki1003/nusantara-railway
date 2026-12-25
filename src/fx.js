@@ -22,6 +22,14 @@ function buyFx(id, pi, up) {
   el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i>${LETTER.pop(up ? 'built' : 'bought', up ? 'blue' : 'red', { w: 150, step: 0.05, d: 0.16 })}${buyN > 1 ? `<em>×${buyN}</em>` : ''}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
+// blue, red and card squares: the president pops up; the amount spins like a slot and stops digit by digit
+let cashT = 0, cashI = 0;
+function cashFx(pi, kind, amt, card) {
+  const el = $('cashFx'); if (!el || reduced() || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(cashT); clearInterval(cashI); const up = kind !== 'minus', str = card ? '' : (up ? '+' : '−') + money(Math.abs(amt)), n = str.length, [q, dur] = MOOD[up ? 'joy' : 'cry'], w = 112, h = Math.round(w * PERSON.BOX[3] / PERSON.BOX[2]);
+  el.className = up ? 'up' : 'dn'; el.innerHTML = `<div class="cfb" style="width:${w}px;height:${h}px">${q.map((z, j) => `<div style="position:absolute;inset:0;animation:fl2 ${dur}s ${(j * dur / 2 - dur).toFixed(2)}s infinite">${pimg(PERSON.draw({ ...boss(pi), ...z }), PERSON.BOX, w, h, 'display:block')}</div>`).join('')}</div>` + (card ? `<div class="cfc g-${CARD_GROUP[card]}">${cardPic(card, 78, 98)}</div>` : `<b class="cfn" style="font-size:${Math.min(46, (Math.min(innerWidth, 560) - 138) / [...str].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : c === ' ' ? 0.3 : 0.64), 0)).toFixed(0)}px"></b>`) + (up && !card ? Array.from({ length: 12 }, (_, i) => `<i style="--x:${(rndAt(i, 3) * 200 - 60).toFixed(0)}px;--h:${(-70 - rndAt(i, 7) * 90).toFixed(0)}px;animation-delay:${(0.35 + rndAt(i, 9) * 0.5).toFixed(2)}s"></i>`).join('') : '');
+  el.style.animation = 'none'; el.hidden = false; void el.offsetWidth; el.style.animation = ''; const b = el.querySelector('.cfn'), t0 = performance.now(); if (b) { const f = () => { const k = Math.floor((performance.now() - t0 - 260) / (460 / n)); b.textContent = [...str].map((c, i) => (i <= k || !/\d/.test(c) ? c : Math.floor(Math.random() * 10))).join(''); if (k >= n) { clearInterval(cashI); b.classList.add('ok'); } }; f(); cashI = setInterval(f, 45); }
+  cashT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1900);
+}
 function cardFx(k, pi, sell, n) {
   const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT);
   el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i>${LETTER.pop(sell ? 'sold' : 'bought', sell ? 'green' : 'red', { w: 150, step: 0.05, d: 0.16 })}</i>`;

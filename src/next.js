@@ -31,7 +31,9 @@ function applyLocal(a) {
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
-  S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD') floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
+  if (['MOVE', 'STOP'].includes(a.type) && S.last && ['plus', 'minus'].includes(S.last.kind) && S.players[pc].cash !== old.players[pc].cash) { const d = S.players[pc].cash - old.players[pc].cash; cashFx(pc, d > 0 ? 'plus' : 'minus', d); }
+  if (['MOVE', 'STOP'].includes(a.type) && S.last && S.last.kind === 'card' && S.last.card) cashFx(pc, 'card', 0, S.last.card);
+  S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD' && !(i === pc && $('cashFx') && !$('cashFx').hidden)) floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
   const q = S.news.map((e) => ({ ...e }));
   if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; q.push({ k: '_settle' }); }
   if (S.dest !== pd && S.phase !== 'over') q.push({ k: '_dest', city: S.dest });

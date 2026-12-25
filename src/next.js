@@ -226,7 +226,7 @@ function renderSetup() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
 }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
-function begin() { $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
+function begin() { warmPoses(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => {
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();

@@ -112,5 +112,5 @@ const TUFILM = (() => {
     requestAnimationFrame(frame);
     return { stop: () => { stop = true; }, jump: () => { const t = t0 ? (performance.now() - t0) / 1000 + skip : 0; if (t > 1.2 && t < T4) { skip += T4 - t; return true; } return false; }, at: (v) => { t0 = performance.now(); skip = v; } };
   }
-  return { start, load, POSE };
+  return { start, load, POSE, BOX };
 })();

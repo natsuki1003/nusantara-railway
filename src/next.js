@@ -25,7 +25,7 @@ function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || 
 function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
-  save(); canMode = false; pickTo = null;
+  save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name) : 0, land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
@@ -170,9 +170,12 @@ function shopHtml(p) {
     return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-bc="${k}" ${no ? 'disabled' : ''}><small>${money(pr)}</small>${full ? tx('handFull') : pr > p.cash ? tx('noCash') : t2('buy')}</button></div>`; }).join('') +
     (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-sc="${k}"><small>+${money(E.cardPrice(S, k) / 2)}</small>${tx('sellW')}</button></div>`).join('') : '');
 }
-function askCard(k, sell) { // "buy this card?" — nothing happens before the yes
-  const p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
-  openModal(`<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`, 'bottom');
+function askSheet(x) { // "buy this card?" — nothing happens before the yes
+  const sell = x[0] === 's', k = x.slice(1), p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
+  return `<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`;
+}
+function askCard(k, sell) {
+  if (!canAct() || S.phase !== 'landed') return; const n = S.players[S.cur].cards.length; openView('ask:' + (sell ? 's' : 'b') + k);
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
 function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
@@ -245,7 +248,7 @@ function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clear
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
 let myView = null, mirror = null;
-function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
+function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
 function onUi(u) { // from the acting player
   if (!S || $('game').hidden) return;
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }

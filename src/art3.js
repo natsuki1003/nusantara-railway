@@ -114,5 +114,6 @@ Object.assign(A3.decor, {
 });
 A3.VILLAGE = { 'スマトラ北部': 'vg_batak', 'スマトラ中部': 'vg_minang', 'スマトラ南部': 'vg_melayu', 'バンカ・ブリトゥン': 'vg_melayu', 'カリマンタン西・中部': 'vg_dayak', 'カリマンタン南・東部': 'vg_dayak', 'バリ': 'vg_bali', 'ロンボク': 'vg_lombok', 'スンバワ': 'vg_bugis', 'コモド・フローレス': 'vg_flores', 'ソロール・アロール': 'vg_timor', 'スンバ': 'vg_sumba', '東ヌサトゥンガラ・ティモール': 'vg_timor', 'スラウェシ南部': 'vg_bugis', 'スラウェシ中・西部': 'vg_bugis', 'スラウェシ北部': 'vg_melayu', 'スラウェシ南東部': 'vg_bugis', '北マルク': 'vg_maluku', 'マルク': 'vg_maluku', '西パプア': 'vg_arfak', 'パプア北部・島': 'vg_maluku', 'パプア高地・南部': 'vg_papua' };
 A3.VILLAGE_AT = { toraja: 'vg_toraja', aceh: 'vg_aceh', sabang: 'vg_aceh', lhokseumawe: 'vg_aceh', takengon: 'vg_aceh', meulaboh: 'vg_aceh', arfak: 'vg_arfak' };
+A3.kit = { dk, stall, shop, crate, many, bush, lawn, rowsOf, ped, steam };
 if (typeof module !== 'undefined') module.exports = {};
 }

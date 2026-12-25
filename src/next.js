@@ -78,13 +78,14 @@ document.addEventListener('keydown', (e) => {
 const stripTags = (h) => h.replace(/<[^>]*>/g, '');
 function posName(pos, l) { const n = E.board(S).nodes[pos]; const T = TX[l || lang]; return n.type === 'city' ? cityName(pos, l) : n.type === 'heli' ? ((l || lang) === 'id' ? `Helipad ${cityName(n.near, l)}` : `${cityName(n.near, l)}のヘリポート`) : T.near(cityName(n.near, l)); }
 const say = (h, r = '', c) => `<div class="panel say" style="--c:${c || pcol(S.cur)}"><span class="dot"></span><span>${h}</span>${r ? `<span class="r">${r}</span>` : ''}</div>`;
-const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${CARD_IC[k]}</span>`;
+const cardPic = (k, w, h = Math.round(w * 1.25)) => pimg(Art.card[k](), [-40, -50, 80, 100], w, h, 'display:block', 'cpic');
+const cIcon = (k) => `<span class="cic g-${CARD_GROUP[k]}">${cardPic(k, 44, 55)}</span>`;
 function cardItem(k, btn) { return `<div class="item"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span>${btn}</div>`; }
 const cityHead = (id, sub) => `<div class="hd">${pic(Art.station(id))}<div><h2>${esc(cityName(id))}</h2><div class="sub">${sub}</div></div></div>`;
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
-  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic">${TAG_IC[pr.tag]}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
+  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic pic">${propIcon(id)}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
@@ -142,7 +143,7 @@ function renderAct() {
     } else {
       let m = '';
       if (last.kind === 'plus') m = `<span style="color:var(--blue)">${tx('landed.plus', [money(last.amt)])}</span>`; if (last.kind === 'minus') m = `<span style="color:var(--red)">${tx('landed.minus', [money(-last.amt)])}</span>`;
-      if (last.kind === 'card') m = last.card ? `${CARD_IC[last.card]} ${tx('landed.card', [cardName(last.card)])}<div class="sub">${cardDesc(last.card)}</div>` : tx('sq.card');
+      if (last.kind === 'card') m = last.card ? `<div class="gotc">${cIcon(last.card)}<div>${tx('landed.card', [cardName(last.card)])}<div class="sub">${cardDesc(last.card)}</div></div></div>` : tx('sq.card');
       if (last.kind === 'prize') m = esc(PRZ[L1()][last.v]); if (last.kind === 'heli') m = '🚁 ' + esc(posName(p.pos));
       if (last.kind === 'event') { m = `${tx('landed.event')} <b style="color:var(--${last.amt >= 0 ? 'blue' : 'red'})">${last.amt >= 0 ? '+' : ''}${money(last.amt)}</b>`; }
       el.innerHTML = say(m || esc(posName(p.pos)), net, last.x ? SQ.redx : SQ[n.type]) + `<button class="main" id="bEnd">${tx('endTurn')}</button>`;
@@ -166,6 +167,7 @@ const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
 function renderSide() {
   const rainy = E.isRainy(S.month), n = S.players.length;
   $('when').innerHTML = `<b>${S.month}${lang === 'id' ? '<span> bln</span>' : '月'}</b><span>${lang === 'id' ? `Tahun ${S.year}/${S.years}` : `${S.year}年目/${S.years}年`} ${rainy ? '🌧' : '☀'}</span>`;
+  flipMonth();
   const left = E.distances(E.board(S), S.dest)[S.players[S.cur].pos];
   $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ ${money(S.destBonus)}</div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
   $('players').style.gridTemplateColumns = `repeat(${n},1fr)`;
@@ -266,7 +268,7 @@ function showSettlement() {
   openModal(`<h2 style="text-align:center">📊 ${tx('settleTitle', [now.year])}</h2><p class="sub" style="text-align:center;margin:0 0 6px">${tx('settleText', [], true)}</p>` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i];
     return `<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${['🥇', '🥈', '🥉', '4.'][k]} ${esc(p.name)}</span><span>${money(now.assets[i])}</span></div><div style="background:var(--line);border-radius:9px;height:18px;overflow:hidden;margin:3px 0"><div class="grow" style="animation-delay:${k * 0.18}s;width:${Math.max(2, now.assets[i] / max * 100)}%;height:100%;background:${pcol(i)};box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)"></div></div><div class="sub">${tx('income')} +${money(now.income[i])} ・ ${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></div></div>`; }).join('') + `<button class="main" id="mOk" style="width:100%">OK</button>`);
 }
-const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span>${CARD_IC[e.p.card]} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
+const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span class="gc">${cardPic(e.p.card, 26, 33)} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met
 const folkPic = (G, h = 104) => { const a = Art._.G(-28, 0, 1, Art.folk(G.lk, 0)) + Art._.G(32, 0, 1, Art.folk(G.lk, 1)) + Art._.G(82, 4, 0.9, Art.propArt(G.lk[7])); return pimg(a, [-62, -142, 190, 154], Math.round(h * 190 / 154), h, 'display:block'); };
 function friendsBook() {

@@ -233,7 +233,7 @@ function draw(now) {
     else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s * (1 + (cur && !far && t.t0 === undefined && !reduced() ? Math.sin(now / 340) * 0.018 : 0))); if (t.t0 !== undefined && !far && !reduced() && (!t.pf || now - t.pf > 55)) { t.pf = now; puffs.push({ x: t.x + (t.left ? 34 : -34) + Math.random() * 8 - 4, y: t.y + 4, dx: t.left ? 16 : -16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); } if (flip) g.restore(); }
     if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
-  if (!far) lifeOver(g, now, V);
+  if (!far) { lifeSeason(g, now, V); lifeOver(g, now, V); }
   // names on top
   if (!far || z > 0.24) for (const id of w.B.cities) { const [x, y] = w.P[id], dest = S && id === S.dest; if (!see(x, y)) continue;
     const small = far && !dest && !BIG.has(id); if (small) continue; const occ = tokens.some((t) => t.at === id), nk = far ? 0.62 / z : 1, dy = far ? 30 + 12 * nk : occ ? 36 : 29;
@@ -244,6 +244,7 @@ function draw(now) {
   if (S && S.dest) { const p = w.P[S.dest], bob = reduced() ? 0 : Math.sin(now / 300) * 4, s = far ? 0.8 / z * 0.9 : 1.15; put(g, sprite('pin', () => ['<path d="M0 22C-6 12 -15 8 -15 -3A15 15 0 0 1 15 -3C15 8 6 12 0 22Z" fill="#e2503f" stroke="#fff" stroke-width="2.500"/><path d="M0 -13L3 -6L10.500 -5.400L4.800 -.5L6.600 7L0 3L-6.600 7L-4.800 -.5L-10.500 -5.400L-3 -6Z" fill="#fff"/>', -18, -21, 36, 46]), p[0] + (far ? 0 : 36), p[1] - (far ? 24 * s : 58) + bob, s); }
   // rising numbers (+150)
   for (const f of fxList) { const p = (now - f.t0) / f.ms; g.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; g.font = '800 26px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#fff'; g.fillStyle = f.c; g.strokeText(f.t, f.x, f.y - 40 - p * 50); g.fillText(f.t, f.x, f.y - 40 - p * 50); g.globalAlpha = 1; }
+  if (!far) { g.setTransform(k, 0, 0, k, 0, 0); skyLight(g, now); }
   // rain in the wet season
   if (S && E.isRainy(S.month) && !reduced() && !far) { g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = 'rgba(235,250,255,.4)'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 46; i++) { const r = rndAt(i, 3), x = (rndAt(i, 1) * (view.w + 60) + now * 0.02 * (1 + r)) % (view.w + 60) - 30, y = (rndAt(i, 2) * view.h + now * 0.42 * (0.8 + r * 0.5)) % view.h; g.moveTo(x, y); g.lineTo(x - 3, y + 13); } g.stroke(); }
   drawArrow(g, k); drawMini(now);

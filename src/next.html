@@ -27,6 +27,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .panel{background:var(--paper);border-radius:16px;box-shadow:0 4px 0 var(--edge),0 8px 14px rgba(20,60,60,.22)}
 .top{display:flex;gap:6px;align-items:stretch}
 #when{background:var(--green);color:#fff;border-radius:16px;box-shadow:0 4px 0 var(--green2),0 8px 14px rgba(20,60,60,.22);padding:5px 12px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;font-weight:800;line-height:1.1;white-space:nowrap}
+#when.flip{animation:flipM .7s cubic-bezier(.3,1.4,.5,1)}@keyframes flipM{0%{transform:perspective(300px) rotateX(-92deg);filter:brightness(1.7)}60%{transform:perspective(300px) rotateX(16deg)}100%{transform:none}}
+.gotc{display:flex;gap:10px;align-items:center}.gc{display:inline-flex;gap:6px;align-items:center}.gc .cpic{border-radius:5px;overflow:hidden}.spot{position:absolute;bottom:0;width:120px;height:120%;margin-left:-60px;background:linear-gradient(180deg,rgba(255,240,170,.55),rgba(255,240,170,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sway 2s infinite alternate}.spot.b{animation-delay:-1s;background:linear-gradient(180deg,rgba(255,150,190,.5),rgba(255,150,190,0))}@keyframes climb{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#monthNote{position:absolute;left:8px;top:calc(100% + 8px);background:#fffdf8;color:var(--green2);font-weight:800;font-size:13px;border-radius:999px;padding:5px 14px;box-shadow:0 4px 12px rgba(10,40,40,.28);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}#monthNote.on{animation:mNote 3.4s ease both}@keyframes mNote{0%{opacity:0;transform:translateY(-8px)}12%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 #when b{font-size:21px;font-weight:900}#when span{font-size:11.5px;opacity:.92}
 #dest{flex:1;display:flex;align-items:center;gap:4px;padding:3px 10px 5px 6px;text-align:left;min-height:0}
 #dest svg,#dest .pi{width:46px;height:46px;flex:none;margin:-4px 0}
@@ -73,7 +76,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .sec{font-size:13px;color:var(--mute);font-weight:800;margin-top:6px}
 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.nums button{font-size:22px;padding:8px 0 12px}
 .foot{display:flex;gap:8px}.foot button{flex:1}
-.cic{flex:none;width:38px;height:46px;border-radius:9px;display:grid;place-items:center;font-size:22px;border:3px solid #fff;box-shadow:0 2px 5px rgba(20,60,60,.25)}
+.cic{flex:none;width:50px;height:61px;border-radius:10px;display:grid;place-items:center;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 5px rgba(20,60,60,.25)}
 .g-move{background:#cfe2fb}.g-attack{background:#f9d2cb}.g-money{background:#fbe6ae}.g-tuyul{background:#dccdf2}
 /* overlays */
 .overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px;background:rgba(18,58,58,.45)}
@@ -101,7 +104,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #log div{border-bottom:1px dashed var(--line);padding:4px 0;font-size:13.5px}.tests div{font-size:12.5px;padding:2px 0}
 #setup{background:linear-gradient(#8fdccb,#3fa9b8)}#titleArt{display:block;width:100%;height:auto;margin:-6px 0 4px}
 .title{text-align:center;font-size:29px!important;color:var(--red);margin:0 0 2px!important;letter-spacing:.02em}.title span{display:block;font-size:14px;color:var(--green);font-weight:800}
-.pi{object-fit:contain;flex:none}.dirs .mid .pi{width:58px;height:44px}.hd .pi{width:74px;height:74px}.item .ic .pi{width:66px;height:50px}.lookbtn .pi{width:62px;height:46px}
+.pi{object-fit:contain;flex:none}.dirs .mid .pi{width:58px;height:44px}.hd .pi{width:74px;height:74px}.item .ic .pi{width:66px;height:50px}.item .ic.pic{width:50px;margin:-4px -3px -2px -5px}.item .ic.pic .pi{width:50px;height:43px}.lookbtn .pi{width:62px;height:46px}
 /* cut-in scenes */
 #stage{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(166px + env(safe-area-inset-bottom));width:min(560px,100%);padding:0 8px;pointer-events:none}
 .cut{position:relative;height:min(250px,36svh);border-radius:20px;border:5px solid #fffdf8;box-shadow:0 5px 0 var(--edge),0 14px 30px rgba(10,40,40,.4);overflow:hidden;animation:up .2s ease-out;background:linear-gradient(#8fdcee 0 58%,#8ccf6e 58%)}
@@ -128,7 +131,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .d3c .f1{transform:translateZ(calc(var(--s)/2))}.d3c .f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.d3c .f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.d3c .f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.d3c .f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.d3c .f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
 .d3sum{min-height:52px;margin-top:26px;text-align:center;opacity:0;font-size:29px;font-weight:900;color:#fff;-webkit-text-stroke:7px #c8332b;paint-order:stroke fill}.done .d3sum:not(:empty){animation:pop .3s cubic-bezier(.2,1.9,.5,1) both;opacity:1}#diceFx.done .d3{filter:drop-shadow(0 0 16px rgba(255,226,122,.95))}
 #cutFx{z-index:12;background:rgba(8,24,34,.42);overflow:hidden}.cutb{position:absolute;left:-20%;right:-20%;top:33%;height:34%;transform:rotate(-7deg);animation:cutb .95s both cubic-bezier(.2,.8,.3,1);background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 40px,transparent 40px 92px),#3f7fe0;border:7px solid #fff;border-width:7px 0}.g2-attack{background-color:#d2402f}.g2-money{background-color:#e0a020}.g2-tuyul{background-color:#7a55c0}@keyframes cutb{0%{transform:rotate(-7deg) scaleY(0)}18%,82%{transform:rotate(-7deg)}100%{transform:rotate(-7deg) scaleY(0)}}
-.cuts{position:absolute;top:26%;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.55);animation:pop .25s .1s both}.cutc{position:relative;width:138px;height:178px;border-radius:18px;border:7px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:6px;animation:cutc .95s both cubic-bezier(.2,.9,.3,1)}.cutc span{font-size:66px;line-height:1}.cutc b{font-size:14.5px;line-height:1.25;color:#22413c}@keyframes cutc{0%{transform:translateX(-120vw) rotate(-60deg)}22%{transform:rotate(5deg) scale(1.14)}32%,78%{transform:none}100%{transform:translateY(-60px) scale(1.9);opacity:0}}
+.cuts{position:absolute;top:26%;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.55);animation:pop .25s .1s both}.cutc{position:relative;width:150px;min-height:214px;border-radius:18px;border:7px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:6px;animation:cutc .95s both cubic-bezier(.2,.9,.3,1)}.cutc span{display:block;border-radius:12px;overflow:hidden}.cutc b{font-size:14.5px;line-height:1.25;color:#22413c}@keyframes cutc{0%{transform:translateX(-120vw) rotate(-60deg)}22%{transform:rotate(5deg) scale(1.14)}32%,78%{transform:none}100%{transform:translateY(-60px) scale(1.9);opacity:0}}
 .grow{animation:grow .9s cubic-bezier(.2,.8,.3,1) backwards}@keyframes grow{from{width:0!important;max-width:0}to{max-width:100%}}
 .cl{position:absolute;width:120px;height:34px;border-radius:40px;background:#fff;opacity:.85;animation:cld 26s linear infinite}.cl::before,.cl::after{content:"";position:absolute;border-radius:50%;background:inherit}.cl::before{width:52px;height:52px;left:20px;top:-26px}.cl::after{width:38px;height:38px;left:60px;top:-17px}@keyframes cld{from{transform:translateX(-180px) scale(var(--k,1))}to{transform:translateX(720px) scale(var(--k,1))}}.c-night .cl,.c-festn .cl{background:#6a6fa8;opacity:.35}.c-rain .cl{background:#c9d6dc;opacity:.7}.c-dusk .cl{background:#ffd9b8;opacity:.7}
 .wd{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:4;font-size:clamp(30px,10vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:9px #c8332b;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(90,20,10,.5))}.wd span{display:inline-block;animation:wd .5s cubic-bezier(.2,1.9,.5,1) both}@keyframes wd{from{transform:translateY(-70px) scale(2.2);opacity:0}}
@@ -153,7 +156,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body>
 <main id="game" hidden>
   <canvas id="map" role="img" aria-label="Map"></canvas>
-  <div id="hud"><div class="top"><div id="when"></div><button id="dest" class="panel"></button></div><div id="players"></div></div>
+  <div id="hud"><div class="top"><div id="when"></div><div id="monthNote" aria-hidden="true"></div><button id="dest" class="panel"></button></div><div id="players"></div></div>
   <canvas id="mini" role="button" aria-label="Indonesia"></canvas>
   <div id="side"><button id="zAll"></button><button id="zMe"></button></div>
   <div id="act"></div>

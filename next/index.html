@@ -165,7 +165,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 @media(max-height:700px){.cmd svg{width:22px;height:22px}.cmd .main svg{width:28px;height:28px}.dirs{transform:scale(.86);margin:-10px -12px}.cmd button{height:58px}.cmd button.main{height:70px}.talk .pic{width:76px;height:80px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.sndrow small{font-weight:800;opacity:.75;margin-left:4px}.sndrow button[aria-pressed=false]{opacity:.7}#bEnd.auto{position:relative;overflow:hidden}#bEnd.auto::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;animation:endbar var(--ms) linear both}@keyframes endbar{from{transform:scaleX(0)}to{transform:none}}</style>
+.sndrow small{font-weight:800;opacity:.75;margin-left:4px}.sndrow button[aria-pressed=false]{opacity:.7}#bEnd.auto{position:relative;overflow:hidden}#bEnd.auto::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;animation:endbar var(--ms) linear both}@keyframes endbar{from{transform:scaleX(0)}to{transform:none}}.dtip{padding:7px 14px;margin-bottom:6px;font-size:13px;font-weight:800;color:var(--red);text-align:center}</style>
 <script>window.NUSA_FIREBASE = {"apiKey": "AIzaSyBFYOPIKJbwrF0_GZ82d0PX1PFDYbxGO90", "authDomain": "nusantara-railway.firebaseapp.com", "databaseURL": "https://nusantara-railway-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "nusantara-railway", "storageBucket": "nusantara-railway.firebasestorage.app", "messagingSenderId": "231092371255", "appId": "1:231092371255:web:6f93b373d50c37e5f764b2"};</script>
 </head>
 <body>
@@ -1100,7 +1100,7 @@ const tagOf = (idn) => /kopi/i.test(idn) ? 'coffee' : /warung|toko|rumah makan|r
 // data_content.js holds the "feel" (10 = snack stall ... 6000 = giant); this turns it into the real price and yield.
 const nice = (n) => { const k = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.round(n / k) * k; };
 const realPrice = (p) => nice(100 * (p / 10) ** 1.5);
-const realRate = (p, rate) => Math.max(1, Math.round(rate * (100 / realPrice(p)) ** 0.3));
+const realRate = (p, rate) => Math.min(100, Math.max(2, Math.round(rate * 1.6 * (100 / realPrice(p)) ** 0.22))); // cheap shops earn their price back in a year or two, big buildings take ten
 const PROP_LIST = [];
 Object.entries(PROPS).forEach(([city, list]) => list.forEach((p, i) =>
   PROP_LIST.push({ id: city + ':' + i, city, ja: p[0], idn: p[1], price: realPrice(p[2]), rate: realRate(p[2], p[3]), tag: p[4] || tagOf(p[1]) })));
@@ -2281,8 +2281,8 @@ const SND = (() => {
       pluck: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v * 0.8, { type: 'triangle' }); osc(t, f, d * 0.6, v * 0.34, { type: 'sawtooth', lp: 3400, lp2: 500, lt: d * 0.4 }); noise(t, 0.008, v * 0.2, { f: 3200 }); },
       brass: (t, m, d, v) => { const f = hz(m), h = Math.max(0.01, d - 0.09); [-7, 7].forEach((det) => osc(t, f, 0.1, v * 0.42, { type: 'sawtooth', a: 0.022, hold: h, det, lp: 700, lp2: 700 + f * 3.2, lt: 0.07 })); osc(t, f, 0.1, v * 0.3, { a: 0.02, hold: h }); },
       pad: (t, m, d, v) => { const f = hz(m); [-9, 9].forEach((det) => osc(t, f, 0.4, v * 0.5, { type: 'sawtooth', a: 0.18, hold: Math.max(0.01, d - 0.3), det, lp: 850 })); },
-      bass: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 2, d * 0.6, v * 0.35, { type: 'triangle', lp: 900 }); },
-      dut: (t, v) => { osc(t, 128, 0.24, v, { f2: 62, ft: 0.12 }); noise(t, 0.02, v * 0.3, { f: 500 }); }, lang: (t, v) => osc(t, 176, 0.17, v * 0.8, { f2: 235, ft: 0.1 }), tak: (t, v) => { noise(t, 0.05, v * 0.8, { f: 2100, q: 1.2 }); osc(t, 420, 0.05, v * 0.35, { f2: 260 }); },
+      bass: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 2, d * 0.7, v * 0.5, { type: 'triangle', lp: 1100 }); osc(t, f * 3, d * 0.4, v * 0.2); }, // the upper partials are what a small speaker can play
+      dut: (t, v) => { osc(t, 128, 0.24, v, { f2: 62, ft: 0.12 }); osc(t, 250, 0.09, v * 0.4, { f2: 130 }); noise(t, 0.02, v * 0.3, { f: 500 }); }, lang: (t, v) => osc(t, 176, 0.17, v * 0.8, { f2: 235, ft: 0.1 }), tak: (t, v) => { noise(t, 0.05, v * 0.8, { f: 2100, q: 1.2 }); osc(t, 420, 0.05, v * 0.35, { f2: 260 }); },
       shk: (t, v) => noise(t, 0.035, v * 0.5, { type: 'highpass', f: 6200 }), cym: (t, v, d = 1.1) => { noise(t, d, v * 0.5, { type: 'highpass', f: 5200 }); noise(t, d * 0.5, v * 0.2, { f: 8200, q: 3 }); },
       gong: (t, m, v, d = 3) => { const f = hz(m); osc(t, f, d, v, { a: 0.02 }); osc(t, f * 1.006, d * 0.9, v * 0.6, { a: 0.03 }); osc(t, f * 2.03, d * 0.5, v * 0.3, { a: 0.01 }); osc(t, f * 2.94, d * 0.3, v * 0.16); },
       thud: (t, v, f = 130) => { osc(t, f, 0.36, v, { f2: 38, ft: 0.2 }); noise(t, 0.16, v * 0.6, { type: 'lowpass', f: 700, f2: 120 }); },
@@ -2321,7 +2321,7 @@ const SND = (() => {
   const TUNES = {
     title: { bpm: 104, key: 62, sc: MAJ, lead: 'ang', two: 'flute', arp: 'metal', ap: '1.3.5.3.', dr: 'D...s.k.D.D.s.k.', bs: 'x..x..x.', ch: '0 9m 5 7 0 4m 5 0 5 0 2m 7 5 7 0 0', mel: "5..61'.5. 6.5.3... 4..56.1'. 5....... 5..61'.2'. 7.5.3... 4.3.2.5. 1....... 6..6 6.1'. 5.3.1... 4..4 6.5. 2...3.4. 6..7 1'.2'. 7.5.6.7. 1'......_ 1'..5 3.1." },
     jawa: { bpm: 116, key: 62, sc: PEN, lead: 'flute', two: 'metal', arp: 'metal', ap: '13531353', dr: 'D.k.l.k.D.D.l.kk', bs: 'x...x.x.', gg: 1, ch: '0 9m 0 7 0 9m 7 0 9m 9m 7 2m 5 0 7 0', mel: "1'.5.453. 4.321.._ 2.3.4.5. 4..._451' 2'.1'.5.4. 5.432.._ 3.4.2.3. 1...._.. 5.5.1'.5. 4.5.3... 2.2.4.3. 5....... 1'.1'.2'.1'. 5.4.3.4. 5.4.3.2. 1...._.." },
-    bali: { bpm: 132, key: 61, sc: PEL, lead: 'metal', two: 'flute', arp: 'metal', ap: '1353135313531353', hi: 1, dr: 'Dk.lkD.kDk.lDDkk', bs: 'x..x..x.', gg: 1, ch: '0m 8 8 1 0m 1 3 0m 0m 0m 5m 0m 8 3 8 0m', mel: "1..3..4. 5.4.3... 4..5..1'. 5....... 1..3..4. 5.1'.5.4. 3.4.2.3. 1....... 4..454.. 3.2.3... 5..51'.5. 4....... 1'.5.4.5. 3.4.5.4. 3.2.1.2. 1......." },
+    bali: { both: 1, bpm: 132, key: 61, sc: PEL, lead: 'metal', two: 'flute', arp: 'metal', ap: '1353135313531353', hi: 1, dr: 'Dk.lkD.kDk.lDDkk', bs: 'x..x..x.', gg: 1, ch: '0m 8 8 1 0m 1 3 0m 0m 0m 5m 0m 8 3 8 0m', mel: "1..3..4. 5.4.3... 4..5..1'. 5....... 1..3..4. 5.1'.5.4. 3.4.2.3. 1....... 4..454.. 3.2.3... 5..51'.5. 4....... 1'.5.4.5. 3.4.5.4. 3.2.1.2. 1......." },
     sumatra: { bpm: 122, key: 57, sc: [0, 2, 3, 5, 7, 8, 11], lead: 'reed', two: 'pluck', arp: 'pluck', ap: '_35_35_35_3', dr: 'D.kkD.k.D.kkDDk.', bs: 'x..xx.x.', ch: '0m 5m 7 0m 0m 5m 7 0m 3 8 5m 7 0m 5m 7 0m', mel: "5.5.6.5. 4.3.4... 5.4.3.2. 3....... 5.5.1'.5. 6.5.4... 7.2.4.3. 1....... 3'.3'.2'.1'. 1'.6.5... 6.6.5.4. 5....... 1'.7.1'.5. 6.4.5.4. 3.2.7,.2. 1......." },
     kalimantan: { bpm: 100, key: 60, sc: PEN, lead: 'pluck', two: 'flute', arp: 'pluck', ap: '1.5.3.5.', dr: 'D..s..k.D.s...k.', bs: 'x...x...', ch: '0 0 2m 0 9m 2m 0 0 5 2m 5 0 9m 7 0 0', mel: "1.2.3.5. 4.3.3... 2.3.5.4. 3....... 5.1'.5.4. 5.4.2... 3.2.1.2. 1....... 1'.1'.5.1'. 2'.1'.5... 4.5.1'.5. 4....... 5.4.3.2. 3.5.4.2. 1....... 1...2.3." },
     sulawesi: { bpm: 126, key: 59, sc: MPN, lead: 'wood', two: 'reed', arp: 'metal', ap: '1.3.5.3.', dr: 'D.kD.kD.D.kD.kkk', bs: 'x..x.xx.', gg: 1, ch: '0m 3 3 1 0m 3 10 0m 3 3 0m 0m 5m 3 10 0m', mel: "1.13.143 5.4.3... 5.51'.554 3....... 4.45.431 3.4.5... 5.45.343 1....... 1'.1'5.45. 3.4.5... 1'.1'5.43. 4....... 3.34345. 1'.5.4.3. 5.4.3.2. 1......." },
@@ -2334,8 +2334,8 @@ const SND = (() => {
   const parse = (s) => { const o = []; for (const ch of s.replace(/\s+/g, '')) { if (ch === "'") o[o.length - 1].o++; else if (ch === ',') o[o.length - 1].o--; else if (ch === '.') { if (o.length) o[o.length - 1].n++; } else o.push({ d: ch === '_' ? 0 : +ch, o: 0, n: 1 }); } return o; };
   const barsOf = (T) => T.ch.split(' ').length, lenOf = (T) => barsOf(T) * 4 * 60 / T.bpm;
   function tune(k, T, L) {
-    const e = 30 / T.bpm, bars = barsOf(T), ch = T.ch.split(' ').map((c) => ({ r: parseInt(c, 10), m: /m/.test(c) })), deg = (d, o) => T.key + 12 * o + T.sc[(d - 1) % T.sc.length] + 12 * Math.floor((d - 1) / T.sc.length), up = T.lead === 'brass' ? 0 : T.lead === 'reed' || T.lead === 'flute' ? 12 : 12, V = { flute: 0.27, reed: 0.3, metal: 0.26, bell: 0.3, ang: 0.26, wood: 0.4, pluck: 0.34, brass: 0.2 };
-    let t = 0; const mel = parse(T.mel); mel.forEach((n) => { const d = n.n * e; if (n.d) { const m = deg(n.d, n.o) + up; if (T.lead === 'metal' || T.lead === 'bell' || T.lead === 'wood' || T.lead === 'pluck') k[T.lead](t, m, Math.max(0.35, d * 1.15), V[T.lead]); else k[T.lead](t, m, d * 0.94, V[T.lead]); if (t >= L / 2 - 0.01 && !T.dark) k[T.two](t + (T.two === 'metal' ? 0 : 0.012), m - (T.two === 'flute' ? 0 : 12), Math.max(0.3, d * 0.9), V[T.two] * 0.5); } t += d; });
+    const e = 30 / T.bpm, bars = barsOf(T), ch = T.ch.split(' ').map((c) => ({ r: parseInt(c, 10), m: /m/.test(c) })), deg = (d, o) => T.key + 12 * o + T.sc[(d - 1) % T.sc.length] + 12 * Math.floor((d - 1) / T.sc.length), up = T.lead === 'brass' ? 0 : T.lead === 'reed' || T.lead === 'flute' ? 12 : 12, V = { flute: 0.27, reed: 0.3, metal: 0.36, bell: 0.34, ang: 0.26, wood: 0.4, pluck: 0.34, brass: 0.2 };
+    let t = 0; const mel = parse(T.mel); mel.forEach((n) => { const d = n.n * e; if (n.d) { const m = deg(n.d, n.o) + up; if (T.lead === 'metal' || T.lead === 'bell' || T.lead === 'wood' || T.lead === 'pluck') k[T.lead](t, m, Math.max(0.35, d * 1.15), V[T.lead]); else k[T.lead](t, m, d * 0.94, V[T.lead]); if ((T.both || t >= L / 2 - 0.01) && !T.dark) k[T.two](t + (T.two === 'metal' ? 0 : 0.012), m - (T.two === 'flute' ? 0 : 12), Math.max(0.3, d * 0.9), V[T.two] * 0.5); } t += d; });
     for (let b = 0; b < bars; b++) { const t0 = b * 8 * e, c = ch[b], tr = [c.r, c.r + (c.m ? 3 : 4), c.r + 7], fold = (x) => { while (x > 9) x -= 12; return x; };
       [...T.ap].forEach((a, i) => { if (!/\d/.test(a)) return; const s = 8 / T.ap.length, m = T.key + (T.hi ? 24 : 12) + fold(tr[(+a - 1) / 2 | 0]) + (T.dark ? -12 : 0); k[T.arp](t0 + i * s * e, m, 0.34, 0.085 + (i % 4 ? 0 : 0.03)); });
       if (T.arp !== 'pluck' || T.dark) tr.forEach((x) => k.pad(t0, T.key + fold(x), 8 * e, T.dark ? 0.05 : 0.036)); const lo = T.key - 24 + ((fold(c.r) + 12) % 12); [...T.bs].forEach((x, i) => { if (x === 'x') k.bass(t0 + i * e, (lo < 36 ? lo + 12 : lo) + (i === 6 && b % 2 ? 7 : 0), 0.32, 0.36); });
@@ -4552,7 +4552,7 @@ const COINS = (() => {
   function bill(g, c, x, y) { const w = 15, h = c.rest ? 4.6 : 8.5 * (0.35 + 0.65 * Math.abs(Math.cos(c.th))), b = c.rest ? 1 : Math.sin(c.th * 1.7) * 6; g.save(); g.translate(x, y); g.rotate(c.rest ? (c.ax || 0) * 0.3 : Math.sin(c.ph || c.th) * 0.4); g.beginPath(); g.moveTo(-w, -h); g.quadraticCurveTo(0, -h - b, w, -h); g.lineTo(w, h); g.quadraticCurveTo(0, h - b, -w, h); g.closePath(); g.lineWidth = 1.8; g.strokeStyle = '#6b2430'; g.stroke(); g.fillStyle = '#f2959b'; g.fill(); g.beginPath(); g.moveTo(-w + 3, -h + 2); g.quadraticCurveTo(0, -h - b + 2, w - 3, -h + 2); g.lineTo(w - 3, h - 2); g.quadraticCurveTo(0, h - b - 2, -w + 3, h - 2); g.closePath(); g.lineWidth = 0.9; g.strokeStyle = '#c4545f'; g.stroke(); g.beginPath(); g.ellipse(0, -b / 2, 4.2, h * 0.5, 0, 0, 7); g.fillStyle = '#fff1ea'; g.fill(); g.stroke(); g.restore(); }
   function draw(a) {
     let g = a.g; const g1 = g; const fr = a.fg && (a.sp.length > 0 || a.c.some((c) => c.z < 0.2)); for (const x of [a.g, fr || a.ff ? a.fg : null]) if (x) { x.setTransform(a.d, 0, 0, a.d, 0, 0); x.clearRect(0, 0, a.W, a.H); }
-    if (a.o.k === 'gush' && a.glow > 0) { const x = a.o.x / 100 * a.W, y = gy(a, 0.4), r = 74; const k = g.createRadialGradient(x, y - 14, 4, x, y - 14, r); k.addColorStop(0, `rgba(255,246,170,${0.85 * a.glow})`); k.addColorStop(0.4, `rgba(255,214,70,${0.4 * a.glow})`); k.addColorStop(1, 'rgba(255,200,40,0)'); g.fillStyle = k; g.fillRect(x - r, y - 14 - r, r * 2, r * 2); }
+    if (a.o.k === 'gush' && a.glow > 0 && !a.o.flat) { const x = a.o.x / 100 * a.W, y = gy(a, 0.4), r = 74; const k = g.createRadialGradient(x, y - 14, 4, x, y - 14, r); k.addColorStop(0, `rgba(255,246,170,${0.85 * a.glow})`); k.addColorStop(0.4, `rgba(255,214,70,${0.4 * a.glow})`); k.addColorStop(1, 'rgba(255,200,40,0)'); g.fillStyle = k; g.fillRect(x - r, y - 14 - r, r * 2, r * 2); }
     a.ff = fr; a.c.sort((p, q) => q.z - p.z || p.h - q.h); for (const c of a.c) { g = a.fg && c.z < 0.2 ? a.fg : g1; const y = gy(a, c.z); if (c.goal === undefined) { const s = Math.max(0.35, 1 - c.h / 190); g.globalAlpha = 0.2 * s; g.beginPath(); g.ellipse(c.x + 2, y + 3, c.r * s * 1.1, c.r * 0.36 * s, 0, 0, 7); g.fillStyle = '#16352a'; g.fill(); } g.globalAlpha = c.fade ? c.fade / 0.4 : 1; (c.bill ? bill : coin)(g, c, c.x, y - c.h - (c.rest ? 1 : c.roll ? c.r : c.r * 0.6)); g.globalAlpha = 1; }
     g = a.fg || g1; for (const s of a.sp) { const k = Math.sin(Math.min(1, s.t) * Math.PI) * s.s; g.fillStyle = '#fffbe0'; g.beginPath(); g.moveTo(s.x, s.y - k * 1.5); g.quadraticCurveTo(s.x, s.y, s.x + k * 1.5, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y + k * 1.5); g.quadraticCurveTo(s.x, s.y, s.x - k * 1.5, s.y); g.quadraticCurveTo(s.x, s.y, s.x, s.y - k * 1.5); g.fill(); }
   }
@@ -5259,7 +5259,7 @@ let cashT = 0, cashI = 0;
 function cashFx(pi, kind, amt, card) {
   const el = $('cashFx'); if (!el || reduced() || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(cashT); clearInterval(cashI); const up = kind !== 'minus', str = card ? '' : (up ? '+' : '−') + money(Math.abs(amt)), n = str.length, w = 112, h = 150;
   if (card) SND.play('card'); else { for (let i = 0; i < 9; i++) SND.play('tick', { at: 0.1 + i * 0.07, v: 0.5, r: 1 + i * 0.03, gap: 20 }); SND.play(up ? 'plus' : 'minus', { at: 0.62 }); }
-  el.className = up ? 'up' : 'dn'; el.innerHTML = `<div class="cfb" style="width:${w}px;height:${h}px">${man(boss(pi), up ? 'joy' : 'cry', 50, 2, w)}</div>` + (card ? `<div class="cfc g-${CARD_GROUP[card]}">${cardPic(card, 78, 98)}</div>` : `<b class="cfn" style="font-size:${Math.min(46, (Math.min(innerWidth, 560) - 138) / [...str].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : c === ' ' ? 0.3 : 0.64), 0)).toFixed(0)}px"></b>`) + (card ? '' : up ? COINS.gush(9, 50, { wait: 0.2, bill: 0.1 }) : COINS.pass(26, 110, 9, { wait: 0.1 }));
+  el.className = up ? 'up' : 'dn'; el.innerHTML = `<div class="cfb" style="width:${w}px;height:${h}px">${man(boss(pi), up ? 'joy' : 'cry', 50, 2, w)}</div>` + (card ? `<div class="cfc g-${CARD_GROUP[card]}">${cardPic(card, 78, 98)}</div>` : `<b class="cfn" style="font-size:${Math.min(46, (Math.min(innerWidth, 560) - 138) / [...str].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : c === ' ' ? 0.3 : 0.64), 0)).toFixed(0)}px"></b>`) + (card ? '' : up ? COINS.gush(9, 50, { wait: 0.2, bill: 0.1, flat: 1 }) : COINS.pass(26, 110, 9, { wait: 0.1 }));
   el.style.animation = 'none'; el.hidden = false; void el.offsetWidth; el.style.animation = ''; const b = el.querySelector('.cfn'), t0 = performance.now(); if (b) { const f = () => { const k = Math.floor((performance.now() - t0 - 260) / (460 / n)); b.textContent = [...str].map((c, i) => (i <= k || !/\d/.test(c) ? c : Math.floor(Math.random() * 10))).join(''); if (k >= n) { clearInterval(cashI); b.classList.add('ok'); } }; f(); cashI = setInterval(f, 45); }
   cashT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1900);
 }
@@ -5406,6 +5406,7 @@ const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEA
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
   return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic pic">${propIcon(id)}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
+let hitSeq = '';
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
@@ -5436,7 +5437,7 @@ function renderAct() {
     el.innerHTML = `<div class="panel sheet"><div style="display:flex;gap:10px;align-items:center;font-weight:800">${cIcon(S.pending)}<span>${tx('targetTitle', [cardName(S.pending)])}</span></div><div class="opts">` + S.players.map((q, i) => i === S.cur ? '' : `<button data-pl="${i}" ${E.targetOk(S, S.pending, i) ? '' : 'disabled'}><span style="width:14px;height:14px;border-radius:50%;background:${pcol(i)}"></span><b>${esc(q.name)}</b><span class="r">${esc(posName(q.pos))}<br>${money(q.cash)}</span></button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
     on('[data-pl]', (d) => act({ type: 'TARGET', pl: +d.pl }));
   } else if (S.phase === 'start') {
-    el.innerHTML = say(tx('wait', [p.name]), net) +
+    el.innerHTML = (p.cash < 0 ? `<div class="panel dtip">${tx('debtTip')}</div>` : '') + say(tx('wait', [p.name]), net) +
       `<div class="cmd"><button id="bCards">${I.card}${t2('cCard')}<span class="badge">${p.cards.length}</span></button><button class="main" id="bRoll">${I.die(5)}${t2('cDice')}</button><button id="bMore">${I.more}${t2('cMore')}</button></div>`;
     $('bRoll').onclick = () => act({ type: 'ROLL' }); $('bCards').onclick = () => openCards();
   } else if (S.phase === 'choose') {
@@ -5451,7 +5452,8 @@ function renderAct() {
       $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
-      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      const hit = S.walk.path.length === 1 ? !!S.options[S.dest] : !!E.reachable(B, p.pos, S.walk.left, S.dest)[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
+      el.innerHTML = say(hit ? `<b style="color:var(--red)">${tx('reachQ')}</b>` : canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
@@ -5760,8 +5762,8 @@ function tutTick() {
   const h = box.offsetHeight, top = !r ? Math.max(8, H * 0.42 - h / 2) : r.top + r.height / 2 > H * 0.5 ? Math.max(8, r.top - h - 18) : Math.min(H - h - 8, r.top + r.height + 18); box.style.top = top + 'px';
 }
 // ===== Which sound plays when, and which tune belongs to which part of the country =====
-Object.assign(TX.ja, { sndS: '効果音', sndM: '音楽', sndOn: 'オン', sndOff: 'オフ' });
-Object.assign(TX.id, { sndS: 'Efek suara', sndM: 'Musik', sndOn: 'Nyala', sndOff: 'Mati' });
+Object.assign(TX.ja, { sndS: '効果音', sndM: '音楽', sndOn: 'オン', sndOff: 'オフ', reachQ: '⭐ 目的地にちょうど着ける！', debtTip: '借金中！ 目的地に着けば、借金はなくなる' });
+Object.assign(TX.id, { sndS: 'Efek suara', sndM: 'Musik', sndOn: 'Nyala', sndOff: 'Mati', reachQ: '⭐ Bisa pas sampai di tujuan!', debtTip: 'Sedang berutang! Sampai di tujuan, utangmu lunas' });
 // scene -> [sound, seconds after the start, loudness, speed]
 const CUES = {
   arrive: [['toot', 0], ['arrive', 0.85], ['cheer', 1.6, 0.8], ['firew', 2.6, 0.7], ['firew', 3.6, 0.6, 1.2]], buy: [['mono', 0.1], ['cheer', 0.8, 0.6]], upgrade: [['hammer', 0.36], ['hammer', 0.92, 1, 1.05], ['hammer', 1.48, 1, 0.96], ['mono', 1.7, 0.7]],
@@ -5808,7 +5810,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 10; // rooms only work between devices with the same version
+const GAME_V = 11; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests

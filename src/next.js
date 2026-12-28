@@ -93,6 +93,7 @@ const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEA
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
   return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic pic">${propIcon(id)}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
+let hitSeq = '';
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
@@ -123,7 +124,7 @@ function renderAct() {
     el.innerHTML = `<div class="panel sheet"><div style="display:flex;gap:10px;align-items:center;font-weight:800">${cIcon(S.pending)}<span>${tx('targetTitle', [cardName(S.pending)])}</span></div><div class="opts">` + S.players.map((q, i) => i === S.cur ? '' : `<button data-pl="${i}" ${E.targetOk(S, S.pending, i) ? '' : 'disabled'}><span style="width:14px;height:14px;border-radius:50%;background:${pcol(i)}"></span><b>${esc(q.name)}</b><span class="r">${esc(posName(q.pos))}<br>${money(q.cash)}</span></button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
     on('[data-pl]', (d) => act({ type: 'TARGET', pl: +d.pl }));
   } else if (S.phase === 'start') {
-    el.innerHTML = say(tx('wait', [p.name]), net) +
+    el.innerHTML = (p.cash < 0 ? `<div class="panel dtip">${tx('debtTip')}</div>` : '') + say(tx('wait', [p.name]), net) +
       `<div class="cmd"><button id="bCards">${I.card}${t2('cCard')}<span class="badge">${p.cards.length}</span></button><button class="main" id="bRoll">${I.die(5)}${t2('cDice')}</button><button id="bMore">${I.more}${t2('cMore')}</button></div>`;
     $('bRoll').onclick = () => act({ type: 'ROLL' }); $('bCards').onclick = () => openCards();
   } else if (S.phase === 'choose') {
@@ -138,7 +139,8 @@ function renderAct() {
       $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
-      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      const hit = S.walk.path.length === 1 ? !!S.options[S.dest] : !!E.reachable(B, p.pos, S.walk.left, S.dest)[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
+      el.innerHTML = say(hit ? `<b style="color:var(--red)">${tx('reachQ')}</b>` : canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });

@@ -191,7 +191,7 @@ const tagOf = (idn) => /kopi/i.test(idn) ? 'coffee' : /warung|toko|rumah makan|r
 // data_content.js holds the "feel" (10 = snack stall ... 6000 = giant); this turns it into the real price and yield.
 const nice = (n) => { const k = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.round(n / k) * k; };
 const realPrice = (p) => nice(100 * (p / 10) ** 1.5);
-const realRate = (p, rate) => Math.max(1, Math.round(rate * (100 / realPrice(p)) ** 0.3));
+const realRate = (p, rate) => Math.min(100, Math.max(2, Math.round(rate * 1.6 * (100 / realPrice(p)) ** 0.22))); // cheap shops earn their price back in a year or two, big buildings take ten
 const PROP_LIST = [];
 Object.entries(PROPS).forEach(([city, list]) => list.forEach((p, i) =>
   PROP_LIST.push({ id: city + ':' + i, city, ja: p[0], idn: p[1], price: realPrice(p[2]), rate: realRate(p[2], p[3]), tag: p[4] || tagOf(p[1]) })));

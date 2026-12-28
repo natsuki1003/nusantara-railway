@@ -1,6 +1,6 @@
 // ===== Which sound plays when, and which tune belongs to which part of the country =====
-Object.assign(TX.ja, { sndS: '効果音', sndM: '音楽', sndOn: 'オン', sndOff: 'オフ' });
-Object.assign(TX.id, { sndS: 'Efek suara', sndM: 'Musik', sndOn: 'Nyala', sndOff: 'Mati' });
+Object.assign(TX.ja, { sndS: '効果音', sndM: '音楽', sndOn: 'オン', sndOff: 'オフ', reachQ: '⭐ 目的地にちょうど着ける！', debtTip: '借金中！ 目的地に着けば、借金はなくなる' });
+Object.assign(TX.id, { sndS: 'Efek suara', sndM: 'Musik', sndOn: 'Nyala', sndOff: 'Mati', reachQ: '⭐ Bisa pas sampai di tujuan!', debtTip: 'Sedang berutang! Sampai di tujuan, utangmu lunas' });
 // scene -> [sound, seconds after the start, loudness, speed]
 const CUES = {
   arrive: [['toot', 0], ['arrive', 0.85], ['cheer', 1.6, 0.8], ['firew', 2.6, 0.7], ['firew', 3.6, 0.6, 1.2]], buy: [['mono', 0.1], ['cheer', 0.8, 0.6]], upgrade: [['hammer', 0.36], ['hammer', 0.92, 1, 1.05], ['hammer', 1.48, 1, 0.96], ['mono', 1.7, 0.7]],

@@ -16,7 +16,8 @@ const gsp = (k, x, y, w = 80, anim = '', style = '') => spr(Art.goods[k](), '-40
 const big = (t, x, y, size = 80, anim = 'pop .5s both', style = '') => `<div class="sp" style="left:${x}%;bottom:${y}%;width:160px;margin-left:-80px;text-align:center;font-size:${size}px;line-height:1.1;font-weight:900;${style}"><div style="animation:${anim}">${t}</div></div>`;
 const hs = (x, y, w, anim, c = '#df7252', style = '') => spr(Art.house(0, 0, 1, c), '-18 -34 38 42', w, x, y, anim, style);
 const pr = (k, x, y, w = 90, anim = '', style = '') => spr(Art.prop[k](), '-36 -62 72 78', w, x, y, anim, style); // a prop
-const csp = (k, x, y, w = 70, anim = '', style = '') => spr(Art.card[k](), '-40 -50 80 100', w, x, y, anim, 'border-radius:11px;border:4px solid #fff;overflow:hidden;box-shadow:0 5px 12px rgba(0,0,0,.35);' + style); // a card
+const CARDF = (k) => `<defs><clipPath id="cfr"><rect x="-40" y="-50" width="80" height="100" rx="10"/></clipPath></defs><g clip-path="url(#cfr)">${Art.card[k]()}</g><rect x="-38" y="-48" width="76" height="96" rx="9" fill="none" stroke="#fff" stroke-width="5.5"/>`;
+const csp = (k, x, y, w = 70, anim = '', style = '') => spr(CARDF(k), '-43 -53 86 106', w, x, y, anim, style); // a card with its white frame
 const COIN = '<circle r="10" fill="#c98d10"/><circle cy="-1.500" r="10" fill="#f6c93f"/><circle cy="-1.500" r="7" fill="none" stroke="#c98d10" stroke-width="1.500"/><path d="M-3 -5V3M-3 -5H1Q4 -5 4 -2Q4 0 1 0H-3" stroke="#a87412" stroke-width="1.800" fill="none"/>';
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i, rndAt(i + 1, n), rndAt(n, i + 3))).join('');
 const coinFly = (x0, x1, n = 12, o) => COINS.pass(x0, x1, n, o), coinRain = (n = 16, x = 50, o) => COINS.gush(n, x, o);

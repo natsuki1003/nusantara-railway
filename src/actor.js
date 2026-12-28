@@ -207,6 +207,7 @@ const ACTS = (() => {
     reach: { loop: 0, k: [[0.5, { yaw: 60, bend: 18, legs: 'lunge', l: [70, 72, 86, 88], r: [96, 74, 92, 84], e: 'wide', m: 'yell', b: -8, tear: 1 }], [0.4, { yaw: 60, bend: 24, legs: 'lunge', l: [80, 72, 90, 88], r: [84, 74, 86, 84], e: 'x', m: 'yell', b: -8, tear: 1 }]] },
     press: { loop: 0, k: [[0.5, { yaw: 50, r: [64, 74, 86, 86], l: [16, 30, 26, 60], bend: 10, hp: 6, e: 'open', m: 'smile' }], [0.16, { yaw: 50, r: [58, 74, 76, 86], l: [16, 30, 26, 60], bend: 14, hp: 8, sq: 0.1, e: 'happy', m: 'grin', st: 2 }], [1, { yaw: 30, ...F2(40, 62, 112, 100), hr: 6, e: 'star', m: 'grin' }]] },
     ears: { loop: 0, k: [[0.6, { ...F2(96, 40, 206, 40), sq: 0.36, bend: 14, yaw: 20, e: 'x', m: 'grit', b: -6 }], [0.3, { ...F2(96, 40, 206, 40), sq: 0.5, bend: 20, yaw: 20, e: 'x', m: 'yell', b: -6, jump: 4 }]] },
+    crank: { loop: 0, k: [0, 1, 2, 3, 4, 5].map((i) => { const a = i * 60 * Math.PI / 180, y = Math.cos(a), x = Math.sin(a); return [0.13, { yaw: 56, legs: 'lunge', r: [74 + y * -26, 74, 92 + y * -34 + x * 8, 84], l: [44, 30, 60, 90], bend: 12 + x * 7, tw: x * 9, hip: x * 3, sq: 0.1 + y * 0.08, e: 'open', m: 'grit', b: 3, st: 2.4 }]; }) },
     push: { loop: 0, cyc: 0.7, k: [[9, { yaw: 78, legs: 'walk', bend: 30, l: [84, 78, 88, 88], r: [84, 78, 88, 88], hp: -10, e: 'x', m: 'grit', b: 6, sweat: 1 }]] },
   });
   A.stand = { loop: 0, k: [[1.2, { yaw: 18, ...DOWN, e: 'open', m: 'smile' }], [1.1, { yaw: 12, ...DOWN, hr: 5, hip: 2, e: 'happy', m: 'smile' }]] };

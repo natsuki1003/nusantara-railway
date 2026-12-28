@@ -24,6 +24,7 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 - `src/person.js` … 動く人の絵（社長・お客さん。腕・足・表情を数字で指定）／ `src/stagebg.js` … 食堂・屋台通り・舞台などの背景 ／ `src/festa.js` … お祭りと季節の町のかざり
 - `src/dice.js` … 立体サイコロ（WebGL。使えない端末は絵で表示）／ `src/tufilm.js` … トゥユルの変身アニメーション ／ `src/letterart.js` … 絵としての文字とおみくじ4枚（字の形は `python3 lettergen/gen_letters.py` で `src/letters.js` に生成。元の字は Noto CJK JP と Archivo Black、SIL Open Font License）
 - `src/art5.js` … 乗り物の前・後ろの絵（地図で向きが変わる） ／ `src/actor.js` … 関節で動く人（体の向き・演技の一覧） ／ `src/coins.js` … コインとお札の動き ／ `src/soft.js` … 絵をやわらかく曲げて動かす・土地の人の手と頭 ／ `src/direct.js` … できごと・カードごとの演出
+- `src/sound.js` … 効果音と音楽（音のファイルは使わず、計算で作る） ／ `src/cues.js` … どの場面でどの音を鳴らすか・地方ごとの曲・音のオンとオフ
 - `src/art3.js` / `src/art4.js` … 駅の絵の描き直し（208駅。土地の人・名産・家がある小さな場面）／ `src/cards.js` … カードと小物の絵 ／ `src/propic.js` … 物件の絵（名前から選ぶ）
 - `src/water.js` … 川・湖・橋 ／ `src/season.js` … 月ごとの景色と、駅で手をふる土地の人
 - `src/title.js` … タイトル画面 ／ `src/result.js` … 決算と結果発表の画面 ／ `src/scenes.js` / `src/places.js` … できごとの場面

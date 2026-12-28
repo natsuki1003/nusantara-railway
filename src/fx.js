@@ -6,7 +6,7 @@ function rollFx(wait = 0) {
   setTimeout(() => {
     el.hidden = false; el.className = 'fx'; el.innerHTML = `<div class="d3sum">${n > 1 ? esc(txt('sumIs', [fin.reduce((a, b) => a + b, 0)])) : ''}</div>`;
     let end = DICE3.roll(el, fin); if (!end) { el.insertAdjacentHTML('afterbegin', `<div class="d3row">${fin.map((v) => I.die(v)).join('')}</div>`); end = 700; }
-    setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 620 : 400));
+    let over = 0; const fin1 = () => { if (over) return; over = 1; el.style.pointerEvents = ''; el.onpointerdown = null; el.hidden = true; el.innerHTML = ''; busy = false; render(); }; setTimeout(() => el.classList.add('done'), end); setTimeout(fin1, end + (n > 1 ? 620 : 400)); el.style.pointerEvents = 'auto'; const born = performance.now(); el.onpointerdown = (e) => { e.preventDefault(); if (performance.now() - born > 450) fin1(); }; // a tap goes on at once
   }, wait);
 }
 // the card that is used flies in front of everybody

@@ -323,7 +323,7 @@ function drawVeh(g, t, o, now, s, cur, far) {
 function flight(i, to) {
   const t = tokens[i], q = wpos(to); if (reduced() || !t || !q || !cam) return 0; const d = Math.hypot(q[0] - t.x, q[1] - t.y); if (d < 60) return 0;
   const ms = Math.round(Math.min(4200, 2100 + d * 0.42)), z0 = Math.max(0.95, Math.min(1.3, cam.z > 0.62 ? cam.z : zNormal())), zf = Math.min(z0, Math.max(0.3, Math.min(0.78, view.w * 1.1 / d))), n = S.players.filter((p, j) => j < i && p.pos === to).length, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n];
-  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; redraw(); return ms;
+  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; SND.play('heli', { r: 3.4 / Math.max(2, ms / 1000) }); redraw(); return ms;
 }
 function stepFlight(t, now) { // position, height, tilt and camera for this moment
   const C = t.cine, e = now - t.t0 + C.skip, up = clamp01(e / C.up), dn = clamp01((e - (t.ms - C.dn)) / C.dn), p = ease(clamp01((e - C.up * 0.7) / (t.ms - C.up * 0.7 - C.dn * 0.75)));
@@ -343,7 +343,7 @@ function renderMap() { // trains glide to where the rules say they are
     if (t.cine) return; // it is in the air: the flight brings it there
     if (t.tx !== tx1 || t.ty !== ty1) { const dx = tx1 - t.x, dy = ty1 - t.y, d = Math.hypot(dx, dy), nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (d > 40) t.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd';
       const E0 = world().B, nb = !!E0.adj[t.at] && E0.adj[t.at].includes(pos), sw = nb && E0.edges.some((e) => e.mode === 'sea' && ((e.a === t.at && e.b === pos) || (e.b === t.at && e.a === pos)));
-      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); }
+      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); if (nb) stepSound(t); else if (d > 60) SND.play('whoosh', { v: 0.6 }); }
   }); tokens.length = S.players.length; redraw();
 }
 const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1, 1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1, 1], ['java', 'ジャワ', 'Jawa', 1, 1], ['sulawesi', 'スラウェシ', 'Sulawesi', -1, 1], ['papua', 'パプア', 'Papua', -1, 1], ['seram', 'マルク', 'Maluku', 1, 1], ['sumba', 'ヌサトゥンガラ', 'Nusa Tenggara', 1, 2], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', -1], ['sumba', 'スンバ', 'Sumba', 1], ['timor', 'ティモール', 'Timor', 1], ['halmahera', 'ハルマヘラ', 'Halmahera', -1], ['bangka', 'バンカ', 'Bangka', -1], ['belitung', 'ブリトゥン', 'Belitung', 1], ['madura', 'マドゥラ', 'Madura', -1]];

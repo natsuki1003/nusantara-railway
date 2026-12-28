@@ -165,7 +165,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 @media(max-height:700px){.cmd svg{width:22px;height:22px}.cmd .main svg{width:28px;height:28px}.dirs{transform:scale(.86);margin:-10px -12px}.cmd button{height:58px}.cmd button.main{height:70px}.talk .pic{width:76px;height:80px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.sndrow small{font-weight:800;opacity:.75;margin-left:4px}.sndrow button[aria-pressed=false]{opacity:.7}#bEnd.auto{position:relative;overflow:hidden}#bEnd.auto::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;animation:endbar var(--ms) linear both}@keyframes endbar{from{transform:scaleX(0)}to{transform:none}}</style>
 <script>window.NUSA_FIREBASE = {"apiKey": "AIzaSyBFYOPIKJbwrF0_GZ82d0PX1PFDYbxGO90", "authDomain": "nusantara-railway.firebaseapp.com", "databaseURL": "https://nusantara-railway-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "nusantara-railway", "storageBucket": "nusantara-railway.firebasestorage.app", "messagingSenderId": "231092371255", "appId": "1:231092371255:web:6f93b373d50c37e5f764b2"};</script>
 </head>
 <body>
@@ -180,6 +180,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="titleArt"></div>
   <h2 class="title vh">ヌサンタラ鉄道<span>Kereta Nusantara</span></h2>
   <div class="seg" id="langs2"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div>
+  <div class="seg sndrow" style="margin-top:8px"></div>
   <div id="tutRow"><button id="tutBtn" style="width:100%"></button><p class="sub" id="tutNote" style="text-align:center;margin:4px 0 10px"></p></div>
   <div class="row tabs"><button id="tabLocal"></button><button id="tabOnline"></button></div>
   <div id="paneLocal">
@@ -991,13 +992,13 @@ const CARDS = {
   langganan: { ja: 'オジェック定期券', idn: 'Kartu Ojek Langganan', dja: 'サイコロ2個で進む。何回か使える', did: 'Maju dengan 2 dadu, bisa dipakai beberapa kali', price: 400, kind: 'move', n: 2, w: 4, uses: true },
   whoosh: { ja: '高速鉄道カード', idn: 'Kartu Kereta Cepat', dja: 'サイコロ3個で進む', did: 'Maju dengan 3 dadu', price: 250, kind: 'move', n: 3, w: 4 },
   cepatpass: { ja: '高速鉄道パス', idn: 'Kartu Langganan Kereta Cepat', dja: 'サイコロ3個で進む。何回か使える', did: 'Maju dengan 3 dadu, bisa dipakai beberapa kali', price: 900, kind: 'move', n: 3, w: 2, uses: true },
-  argo:   { ja: 'アルゴ特急カード', idn: 'Kartu Argo', dja: 'サイコロ5個で進む（ジャワ島の特急列車）', did: 'Maju dengan 5 dadu (kereta eksekutif)', price: 500, kind: 'move', n: 5, w: 2 },
+  argo:   { ja: 'アルゴ特急カード', idn: 'Kartu Argo', dja: 'サイコロ5個で進む（ジャワ島の特急列車）', did: 'Maju dengan 5 dadu (kereta eksekutif)', price: 800, kind: 'move', n: 5, w: 2 },
   becak:  { ja: 'ベチャカード', idn: 'Kartu Becak', dja: 'ちょうど1マスだけ進む', did: 'Maju tepat 1 petak', price: 50, kind: 'fixed', n: 1, w: 4 },
   ojol:   { ja: 'オジョルカード', idn: 'Kartu Ojol', dja: '1〜6の好きな数だけ進める（アプリで呼ぶバイクタクシー）', did: 'Maju 1–6 petak sesukamu (ojek online)', price: 400, kind: 'pickN', w: 3 },
   heli:   { ja: 'ヘリコプターカード', idn: 'Kartu Helikopter', dja: '4か所のヘリポートから選んで飛べる', did: 'Pilih 1 dari 4 helipad lalu terbang ke sana', price: 300, kind: 'heli', w: 3 },
   garuda: { ja: 'ガルーダカード', idn: 'Kartu Garuda', dja: 'すべてのヘリポートから、好きな所へ飛べる', did: 'Terbang ke helipad mana saja', price: 600, kind: 'fly', w: 2 },
   tikus:  { ja: 'ジャラン・ティクス(抜け道)カード', idn: 'Kartu Jalan Tikus', dja: '目的地まで1〜9マスの所へワープする', did: 'Langsung ke petak yang jaraknya 1–9 dari tujuan', price: 700, kind: 'warp', w: 2 },
-  mudik:  { ja: 'ムディック(帰省)カード', idn: 'Kartu Mudik', dja: '自分の物件がある駅のどれかへ帰る', did: 'Pulang ke salah satu kota yang ada propertimu', price: 150, kind: 'warp', w: 2 },
+  mudik:  { ja: 'ムディック(帰省)カード', idn: 'Kartu Mudik', dja: '自分の物件がある駅のどれかへ帰る。家族からおこづかいももらえる', did: 'Pulang ke salah satu kota yang ada propertimu, plus uang saku dari keluarga', price: 150, kind: 'warp', w: 2 },
   macet:  { ja: '大渋滞カード', idn: 'Kartu Macet', dja: '相手1人を1回休みにする', did: 'Satu lawan tidak bisa jalan 1 giliran', price: 200, kind: 'target', w: 4 },
   siput:  { ja: 'カタツムリカード', idn: 'Kartu Siput', dja: '相手は次の3回、サイコロ1個で出目も半分', did: 'Lawan 3 giliran berikutnya cuma 1 dadu, angkanya dibagi dua', price: 250, kind: 'target', w: 3 },
   lampu:  { ja: 'マティ・ランプ(停電)カード', idn: 'Kartu Mati Lampu', dja: '町じゅう停電！ 自分以外の全員が1回休み', did: 'Listrik padam! Semua lawan istirahat 1 giliran', price: 800, kind: 'self', w: 1 },
@@ -1012,8 +1013,8 @@ const CARDS = {
   akuisisi: { ja: '買収カード', idn: 'Kartu Akuisisi', dja: '相手の物件を1つ、定価で強制的に買い取る（買える中で一番高いもの）', did: 'Paksa beli 1 properti lawan dengan harga normal (yang termahal yang bisa dibeli)', price: 600, kind: 'target', w: 1 },
   dompet: { ja: 'お財布交換カード', idn: 'Kartu Tukar Dompet', dja: '相手と所持金をまるごと入れかえる。借金も押し付けられる！', did: 'Tukar seluruh uang dengan lawan. Utang pun ikut pindah!', price: 1500, kind: 'target', w: 1 },
   gotong: { ja: 'ゴトン・ロヨン(助け合い)カード', idn: 'Kartu Gotong Royong', dja: '全員の所持金を合計して、同じ額ずつ分ける', did: 'Uang semua pemain dikumpulkan lalu dibagi rata', price: 1000, kind: 'self', w: 1 },
-  nekat:  { ja: 'ネカット(いちかばちか)カード', idn: 'Kartu Nekat', dja: 'サイコロ2個で10以上なら、全員の所持金を総取り！', did: 'Lempar 2 dadu: 10 ke atas, semua uang lawan jadi milikmu!', price: 600, kind: 'self', w: 1 },
-  arisan: { ja: 'アリサンカード', idn: 'Kartu Arisan', dja: '他の全員からお金を集める', did: 'Tarik uang dari setiap pemain lain', price: 250, kind: 'self', w: 4 },
+  nekat:  { ja: 'ネカット(いちかばちか)カード', idn: 'Kartu Nekat', dja: 'サイコロ2個で9以上なら、全員の所持金を総取り！', did: 'Lempar 2 dadu: 9 ke atas, semua uang lawan jadi milikmu!', price: 600, kind: 'self', w: 1 },
+  arisan: { ja: 'アリサンカード', idn: 'Kartu Arisan', dja: '他の全員からお金を集める', did: 'Tarik uang dari setiap pemain lain', price: 400, kind: 'self', w: 4 },
   celengan: { ja: 'チェレンガン(貯金箱)カード', idn: 'Kartu Celengan', dja: '1年間、毎月お金が増える', did: 'Selama 1 tahun uangmu bertambah tiap bulan', price: 700, kind: 'self', w: 2 },
   warisan: { ja: 'ワリサン(遺産)カード', idn: 'Kartu Warisan', dja: '遠い親せきの遺産が入り、大金をもらえる', did: 'Dapat warisan besar dari kerabat jauh', price: 3000, kind: 'self', w: 1, noshop: true },
   diskon: { ja: 'ディスコン90%カード', idn: 'Kartu Diskon 90%', dja: '次に買う物件1つが、10分の1の値段になる', did: 'Properti berikutnya yang kamu beli diskon 90%', price: 1200, kind: 'self', w: 1 },
@@ -1198,20 +1199,20 @@ function pickDestination(st) {
   log(st, 'newDest', { city: c, bonus: st.destBonus });
 }
 
-function coverDebt(st, pi) { // in debt: properties go at half price, cheapest first
+function coverDebt(st, pi) { // in debt: properties go at half price
   const p = st.players[pi], sold = []; let sum = 0;
   while (p.cash < 0) {
-    const id = Object.keys(st.owners).filter((x) => st.owners[x] === pi).sort((a, b) => PROP[a].price - PROP[b].price)[0];
-    if (!id) break;
+    const mine = Object.keys(st.owners).filter((x) => st.owners[x] === pi).sort((a, b) => propValue(st, a) - propValue(st, b) || (a < b ? -1 : 1)); if (!mine.length) break;
+    const id = mine.find((x) => propValue(st, x) / 2 >= -p.cash) || mine[mine.length - 1]; // one sale that is just enough, so that as few towns as possible are lost
     delete st.owners[id]; p.cash += propValue(st, id) / 2; sum += propValue(st, id) / 2; sold.push(id);
   }
   if (sold.length) log(st, 'forcedSale', { pl: pi, prop: sold[0], n: sold.length, amt: sum }, true);
 }
 
 function randomCard(st) {
-  const total = CARD_KEYS.reduce((s, k) => s + CARDS[k].w, 0);
-  let r = rnd(st) * total;
-  for (const k of CARD_KEYS) { r -= CARDS[k].w; if (r < 0) return k; }
+  const p = st.players[st.cur], W = (k) => CARDS[k].w * (k === 'putih' && p.cash < 0 ? 5 : (k === 'jamu' || k === 'ruwat') && st.tuyul.holder === st.cur ? 2 : 1); // a little help for whoever is in trouble
+  let r = rnd(st) * CARD_KEYS.reduce((s, k) => s + W(k), 0);
+  for (const k of CARD_KEYS) { r -= W(k); if (r < 0) return k; }
   return CARD_KEYS[0];
 }
 function giveCard(st, pi, card) {
@@ -1271,8 +1272,9 @@ function nearestTo(st, pi) {
 // After a few turns a normal/baby tuyul starts acting strange and may change. Bad forms calm down again later.
 const TUYUL_SHOP_N = 6; // number of silly purchase texts in the UI
 const ownedBy = (st, pi) => Object.keys(st.owners).filter((id) => st.owners[id] === pi);
+const KING = { sum: 40, mul: 5, omi: [0, 800, 2000, 4000], red: 2, stay: [2, 4] }; // how hard the king hits (first-year money)
 function tuyulAct(st) {
-  const pi = st.tuyul.holder, p = st.players[pi], yf = yearFactor(st), lv = st.tuyul.level, B = board(st);
+  const pi = st.tuyul.holder, p = st.players[pi], yf = yearFactor(st) * (st.players[st.tuyul.holder].cash < 0 ? 0.5 : 1), lv = st.tuyul.level, B = board(st);
   const r = rint(st, 0, 5), dice = (n) => Array.from({ length: n }, () => rint(st, 1, 6));
   if (lv === 0) {
     if (r <= 1) { const amt = rint(st, 3, 8) * 10 * yf; p.cash -= amt; log(st, 'bToy', { pl: pi, amt }, true); }
@@ -1282,23 +1284,24 @@ function tuyulAct(st) {
     else { const amt = round10(Math.min(Math.max(p.cash, 0), 100 * yf)); p.cash -= amt; log(st, 'bSteal', { pl: pi, amt }, true); }
   } else if (lv === 1) {
     const mine = ownedBy(st, pi);
-    if (r === 0 && p.cash > 0) { const amt = round10(p.cash * rint(st, 10, 30) / 100); p.cash -= amt; log(st, 'tSteal', { pl: pi, amt }, true); }
+    if (rnd(st) < (p.cash < 0 ? 0.5 : 0.12)) log(st, 'tSleep', { pl: pi, poor: p.cash < 0 }, true); // nothing to take: it sulks and sleeps
+    else if (r === 0 && p.cash > 0) { const amt = round10(p.cash * rint(st, 10, 25) / 100); p.cash -= amt; log(st, 'tSteal', { pl: pi, amt }, true); }
     else if (r === 1 && p.cards.length) { const i = rint(st, 0, p.cards.length - 1); const c = p.cards.splice(i, 1)[0]; log(st, 'tCard', { pl: pi, card: c }, true); }
-    else if (r === 2) { const amt = 150 * yf; st.players.forEach((q, j) => { if (j !== pi) { q.cash += amt; p.cash -= amt; } }); log(st, 'tTreat', { pl: pi, amt }, true); }
+    else if (r === 2) { const amt = 100 * yf; st.players.forEach((q, j) => { if (j !== pi) { q.cash += amt; p.cash -= amt; } }); log(st, 'tTreat', { pl: pi, amt }, true); }
     else if (r === 3 && mine.length) { const id = pick(st, mine), amt = PROP[id].price / 2; delete st.owners[id]; p.cash += amt; log(st, 'tSell', { pl: pi, prop: id, amt }, true); }
     else if (r === 4 && p.cards.length < HAND_MAX) { const c = randomCard(st), amt = cardPrice(st, c) * 2; p.cards.push(c); p.cash -= amt; log(st, 'tBuy', { pl: pi, card: c, amt }, true); }
-    else { const amt = rint(st, 3, 9) * 100 * yf; p.cash -= amt; log(st, 'tShop', { pl: pi, amt, v: rint(st, 0, TUYUL_SHOP_N - 1) }, true); }
+    else { const amt = rint(st, 2, 7) * 100 * yf; p.cash -= amt; log(st, 'tShop', { pl: pi, amt, v: rint(st, 0, TUYUL_SHOP_N - 1) }, true); }
   } else if (lv === 2) {
     const mine = ownedBy(st, pi);
-    if (r === 0) { const d = dice(10), amt = d.reduce((a, b) => a + b, 0) * 100 * yf; p.cash -= amt; log(st, 'kDice', { pl: pi, dice: d, amt }, true); }
-    else if (r === 1) { const d = dice(4), amt = d.reduce((a, b) => a * b, 1) * 10 * yf; p.cash -= amt; log(st, 'kMul', { pl: pi, dice: d, amt }, true); }
+    if (r === 0) { const d = dice(10), amt = d.reduce((a, b) => a + b, 0) * KING.sum * yf; p.cash -= amt; log(st, 'kDice', { pl: pi, dice: d, amt }, true); }
+    else if (r === 1) { const d = dice(4), amt = d.reduce((a, b) => a * b, 1) * KING.mul * yf; p.cash -= amt; log(st, 'kMul', { pl: pi, dice: d, amt }, true); }
     else if (r === 2 && mine.length) { // everything you own in one town
       const by = {}; mine.forEach((id) => { const c = PROP[id].city; (by[c] = by[c] || []).push(id); });
       const c = Object.keys(by).sort((a, b) => by[b].length - by[a].length || (a < b ? -1 : 1))[0]; by[c].forEach((id) => delete st.owners[id]);
       log(st, 'kTown', { pl: pi, city: c, n: by[c].length, amt: by[c].reduce((a, id) => a + PROP[id].price, 0) }, true);
     } else if (r === 3 && p.cards.length) { const n = p.cards.length; p.cards = []; log(st, 'kCards', { pl: pi, n }, true); }
-    else if (r === 4 && p.red > 0) { const amt = p.red * 10; p.cash -= amt; log(st, 'kRed', { pl: pi, amt }, true); }
-    else { const v = pick(st, [0, 1, 1, 1, 2, 2, 3]), amt = [0, 1500, 4000, 8000][v] * yf; p.cash -= amt; log(st, 'kOmi', { pl: pi, v, amt }, true); }
+    else if (r === 4 && p.red > 0) { const amt = p.red * KING.red * (p.cash < 0 ? 0.5 : 1); p.cash -= amt; log(st, 'kRed', { pl: pi, amt }, true); }
+    else { const v = pick(st, [0, 1, 1, 1, 2, 2, 3]), amt = KING.omi[v] * yf; p.cash -= amt; log(st, 'kOmi', { pl: pi, v, amt }, true); }
   } else if (lv === 3) { // whirlwind: blows properties away, also those of players nearby
     const d = distances(B, p.pos), lost = [];
     st.players.forEach((q, i) => { if (i !== pi && d[q.pos] > 8) return; const m = ownedBy(st, i); for (let k = i === pi ? rint(st, 1, 3) : 1; k > 0 && m.length; k--) { const id = m.splice(rint(st, 0, m.length - 1), 1)[0]; delete st.owners[id]; lost.push([i, id]); } });
@@ -1320,7 +1323,7 @@ function tuyulAct(st) {
     changeTuyul(st, to);
   }
 }
-function changeTuyul(st, to) { const from = st.tuyul.level, pl = st.tuyul.holder; st.tuyul = { holder: pl, level: to, turns: 0, stay: to === 2 ? rint(st, 3, 5) : 3 }; log(st, 'tChange', { pl, from, to }, true); }
+function changeTuyul(st, to) { const from = st.tuyul.level, pl = st.tuyul.holder; st.tuyul = { holder: pl, level: to, turns: 0, stay: to === 2 ? rint(st, KING.stay[0], KING.stay[1]) : 3 }; log(st, 'tChange', { pl, from, to }, true); }
 
 // ---------- Game ----------
 function newGame(opts) {
@@ -1527,12 +1530,12 @@ function apply(state, a) {
         const B = board(st); let to;
         if (a.card === 'tikus') { const d = distances(B, st.dest), k = rint(st, 1, 9), at = Object.keys(B.nodes).filter((n) => d[n] === k); to = pick(st, at); }
         else to = pick(st, [...new Set(ownedBy(st, pi).map((id) => PROP[id].city))].filter((x) => x !== p.pos));
-        log(st, 'warp', { pl: pi, card: a.card, city: to }, true); p.pos = to; land(st, 'warp', null);
+        const e = { pl: pi, card: a.card, city: to }; if (a.card === 'mudik') { e.amt = 500 * yearFactor(st); p.cash += e.amt; } log(st, 'warp', e, true); p.pos = to; land(st, 'warp', null);
       } else if (a.card === 'lampu') { st.players.forEach((q, j) => { if (j !== pi) q.skip = Math.max(q.skip, 1); }); log(st, 'lampu', { pl: pi }, true);
       } else if (a.card === 'kambing') { st.goats[p.pos] = st.monthsPlayed + 3; log(st, 'kambing', { pl: pi, city: p.pos }, true);
       } else if (a.card === 'petasan') { let n = 0; st.players.forEach((q, j) => { if (j !== pi) for (let k = rint(st, 1, 3); k > 0 && q.cards.length; k--) { q.cards.splice(rint(st, 0, q.cards.length - 1), 1); n++; } }); log(st, 'petasan', { pl: pi, n }, true);
       } else if (a.card === 'gotong') { const amt = Math.round(st.players.reduce((v, q) => v + q.cash, 0) / st.players.length); st.players.forEach((q) => (q.cash = amt)); log(st, 'gotong', { pl: pi, amt }, true); st.players.forEach((_, j) => coverDebt(st, j));
-      } else if (a.card === 'nekat') { const d = [rint(st, 1, 6), rint(st, 1, 6)], win = d[0] + d[1] >= 10; let amt = 0; if (win) st.players.forEach((q, j) => { if (j !== pi && q.cash > 0) { amt += q.cash; q.cash = 0; } }); p.cash += amt; log(st, 'nekat', { pl: pi, dice: d, win, amt }, true);
+      } else if (a.card === 'nekat') { const d = [rint(st, 1, 6), rint(st, 1, 6)], win = d[0] + d[1] >= 9; let amt = 0; if (win) st.players.forEach((q, j) => { if (j !== pi && q.cash > 0) { amt += q.cash; q.cash = 0; } }); p.cash += amt; log(st, 'nekat', { pl: pi, dice: d, win, amt }, true);
       } else if (a.card === 'celengan') { p.save += 12; log(st, 'celOn', { pl: pi }, true);
       } else if (a.card === 'warisan') { const amt = 5000 * yearFactor(st); p.cash += amt; log(st, 'warisan', { pl: pi, amt }, true);
       } else if (a.card === 'diskon') { p.disc = 1; log(st, 'diskon', { pl: pi }, true);
@@ -1814,7 +1817,7 @@ function selfTest() {
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
   board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
-  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N };
+  selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);
 
@@ -2037,10 +2040,10 @@ Object.assign(TX.ja.news, {
   bCard: (p) => ['', 'トゥユル・ベイビーがカードを拾ってきた！', p.card],
   kDice: (p) => ['', 'トゥユル王「サイコロ10個ぶん、捨ててやる！」', `合計 ${p.sum} … −${p.amt}`], kMul: (p) => ['', 'トゥユル王「出た目を、ぜんぶ掛け算だ！」', `${p.dstr}＝${p.prod} … −${p.amt}`],
   kTown: (p) => ['', `トゥユル王が ${p.city} の物件を全部つぶした！`, `${p.n}件、${p.amt} ぶんが消えた…`], kCards: (p) => ['', 'トゥユル王がカードを全部燃やした！', `${p.n}枚が灰に…`],
-  kRed: (p) => ['', 'トゥユル王「今までの赤マス、10倍返しだ！」', `−${p.amt}`], kOmi: (p) => ['', `トゥユル王のおみくじ：${OMI.ja[p.v]}`, p.v ? `−${p.amt}` : `${p.pl} は助かった！`],
+  kRed: (p) => ['', 'トゥユル王「今までの赤マス、2倍返しだ！」', `−${p.amt}`], kOmi: (p) => ['', `トゥユル王のおみくじ：${OMI.ja[p.v]}`, p.v ? `−${p.amt}` : `${p.pl} は助かった！`],
   aWind: (p) => ['', 'たつまきが物件を吹き飛ばした！', p.list || `飛ばす物件がなくて、修理代だけ取られた −${p.amt}`], gRoll: (p) => ['', `ローラートゥユルが ${p.steps}マス大暴走！`, p.list ? `ペシャンコ：${p.list}` : '運よく、つぶされた物件はなかった'],
   mRed: (p) => ['', 'まわりのマスが真っ赤に！', `${p.n}マスが、9か月のあいだ4倍払いの赤マスに…`], tBack: (p) => ['', `${TN.ja[p.lvFrom]}の気がすんだ`, 'ふつうのトゥユルに戻った'],
-  warp: (p) => ['', `${p.pl} の ${p.card}！`, `${p.city} へワープ！`], lampu: (p) => ['', `${p.pl} の停電カード！`, '町じゅう真っ暗。他のみんなは1回休み'],
+  warp: (p) => ['', `${p.pl} の ${p.card}！`, `${p.city} へワープ！${p.amt ? ` おこづかい +${p.amt}` : ''}`], lampu: (p) => ['', `${p.pl} の停電カード！`, '町じゅう真っ暗。他のみんなは1回休み'],
   kambing: () => ['', 'ヤギが線路で昼寝を始めた！', '3か月、だれも通れない…'], petasan: (p) => ['', `${p.pl} の爆竹カード！`, `みんなのカードが ${p.n}枚 燃えた！`],
   gotong: (p) => ['', `${p.pl} のゴトン・ロヨン（助け合い）！`, `所持金はみんな同じ ${p.amt} に`], nekat: (p) => ['', `${p.pl} のいちかばちか！ ${p.dstr}`, p.win ? `成功！ 全員から ${p.amt} を総取り！` : '失敗…10に届かなかった'],
   celOn: (p) => ['', `${p.pl} は貯金箱を手に入れた`, '1年間、毎月お金が増える'], warisan: (p) => ['', `${p.pl} に遺産が入った！`, `+${p.amt}`], diskon: (p) => ['', '90%オフ！', `${p.pl} が次に買う物件は10分の1の値段`],
@@ -2058,10 +2061,10 @@ Object.assign(TX.id.news, {
   bCard: (p) => ['', 'Bayi tuyul menemukan kartu!', p.card],
   kDice: (p) => ['', 'Raja Tuyul: "Kubuang uangmu, 10 dadu!"', `Total ${p.sum} … −${p.amt}`], kMul: (p) => ['', 'Raja Tuyul: "Semua dadu dikalikan!"', `${p.dstr} = ${p.prod} … −${p.amt}`],
   kTown: (p) => ['', `Raja Tuyul menghancurkan semua propertimu di ${p.city}!`, `${p.n} properti senilai ${p.amt} lenyap…`], kCards: (p) => ['', 'Raja Tuyul membakar semua kartu!', `${p.n} kartu jadi abu…`],
-  kRed: (p) => ['', 'Raja Tuyul: "Petak merah selama ini, bayar 10x lipat!"', `−${p.amt}`], kOmi: (p) => ['', `Ramalan Raja Tuyul: ${OMI.id[p.v]}`, p.v ? `−${p.amt}` : `${p.pl} selamat!`],
+  kRed: (p) => ['', 'Raja Tuyul: "Petak merah selama ini, bayar 2x lipat!"', `−${p.amt}`], kOmi: (p) => ['', `Ramalan Raja Tuyul: ${OMI.id[p.v]}`, p.v ? `−${p.amt}` : `${p.pl} selamat!`],
   aWind: (p) => ['', 'Puting beliung menerbangkan properti!', p.list || `Tidak ada properti, cuma bayar perbaikan −${p.amt}`], gRoll: (p) => ['', `Tuyul Setum mengamuk ${p.steps} petak!`, p.list ? `Rata dengan tanah: ${p.list}` : 'Untung tidak ada properti yang terlindas'],
   mRed: (p) => ['', 'Petak di sekitar jadi merah semua!', `${p.n} petak jadi merah 4x lipat selama 9 bulan…`], tBack: (p) => ['', `${TN.id[p.lvFrom]} sudah puas`, 'Kembali jadi tuyul biasa'],
-  warp: (p) => ['', `${p.card} dari ${p.pl}!`, `Langsung ke ${p.city}!`], lampu: (p) => ['', `${p.pl} pakai Kartu Mati Lampu!`, 'Gelap gulita. Semua lawan istirahat 1 giliran'],
+  warp: (p) => ['', `${p.card} dari ${p.pl}!`, `Langsung ke ${p.city}!${p.amt ? ` Uang saku +${p.amt}` : ''}`], lampu: (p) => ['', `${p.pl} pakai Kartu Mati Lampu!`, 'Gelap gulita. Semua lawan istirahat 1 giliran'],
   kambing: () => ['', 'Kambing tidur siang di rel!', '3 bulan tidak bisa dilewati…'], petasan: (p) => ['', `${p.pl} menyalakan petasan!`, `${p.n} kartu lawan terbakar!`],
   gotong: (p) => ['', `${p.pl} mengajak gotong royong!`, `Uang semua orang jadi sama: ${p.amt}`], nekat: (p) => ['', `${p.pl} nekat! ${p.dstr}`, p.win ? `Berhasil! Menyapu ${p.amt} dari semua lawan!` : 'Gagal… kurang dari 10'],
   celOn: (p) => ['', `${p.pl} dapat celengan`, 'Selama 1 tahun uangnya bertambah tiap bulan'], warisan: (p) => ['', `${p.pl} dapat warisan!`, `+${p.amt}`], diskon: (p) => ['', 'Diskon 90%!', `Properti berikutnya untuk ${p.pl} hanya sepersepuluh harga`],
@@ -2255,6 +2258,116 @@ TX.id.news.airGift = (p) => ['✈', 'Menang undian di bandara!', `${p.pl} dapat 
 
 Object.assign(TX.ja, { shopLook: 'この売り場で買えるカード。止まると買えます。' });
 Object.assign(TX.id, { shopLook: 'Kartu yang dijual di sini. Berhenti di petak ini untuk membeli.' });
+// ===== Sound: every effect and every tune is made here from simple waves (no sound files, nothing borrowed) =====
+// Each sound is calculated once in the background (OfflineAudioContext) and then only played back, so it costs a phone almost nothing.
+const SND = (() => {
+  let SR = 24000; const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, AC = window.AudioContext || window.webkitAudioContext;
+  try { new OAC(1, 1, SR); } catch (e) { SR = 44100; } // older iPhones only take this one
+  let ctx = null, comp, sg, bg, dk; const buf = {}, wait = {}, last = {}, opt = { s: 1, m: 1 }; try { opt.s = JSON.parse(localStorage.getItem('nusa_snd') || '1'); opt.m = JSON.parse(localStorage.getItem('nusa_mus') || '1'); } catch (e) { /* storage may be closed */ }
+  const hz = (m) => 440 * 2 ** ((m - 69) / 12); // midi number -> pitch
+  // ---------- instruments ----------
+  function kit(c, out) {
+    let nb = c.__n; if (!nb) { nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = nb.getChannelData(0); let x = 1234567; for (let i = 0; i < d.length; i++) { x = (x * 16807) % 2147483647; d[i] = x / 1073741823.5 - 1; } c.__n = nb; }
+    const gain = (t, a, v, d, hold = 0) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); if (hold) g.gain.setValueAtTime(v, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0002, t + a + hold + d); return g; };
+    const osc = (t, f, d, v, o = {}) => { if (f > 11000) return; const s = c.createOscillator(), a = o.a || 0.004, g = gain(t, a, v, d, o.hold); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + (o.ft || d)); if (o.det) s.detune.value = o.det; if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vr || 5.4; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * o.vib, t + 0.22); l.connect(lg).connect(s.frequency); l.start(t); l.stop(t + a + (o.hold || 0) + d); } let n = s; if (o.lp) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(o.lp, t); if (o.lp2) q.frequency.exponentialRampToValueAtTime(o.lp2, t + (o.lt || d)); q.Q.value = o.q || 0.8; s.connect(q); n = q; } n.connect(g).connect(o.out || out); s.start(t); s.stop(t + a + (o.hold || 0) + d + 0.02); };
+    const noise = (t, d, v, o = {}) => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; const q = c.createBiquadFilter(), g = gain(t, o.a || 0.002, v, d, o.hold); q.type = o.type || 'bandpass'; q.frequency.setValueAtTime(o.f || 1200, t); if (o.f2) q.frequency.exponentialRampToValueAtTime(o.f2, t + (o.a || 0) + (o.hold || 0) + d); q.Q.value = o.q || 0.9; s.connect(q).connect(g).connect(out); s.start(t, (t * 7.31 + (o.f || 0) * 0.001) % 1.5); s.stop(t + (o.a || 0.002) + (o.hold || 0) + d + 0.02); };
+    const K = { osc, noise,
+      metal: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 2.756, d * 0.5, v * 0.3); osc(t, f * 5.4, d * 0.22, v * 0.13); noise(t, 0.018, v * 0.25, { f: Math.min(9000, f * 4), q: 0.7 }); }, // bronze bars
+      bell: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 2, d * 0.6, v * 0.25); osc(t, f * 3.01, d * 0.35, v * 0.14); },
+      wood: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 3.98, d * 0.28, v * 0.28); noise(t, 0.012, v * 0.3, { f: 2600, q: 0.6 }); }, // bamboo and wood bars
+      ang: (t, m, d, v) => { const f = hz(m), n = Math.max(2, Math.round(d * 15)); for (let i = 0; i < n; i++) { const u = t + i / 15, k = v * (0.65 + 0.35 * Math.sin(i * 2.3)) * (i > n - 3 ? 0.6 : 1); osc(u, f, 0.13, k * 0.7); osc(u, f * 2.01, 0.1, k * 0.45); noise(u, 0.016, k * 0.16, { f: 2200 }); } }, // shaken bamboo
+      flute: (t, m, d, v) => { const f = hz(m), h = Math.max(0.01, d - 0.09); osc(t, f, 0.12, v, { a: 0.045, hold: h, vib: 0.007 }); osc(t, f * 2, 0.1, v * 0.16, { a: 0.05, hold: h, vib: 0.007 }); noise(t, 0.1, v * 0.1, { a: 0.03, hold: h, f: f * 2, q: 2.4 }); },
+      reed: (t, m, d, v) => { const f = hz(m), h = Math.max(0.01, d - 0.08); [-6, 6].forEach((det) => osc(t, f, 0.08, v * 0.34, { type: 'sawtooth', a: 0.03, hold: h, det, lp: 1500 + f, vib: 0.004 })); osc(t, f, 0.08, v * 0.3, { type: 'square', a: 0.03, hold: h, lp: 1200 }); },
+      pluck: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v * 0.8, { type: 'triangle' }); osc(t, f, d * 0.6, v * 0.34, { type: 'sawtooth', lp: 3400, lp2: 500, lt: d * 0.4 }); noise(t, 0.008, v * 0.2, { f: 3200 }); },
+      brass: (t, m, d, v) => { const f = hz(m), h = Math.max(0.01, d - 0.09); [-7, 7].forEach((det) => osc(t, f, 0.1, v * 0.42, { type: 'sawtooth', a: 0.022, hold: h, det, lp: 700, lp2: 700 + f * 3.2, lt: 0.07 })); osc(t, f, 0.1, v * 0.3, { a: 0.02, hold: h }); },
+      pad: (t, m, d, v) => { const f = hz(m); [-9, 9].forEach((det) => osc(t, f, 0.4, v * 0.5, { type: 'sawtooth', a: 0.18, hold: Math.max(0.01, d - 0.3), det, lp: 850 })); },
+      bass: (t, m, d, v) => { const f = hz(m); osc(t, f, d, v); osc(t, f * 2, d * 0.6, v * 0.35, { type: 'triangle', lp: 900 }); },
+      dut: (t, v) => { osc(t, 128, 0.24, v, { f2: 62, ft: 0.12 }); noise(t, 0.02, v * 0.3, { f: 500 }); }, lang: (t, v) => osc(t, 176, 0.17, v * 0.8, { f2: 235, ft: 0.1 }), tak: (t, v) => { noise(t, 0.05, v * 0.8, { f: 2100, q: 1.2 }); osc(t, 420, 0.05, v * 0.35, { f2: 260 }); },
+      shk: (t, v) => noise(t, 0.035, v * 0.5, { type: 'highpass', f: 6200 }), cym: (t, v, d = 1.1) => { noise(t, d, v * 0.5, { type: 'highpass', f: 5200 }); noise(t, d * 0.5, v * 0.2, { f: 8200, q: 3 }); },
+      gong: (t, m, v, d = 3) => { const f = hz(m); osc(t, f, d, v, { a: 0.02 }); osc(t, f * 1.006, d * 0.9, v * 0.6, { a: 0.03 }); osc(t, f * 2.03, d * 0.5, v * 0.3, { a: 0.01 }); osc(t, f * 2.94, d * 0.3, v * 0.16); },
+      thud: (t, v, f = 130) => { osc(t, f, 0.36, v, { f2: 38, ft: 0.2 }); noise(t, 0.16, v * 0.6, { type: 'lowpass', f: 700, f2: 120 }); },
+      clink: (t, v, r = 1) => { osc(t, 3140 * r, 0.16, v * 0.5); osc(t, 4720 * r, 0.12, v * 0.36); osc(t, 7290 * r, 0.07, v * 0.18); } };
+    return K;
+  }
+  // ---------- effects: [seconds, how loud, recipe] ----------
+  const run = (k, w, notes, t0, dt, d, v) => notes.forEach((m, i) => m && k[w](t0 + i * dt, m, d, v));
+  const FX = {
+    tap: [0.12, 0.5, (k) => k.wood(0, 84, 0.07, 0.5)], ok: [0.4, 0.6, (k) => { k.bell(0, 79, 0.16, 0.4); k.bell(0.07, 84, 0.3, 0.45); }], back: [0.2, 0.5, (k) => { k.wood(0, 76, 0.07, 0.4); k.wood(0.06, 71, 0.09, 0.4); }], open: [0.3, 0.4, (k) => { k.noise(0, 0.16, 0.25, { f: 700, f2: 3200, a: 0.04 }); k.wood(0.05, 81, 0.08, 0.3); }],
+    page: [0.3, 0.5, (k) => { k.noise(0, 0.07, 0.35, { f: 3600, q: 0.6, a: 0.02 }); k.noise(0.09, 0.09, 0.45, { f: 2400, q: 0.6, a: 0.015 }); }],
+    step: [0.3, 0.55, (k) => { k.wood(0, 72, 0.2, 0.55); k.shk(0, 0.12); }], sea: [0.4, 0.5, (k) => { k.osc(0, 330, 0.14, 0.4, { f2: 760, ft: 0.09 }); k.noise(0, 0.22, 0.22, { f: 900, f2: 380, a: 0.02 }); k.bell(0, 72, 0.22, 0.2); }], air: [0.5, 0.45, (k) => { k.noise(0, 0.3, 0.3, { f: 500, f2: 1500, a: 0.08 }); k.bell(0, 79, 0.3, 0.25); }],
+    shake: [0.75, 0.6, (k) => { for (let i = 0; i < 13; i++) { const t = i * 0.052 + (i % 3) * 0.009; k.wood(t, 88 + (i * 5) % 9, 0.04, 0.32); k.noise(t, 0.025, 0.3, { f: 1500 + (i % 4) * 420 }); } }], dice: [0.7, 0.8, (k) => { [[0, 0.8], [0.13, 0.6], [0.22, 0.42], [0.285, 0.28], [0.33, 0.18]].forEach(([t, v], i) => { k.wood(t, 74 + i * 2, 0.07, v * 0.7); k.noise(t, 0.05, v * 0.5, { f: 900 }); k.osc(t, 160, 0.07, v * 0.5, { f2: 80 }); }); }],
+    knock: [0.3, 0.75, (k) => { k.wood(0, 74, 0.07, 0.6); k.noise(0, 0.05, 0.5, { f: 900 }); k.osc(0, 160, 0.08, 0.5, { f2: 78 }); }],
+    tick: [0.06, 0.45, (k) => { k.wood(0, 91, 0.035, 0.5); }],
+    plus: [1.1, 0.75, (k) => { run(k, 'metal', [72, 76, 79, 84], 0, 0.075, 0.5, 0.36); k.bell(0.3, 88, 0.6, 0.22); for (let i = 0; i < 7; i++) k.clink(0.16 + i * 0.07, 0.16, 0.9 + (i % 3) * 0.09); }], minus: [1.1, 0.7, (k) => { [[0, 67, 0.17], [0.19, 65, 0.17], [0.38, 62, 0.5]].forEach(([t, m, d]) => { k.brass(t, m, d, 0.34); k.brass(t, m - 5, d, 0.22); }); k.osc(0.42, 200, 0.5, 0.22, { f2: 88 }); }],
+    card: [1, 0.6, (k) => { run(k, 'metal', [76, 79, 81, 84, 86, 88, 91, 93], 0, 0.045, 0.42, 0.24); k.noise(0.1, 0.5, 0.08, { type: 'highpass', f: 7000, a: 0.2 }); }], quiz: [0.9, 0.65, (k) => { k.pluck(0, 72, 0.18, 0.5); k.pluck(0.12, 79, 0.18, 0.5); k.pluck(0.24, 78, 0.5, 0.55); k.flute(0.24, 90, 0.34, 0.12); }],
+    good: [1.3, 0.75, (k) => { run(k, 'ang', [76, 79, 84], 0, 0.11, 0.2, 0.3); [72, 76, 79, 84].forEach((m) => k.metal(0.34, m, 0.8, 0.2)); k.cym(0.34, 0.2, 0.7); }], bad: [1.7, 0.8, (k) => { [48, 51, 54, 60].forEach((m) => k.brass(0, m, 0.75, 0.24)); k.thud(0, 0.7, 110); k.gong(0, 36, 0.5, 1.5); run(k, 'pluck', [63, 62, 61, 60], 0.75, 0.12, 0.25, 0.22); }],
+    arrive: [4.2, 0.9, (k) => { const B = (t, ms, d, v = 0.27) => ms.forEach((m) => k.brass(t, m, d, v)); B(0, [67, 71], 0.12); B(0.15, [67, 71], 0.12); B(0.3, [67, 71], 0.12); B(0.45, [72, 76], 0.38); B(0.9, [69, 72], 0.16); B(1.1, [71, 74], 0.16); B(1.3, [72, 76, 79], 0.42); B(1.78, [74, 79, 83], 0.2); B(2, [76, 79, 84], 1.5, 0.25); k.bass(0.45, 48, 0.5, 0.5); k.bass(0.9, 53, 0.4, 0.5); k.bass(1.3, 48, 0.4, 0.5); k.bass(1.78, 43, 0.3, 0.5); k.bass(2, 36, 1.4, 0.6); for (let i = 0; i < 12; i++) k.tak(1.55 + i * 0.037, 0.1 + i * 0.03); [0, 0.45, 0.9, 1.3, 2].forEach((t) => k.dut(t, 0.6)); k.cym(2, 0.5, 1.8); k.gong(2, 48, 0.4, 2); for (let i = 0; i < 10; i++) k.metal(2.05 + i * 0.09, [84, 88, 91, 96, 91][i % 5], 0.5, 0.12); k.ang(2, 84, 1.3, 0.14); k.ang(2, 88, 1.3, 0.1); }],
+    buy: [1, 0.8, (k) => { k.thud(0, 0.6, 180); k.noise(0, 0.05, 0.5, { f: 1400 }); k.bell(0.16, 84, 0.3, 0.36); k.bell(0.25, 91, 0.6, 0.4); for (let i = 0; i < 4; i++) k.clink(0.22 + i * 0.06, 0.18); }], mono: [2.8, 0.85, (k) => { [[0, 72], [0.14, 76], [0.28, 79], [0.42, 84]].forEach(([t, m]) => { k.brass(t, m, 0.13, 0.3); k.metal(t, m + 12, 0.4, 0.2); }); [72, 76, 79, 84].forEach((m) => k.brass(0.6, m, 1.2, 0.2)); k.bass(0.6, 48, 1.2, 0.5); k.cym(0.6, 0.5, 1.5); k.dut(0.6, 0.7); for (let i = 0; i < 12; i++) k.metal(0.7 + i * 0.075, 84 + [0, 4, 7, 12][i % 4], 0.4, 0.12); }],
+    tuyul: [2, 0.75, (k) => { k.gong(0, 38, 0.5, 1.9); k.flute(0.1, 68, 0.3, 0.26); k.flute(0.4, 69, 0.24, 0.26); k.flute(0.66, 63, 0.7, 0.28); [0, 0.1, 0.2, 0.3, 0.4].forEach((t, i) => k.osc(1.2 + t, 760 - i * 70, 0.09, 0.2, { type: 'triangle', f2: 560 - i * 60 })); }], king: [2.8, 0.95, (k) => { k.gong(0, 31, 0.8, 2.6); k.thud(0, 0.9, 100); [43, 49, 55, 58].forEach((m) => k.brass(0.05, m, 1.4, 0.22)); k.noise(0, 1.8, 0.4, { type: 'lowpass', f: 260, f2: 70, a: 0.05 }); [0.9, 1.05, 1.2].forEach((t) => k.dut(t, 0.5)); [0, 0.16, 0.32, 0.48].forEach((t, i) => k.osc(1.45 + t, 210 - i * 18, 0.14, 0.4, { type: 'sawtooth', lp: 900, f2: 150 - i * 14 })); }],
+    baby: [1.1, 0.6, (k) => { run(k, 'bell', [84, 88, 91, 88, 96], 0, 0.12, 0.4, 0.28); }], change: [3.4, 0.8, (k) => { k.noise(0, 0.25, 0.4, { a: 1.9, f: 200, f2: 4200, q: 1.4 }); for (let i = 0; i < 26; i++) { const t = 2 * (1 - (1 - i / 26) ** 1.7); k.pluck(t, 48 + i, 0.12, 0.16 + i * 0.006); } k.gong(2.15, 36, 0.7, 1.2); k.thud(2.15, 0.8); k.cym(2.15, 0.6, 1.1); }],
+    steal: [0.9, 0.65, (k) => { for (let i = 0; i < 10; i++) k.pluck(i * 0.055, 79 - i * 2 + (i % 2) * 3, 0.1, 0.34); k.osc(0.56, 500, 0.22, 0.3, { f2: 160 }); }], laugh: [0.9, 0.6, (k) => { for (let i = 0; i < 6; i++) k.osc(i * 0.12, 640 - i * 34, 0.1, 0.34, { type: 'triangle', f2: 430 - i * 28 }); }],
+    thud: [0.5, 0.85, (k) => k.thud(0, 0.9)], boom: [1.3, 0.95, (k) => { k.thud(0, 1, 160); k.noise(0, 1, 0.6, { type: 'lowpass', f: 1600, f2: 90 }); k.noise(0.05, 0.5, 0.22, { f: 900, f2: 200 }); }], hammer: [0.3, 0.6, (k) => { k.osc(0, 2350, 0.14, 0.26); k.osc(0, 3710, 0.08, 0.2); k.wood(0, 67, 0.06, 0.55); }], whoosh: [0.6, 0.55, (k) => k.noise(0, 0.28, 0.5, { f: 420, f2: 2600, a: 0.16, q: 1.1 })], pop: [0.2, 0.6, (k) => k.osc(0, 380, 0.09, 0.5, { f2: 980, ft: 0.05 })],
+    heli: [3.6, 0.6, (k) => { for (let i = 0; i < 46; i++) { const t = i * 0.075, v = Math.min(1, t / 0.5, (3.5 - t) / 0.7); k.noise(t, 0.05, 0.5 * v, { type: 'lowpass', f: 420, q: 1.6 }); k.osc(t, 88, 0.05, 0.4 * v, { f2: 60 }); } k.noise(0, 0.6, 0.06, { a: 0.6, hold: 2.2, f: 2600, q: 0.6 }); }], plane: [2.4, 0.6, (k) => { k.noise(0, 1.1, 0.4, { a: 0.9, f: 380, f2: 1700, q: 0.8 }); k.osc(0, 210, 1.1, 0.1, { a: 0.9, f2: 420, type: 'triangle' }); }], horn: [1.4, 0.55, (k) => { [50, 57].forEach((m) => k.osc(0, hz(m), 0.35, 0.3, { type: 'sawtooth', a: 0.08, hold: 0.75, lp: 620, vib: 0.002 })); k.noise(0, 0.7, 0.12, { a: 0.3, f: 700, f2: 300 }); }], toot: [0.9, 0.5, (k) => { [0, 0.24].forEach((t, i) => [81, 85, 88].forEach((m) => k.osc(t, hz(m), 0.09, 0.13, { type: 'square', a: 0.02, hold: i ? 0.34 : 0.1, lp: 2400 }))); }],
+    turn: [0.9, 0.6, (k) => { k.gong(0, 60, 0.3, 0.8); k.ang(0, 79, 0.14, 0.3); k.ang(0.15, 84, 0.34, 0.34); }], month: [0.9, 0.45, (k) => { k.noise(0, 0.08, 0.3, { f: 2600, q: 0.6, a: 0.02 }); k.metal(0.08, 79, 0.6, 0.22); k.metal(0.08, 86, 0.6, 0.18); }], settle: [2.6, 0.8, (k) => { for (let i = 0; i < 26; i++) k.tak(i * 0.045, 0.08 + i * 0.014); [60, 64, 67, 72].forEach((m) => k.brass(1.2, m, 1, 0.22)); k.cym(1.2, 0.5, 1.2); k.dut(1.2, 0.8); k.gong(1.2, 48, 0.4, 1.3); }],
+    final: [6, 0.9, (k) => { const B = (t, ms, d) => ms.forEach((m) => k.brass(t, m, d, 0.22)); B(0, [60, 64, 67], 0.3); B(0.36, [60, 64, 67], 0.14); B(0.54, [60, 64, 67], 0.14); B(0.72, [65, 69, 72], 0.5); B(1.3, [67, 71, 74], 0.5); B(1.9, [64, 67, 72, 76], 0.65); B(2.65, [65, 69, 74], 0.22); B(2.9, [67, 71, 77], 0.22); B(3.2, [67, 72, 76, 79], 2, 0.2); [[0, 48], [0.72, 53], [1.3, 55], [1.9, 57], [2.65, 50], [2.9, 55], [3.2, 36]].forEach(([t, m]) => { k.bass(t, m, 0.6, 0.5); k.dut(t, 0.6); }); for (let i = 0; i < 14; i++) k.tak(2.6 + i * 0.042, 0.08 + i * 0.022); k.cym(3.2, 0.6, 2.4); k.gong(3.2, 48, 0.4, 2.6); for (let i = 0; i < 22; i++) k.metal(3.25 + i * 0.085, [84, 88, 91, 96, 100, 96, 91][i % 7], 0.5, 0.1); }],
+    cheer: [2.4, 0.5, (k) => { for (let i = 0; i < 9; i++) k.noise((i * 0.37) % 0.7, 0.7, 0.17, { a: 0.25 + (i % 3) * 0.1, hold: 0.5, f: 620 + (i * 263) % 1500, f2: 820 + (i * 263) % 1500, q: 5 }); for (let i = 0; i < 60; i++) k.noise(0.15 + ((i * 0.618) % 1) * 1.9, 0.02, 0.16 + (i % 5) * 0.03, { f: 1100 + (i * 331) % 1500, q: 1.1 }); }], clap: [1.6, 0.45, (k) => { for (let i = 0; i < 46; i++) k.noise(((i * 0.618) % 1) * 1.4, 0.022, 0.2 + (i % 5) * 0.03, { f: 1000 + (i * 331) % 1400, q: 1.1 }); }],
+    firew: [1.4, 0.45, (k) => { k.osc(0, 700, 0.42, 0.09, { f2: 1900, a: 0.05 }); k.thud(0.5, 0.5, 200); for (let i = 0; i < 16; i++) k.noise(0.56 + i * 0.04, 0.025, 0.2 * (1 - i / 18), { f: 3000 + (i * 577) % 3000 }); }], banger: [1.5, 0.7, (k) => { for (let i = 0; i < 22; i++) k.noise(i * 0.06 + (i % 3) * 0.013, 0.05, 0.6 - (i % 4) * 0.1, { f: 900 + (i * 431) % 1800, q: 0.5 }); }], wind: [2.8, 0.6, (k) => { k.noise(0, 1.2, 0.5, { a: 0.7, hold: 0.7, f: 380, f2: 900, q: 2.6 }); k.noise(0.4, 1, 0.3, { a: 0.6, hold: 0.4, f: 900, f2: 420, q: 5 }); }], rain: [2.6, 0.45, (k) => { k.noise(0, 1, 0.2, { type: 'highpass', a: 0.4, hold: 1, f: 3200 }); for (let i = 0; i < 26; i++) k.osc(((i * 0.618) % 1) * 2.2, 1500 + (i * 397) % 1300, 0.04, 0.1, { f2: 2600 }); }], fire: [2, 0.5, (k) => { k.noise(0, 1.4, 0.3, { type: 'lowpass', a: 0.2, f: 600, f2: 260 }); for (let i = 0; i < 26; i++) k.noise(((i * 0.618) % 1) * 1.8, 0.02, 0.3, { f: 1400 + (i * 431) % 2400 }); }],
+    snore: [2.2, 0.45, (k) => { k.noise(0, 0.3, 0.3, { a: 0.6, f: 240, f2: 380, q: 5 }); k.noise(1.1, 0.7, 0.22, { a: 0.2, f: 900, f2: 420, q: 4 }); k.osc(1.8, 520, 0.12, 0.2, { f2: 1200 }); }], cry: [1.5, 0.55, (k) => { [0, 0.5, 1].forEach((t, i) => { k.osc(t, 640 - i * 60, 0.3, 0.26, { type: 'triangle', a: 0.04, f2: 420 - i * 50, vib: 0.03, vr: 9 }); }); }], tear: [0.6, 0.6, (k) => { for (let i = 0; i < 16; i++) k.noise(i * 0.022, 0.03, 0.4, { f: 1800 + i * 160, q: 0.7 }); }], drum3: [1.3, 0.7, (k) => { k.dut(0, 0.6); k.dut(0.22, 0.6); k.lang(0.38, 0.6); k.tak(0.5, 0.6); k.gong(0.6, 48, 0.4, 0.7); }],
+    coin: [0.2, 0.34, (k) => { k.clink(0, 0.7); }],
+  };
+  // ---------- tunes ----------
+  // mel: one sign = an eighth. 1-7 steps of the scale, ' = an octave up, , = an octave down, . = hold, _ = rest. ch: one chord for each bar (steps above the key; m = minor)
+  const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], PEN = [0, 2, 4, 7, 9], MPN = [0, 3, 5, 7, 10], PEL = [0, 1, 3, 7, 8];
+  const TUNES = {
+    title: { bpm: 104, key: 62, sc: MAJ, lead: 'ang', two: 'flute', arp: 'metal', ap: '1.3.5.3.', dr: 'D...s.k.D.D.s.k.', bs: 'x..x..x.', ch: '0 9m 5 7 0 4m 5 0 5 0 2m 7 5 7 0 0', mel: "5..61'.5. 6.5.3... 4..56.1'. 5....... 5..61'.2'. 7.5.3... 4.3.2.5. 1....... 6..6 6.1'. 5.3.1... 4..4 6.5. 2...3.4. 6..7 1'.2'. 7.5.6.7. 1'......_ 1'..5 3.1." },
+    jawa: { bpm: 116, key: 62, sc: PEN, lead: 'flute', two: 'metal', arp: 'metal', ap: '13531353', dr: 'D.k.l.k.D.D.l.kk', bs: 'x...x.x.', gg: 1, ch: '0 9m 0 7 0 9m 7 0 9m 9m 7 2m 5 0 7 0', mel: "1'.5.453. 4.321.._ 2.3.4.5. 4..._451' 2'.1'.5.4. 5.432.._ 3.4.2.3. 1...._.. 5.5.1'.5. 4.5.3... 2.2.4.3. 5....... 1'.1'.2'.1'. 5.4.3.4. 5.4.3.2. 1...._.." },
+    bali: { bpm: 132, key: 61, sc: PEL, lead: 'metal', two: 'flute', arp: 'metal', ap: '1353135313531353', hi: 1, dr: 'Dk.lkD.kDk.lDDkk', bs: 'x..x..x.', gg: 1, ch: '0m 8 8 1 0m 1 3 0m 0m 0m 5m 0m 8 3 8 0m', mel: "1..3..4. 5.4.3... 4..5..1'. 5....... 1..3..4. 5.1'.5.4. 3.4.2.3. 1....... 4..454.. 3.2.3... 5..51'.5. 4....... 1'.5.4.5. 3.4.5.4. 3.2.1.2. 1......." },
+    sumatra: { bpm: 122, key: 57, sc: [0, 2, 3, 5, 7, 8, 11], lead: 'reed', two: 'pluck', arp: 'pluck', ap: '_35_35_35_3', dr: 'D.kkD.k.D.kkDDk.', bs: 'x..xx.x.', ch: '0m 5m 7 0m 0m 5m 7 0m 3 8 5m 7 0m 5m 7 0m', mel: "5.5.6.5. 4.3.4... 5.4.3.2. 3....... 5.5.1'.5. 6.5.4... 7.2.4.3. 1....... 3'.3'.2'.1'. 1'.6.5... 6.6.5.4. 5....... 1'.7.1'.5. 6.4.5.4. 3.2.7,.2. 1......." },
+    kalimantan: { bpm: 100, key: 60, sc: PEN, lead: 'pluck', two: 'flute', arp: 'pluck', ap: '1.5.3.5.', dr: 'D..s..k.D.s...k.', bs: 'x...x...', ch: '0 0 2m 0 9m 2m 0 0 5 2m 5 0 9m 7 0 0', mel: "1.2.3.5. 4.3.3... 2.3.5.4. 3....... 5.1'.5.4. 5.4.2... 3.2.1.2. 1....... 1'.1'.5.1'. 2'.1'.5... 4.5.1'.5. 4....... 5.4.3.2. 3.5.4.2. 1....... 1...2.3." },
+    sulawesi: { bpm: 126, key: 59, sc: MPN, lead: 'wood', two: 'reed', arp: 'metal', ap: '1.3.5.3.', dr: 'D.kD.kD.D.kD.kkk', bs: 'x..x.xx.', gg: 1, ch: '0m 3 3 1 0m 3 10 0m 3 3 0m 0m 5m 3 10 0m', mel: "1.13.143 5.4.3... 5.51'.554 3....... 4.45.431 3.4.5... 5.45.343 1....... 1'.1'5.45. 3.4.5... 1'.1'5.43. 4....... 3.34345. 1'.5.4.3. 5.4.3.2. 1......." },
+    nusa: { bpm: 112, key: 64, sc: MAJ, lead: 'bell', two: 'flute', arp: 'pluck', ap: '13531353', dr: 'D...k...D.D.k.s.', bs: 'x...x.x.', ch: '0 5 0 7 9m 5 7 0 5 5 0 9m 2m 7 0 0', mel: "3.5.1'.5. 6.5.4... 3.4.5.3. 2....... 6.1'.6.5. 4.5.6... 5.4.3.2. 1....... 4.6.1'.6. 1'.7.6... 5.3.5.1'. 6....... 2.4.6.4. 5.7.2'.7. 1'....... 1'.5.3.1." },
+    papua: { bpm: 124, key: 65, sc: MAJ, lead: 'flute', two: 'wood', arp: 'pluck', ap: '_3_5_3_5', dr: 'D.DkD.k.DDk.DkDk', bs: 'x.x..xx.', ch: '0 0 5 0 0 9m 7 7 5 5 0 0 5 7 0 0', mel: "5.5.3.5. 1'.7.5... 6.6.4.6. 5....... 5.5.3.5. 6.5.3... 2.3.4.3. 2....... 6.6.1'.6. 5.4.6... 5.3.5.1'. 3....... 4.5.6.1'. 7.6.5.7. 1'....... 1'..5 1'..." },
+    tuyul: { bpm: 96, key: 57, sc: [0, 1, 3, 5, 6, 8, 10], lead: 'flute', two: 'pluck', arp: 'pluck', ap: '1_3_5_3_', dr: 'D.....k.D..k..k.', bs: 'x.x.x.x.', gg: 1, dark: 1, ch: '0m 0m 3m 3m 0m 3m 1 0m', mel: "1..23.2. 1.7,.1... 5..45.6. 5...4... 1'..75.4. 5.4.3... 2.3.2.7,. 1......." },
+    king: { bpm: 134, key: 52, sc: [0, 1, 4, 5, 7, 8, 10], lead: 'brass', two: 'brass', arp: 'pluck', ap: '11511151', dr: 'D.DkD.DkD.DkDDkk', bs: 'xxxxxxxx', gg: 1, dark: 1, ch: '0 1m 1 0 5m 0 1 0', mel: "1.1.2.1. 3...2... 4.3.2.3. 1....... 4.4.5.6. 5.4.3... 2.3.2.7,. 1......." },
+    end: { bpm: 108, key: 60, sc: MAJ, lead: 'flute', two: 'ang', arp: 'bell', ap: '1.3.5.3.', dr: 'D...s.k.D.D.s.k.', bs: 'x...x.x.', ch: '0 7 9m 4m 5 0 2m 7 0 7 9m 4m 5 7 0 0', mel: "3...5... 2...5... 1.2.3.1'. 7....... 6...1'... 5...3... 4.3.2.4. 5....... 3...5... 2'...7... 1'.7.6.1'. 7....... 6.1'.6.5. 4.3.2.7,. 1....... 1......." },
+  };
+  const parse = (s) => { const o = []; for (const ch of s.replace(/\s+/g, '')) { if (ch === "'") o[o.length - 1].o++; else if (ch === ',') o[o.length - 1].o--; else if (ch === '.') { if (o.length) o[o.length - 1].n++; } else o.push({ d: ch === '_' ? 0 : +ch, o: 0, n: 1 }); } return o; };
+  const barsOf = (T) => T.ch.split(' ').length, lenOf = (T) => barsOf(T) * 4 * 60 / T.bpm;
+  function tune(k, T, L) {
+    const e = 30 / T.bpm, bars = barsOf(T), ch = T.ch.split(' ').map((c) => ({ r: parseInt(c, 10), m: /m/.test(c) })), deg = (d, o) => T.key + 12 * o + T.sc[(d - 1) % T.sc.length] + 12 * Math.floor((d - 1) / T.sc.length), up = T.lead === 'brass' ? 0 : T.lead === 'reed' || T.lead === 'flute' ? 12 : 12, V = { flute: 0.27, reed: 0.3, metal: 0.26, bell: 0.3, ang: 0.26, wood: 0.4, pluck: 0.34, brass: 0.2 };
+    let t = 0; const mel = parse(T.mel); mel.forEach((n) => { const d = n.n * e; if (n.d) { const m = deg(n.d, n.o) + up; if (T.lead === 'metal' || T.lead === 'bell' || T.lead === 'wood' || T.lead === 'pluck') k[T.lead](t, m, Math.max(0.35, d * 1.15), V[T.lead]); else k[T.lead](t, m, d * 0.94, V[T.lead]); if (t >= L / 2 - 0.01 && !T.dark) k[T.two](t + (T.two === 'metal' ? 0 : 0.012), m - (T.two === 'flute' ? 0 : 12), Math.max(0.3, d * 0.9), V[T.two] * 0.5); } t += d; });
+    for (let b = 0; b < bars; b++) { const t0 = b * 8 * e, c = ch[b], tr = [c.r, c.r + (c.m ? 3 : 4), c.r + 7], fold = (x) => { while (x > 9) x -= 12; return x; };
+      [...T.ap].forEach((a, i) => { if (!/\d/.test(a)) return; const s = 8 / T.ap.length, m = T.key + (T.hi ? 24 : 12) + fold(tr[(+a - 1) / 2 | 0]) + (T.dark ? -12 : 0); k[T.arp](t0 + i * s * e, m, 0.34, 0.085 + (i % 4 ? 0 : 0.03)); });
+      if (T.arp !== 'pluck' || T.dark) tr.forEach((x) => k.pad(t0, T.key + fold(x), 8 * e, T.dark ? 0.05 : 0.036)); const lo = T.key - 24 + ((fold(c.r) + 12) % 12); [...T.bs].forEach((x, i) => { if (x === 'x') k.bass(t0 + i * e, (lo < 36 ? lo + 12 : lo) + (i === 6 && b % 2 ? 7 : 0), 0.32, 0.36); });
+      const fill = b % 8 === 7; [...T.dr].forEach((x, i) => { const u = t0 + i * e / 2, v = i % 8 === 0 ? 0.42 : 0.3; if (x === 'D') k.dut(u, v); else if (x === 'k') k.tak(u, v * 0.7); else if (x === 'l') k.lang(u, v); if (x === 's' || i % 4 === 2) k.shk(u, 0.14); if (fill && i > 11) k.lang(u, 0.26); });
+      if (T.gg && b % 2 === 0) k.gong(t0, T.key - (b % 8 ? 12 : 24), b % 8 ? 0.13 : 0.26, 2.6); }
+  }
+  // ---------- calculating ----------
+  function calc(dur, fn, wet) { const c = new OAC(1, Math.ceil(dur * SR), SR), o = c.createGain(); o.connect(c.destination); if (wet) { const L = SR * 0.9 | 0, ir = c.createBuffer(1, L, SR), d = ir.getChannelData(0); let x = 99; for (let i = 0; i < L; i++) { x = (x * 16807) % 2147483647; d[i] = (x / 1073741823.5 - 1) * Math.exp(-i / (SR * 0.17)); } const cv = c.createConvolver(), w = c.createGain(); w.gain.value = wet; cv.buffer = ir; o.connect(cv).connect(w).connect(c.destination); } fn(kit(c, o)); return new Promise((ok, no) => { c.oncomplete = (e) => ok(e.renderedBuffer); const p = c.startRendering(); if (p && p.then) p.then(ok, no); }); }
+  const level = (b, pk) => { const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); const k = m ? pk / m : 1; for (let i = 0; i < d.length; i++) { const v = d[i] * k; d[i] = v; } return b; };
+  const load = (id) => { if (buf[id]) return Promise.resolve(buf[id]); if (wait[id]) return wait[id]; const f = FX[id]; if (!f || !OAC) return Promise.reject(); return (wait[id] = calc(f[0] + 0.25, f[2], 0.13).then((b) => (buf[id] = level(b, f[1])))); };
+  const tunes = new Map(); // at most 3 in memory
+  const loadTune = (id) => { if (tunes.has(id)) { const p = tunes.get(id); tunes.delete(id); tunes.set(id, p); return p; } const T = TUNES[id], L = lenOf(T); const cut = 8 * 60 / T.bpm, N = Math.round(L / cut), all = new Float32Array(Math.ceil((L + 2.6) * SR)); // two bars at a time: much quicker than one long calculation
+    const part = (i) => (i >= N ? Promise.resolve() : calc(cut + 2.4, (k) => { const a = i * cut, q = {}; for (const w in k) q[w] = (t, ...x) => { if (t >= a - 0.001 && t < a + cut - 0.001) k[w](Math.max(0, t - a), ...x); }; tune(q, T, L); }, 0.16).then((b) => { const d = b.getChannelData(0), o = Math.round(i * cut * SR); for (let j = 0; j < d.length && o + j < all.length; j++) all[o + j] += d[j]; return new Promise((ok) => setTimeout(ok, 30)).then(() => part(i + 1)); }));
+    const p = part(0).then(() => { // the ring of the last notes goes over the start, so the loop has no seam
+    const n = Math.round(L * SR), d = all, o = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: SR }), q = o.getChannelData(0); let e = 0; for (let i = 0; i < n; i++) q[i] = d[i]; for (let i = n; i < d.length; i++) q[i - n] += d[i]; for (let i = 0; i < n; i++) e += q[i] * q[i]; const k = 0.13 / Math.sqrt(e / n); for (let i = 0; i < n; i++) q[i] = Math.tanh(q[i] * k * 1.1) / 1.1; return o; }); tunes.set(id, p); while (tunes.size > 3) { const old = [...tunes.keys()].find((x) => x !== cur.id && x !== id); if (!old) break; tunes.delete(old); } return p; };
+  // ---------- playing ----------
+  function unlock() { if (!AC) return; if (!ctx) { try { ctx = new AC(); } catch (e) { return; } comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.connect(ctx.destination); sg = ctx.createGain(); sg.gain.value = 0.85; sg.connect(comp); dk = ctx.createGain(); dk.connect(comp); bg = ctx.createGain(); bg.gain.value = 0.5; bg.connect(dk); ['tap', 'step', 'sea', 'shake', 'knock', 'coin', 'plus', 'minus', 'card', 'turn', 'ok', 'tick', 'month', 'good', 'bad', 'thud'].forEach((k, i) => setTimeout(() => load(k).catch(() => {}), 120 + i * 90)); if (want) music(want); } if (ctx.state === 'suspended') ctx.resume(); }
+  function play(id, o = {}) { // o: v volume, r speed (pitch), at seconds from now, gap shortest time between two
+    if (!opt.s || !ctx || ctx.state !== 'running' || document.hidden) return; const now = performance.now(), gap = o.gap === undefined ? 40 : o.gap, due = now + (o.at || 0) * 1000; if (last[id] && Math.abs(due - last[id]) < gap) return; last[id] = due; const my = stamp;
+    load(id).then((b) => { const late = (performance.now() - now) / 1000, at = (o.at || 0) - late; if (at < -0.35 || (o.at > 0.05 && my !== stamp && o.sc)) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = o.r || 1; g.gain.value = o.v === undefined ? 1 : o.v; s.connect(g).connect(sg); s.start(ctx.currentTime + Math.max(0, at)); if (o.sc) { held.push(s); s.onended = () => { const i = held.indexOf(s); if (i >= 0) held.splice(i, 1); }; } if (b.duration > 1.6 && o.duck !== 0) duck(b.duration * 0.8); }).catch(() => {});
+  }
+  let held = [], stamp = 0, quiet = 0; const hush = () => { stamp++; held.splice(0).forEach((s) => { try { s.stop(); } catch (e) { /* already over */ } }); }; // sounds of a scene stop with the scene
+  function duck(d) { if (!ctx) return; const t = ctx.currentTime, g = dk.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.28, t, 0.05); g.setTargetAtTime(quiet ? 0.55 : 1, t + d, 0.5); }
+  const calm = (on) => { quiet = on; if (ctx) { const t = ctx.currentTime; dk.gain.cancelScheduledValues(t); dk.gain.setTargetAtTime(on ? 0.55 : 1, t, 0.25); } }; // softer while a scene is open
+  let cur = {}, want = null, fast = 1; const pos = {};
+  function music(id, rate = 1) { want = id; fast = rate; if (!ctx || !opt.m) return; if (cur.id === id && cur.s) { cur.s.playbackRate.value = rate; return; } stopMusic(0.5); const me = (cur = { id }); if (!id) return; loadTune(id).then((b) => { if (cur !== me || !opt.m) return; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = b; s.loop = true; s.playbackRate.value = rate; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 0.7); s.connect(g).connect(bg); const from = (pos[id] || 0) % b.duration; s.start(t, from); me.s = s; me.g = g; me.t0 = t - from / rate; me.rate = rate; }).catch(() => {}); }
+  function stopMusic(f = 0.5) { if (cur.s) { const t = ctx.currentTime, { s, g, id, t0, rate } = cur; pos[id] = (t - t0) * rate; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + f); s.stop(t + f + 0.05); } cur = {}; }
+  const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be closed */ } };
+  function set(k, v) { opt[k] = v ? 1 : 0; keep(k === 's' ? 'nusa_snd' : 'nusa_mus', opt[k]); unlock(); if (k === 'm') { if (v) { const w = want; cur = {}; music(w, fast); } else stopMusic(0.2); } }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach((k) => document.addEventListener(k, unlock, { capture: true, passive: true })); document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  return { play, music, stopMusic, set, opt, hush, calm, duck, unlock, FX, TUNES, calc, tune, lenOf, load, loadTune, get now() { return { id: cur.id, want, state: ctx && ctx.state, n: Object.keys(buf).length }; } };
+})();
 
 // ===== Art: every picture in the game is drawn here as code (style "C: miniature") =====
 // Each function returns SVG markup around the origin (0,0 = the ground point), y goes up as minus.
@@ -3816,7 +3929,7 @@ function drawVeh(g, t, o, now, s, cur, far) {
 function flight(i, to) {
   const t = tokens[i], q = wpos(to); if (reduced() || !t || !q || !cam) return 0; const d = Math.hypot(q[0] - t.x, q[1] - t.y); if (d < 60) return 0;
   const ms = Math.round(Math.min(4200, 2100 + d * 0.42)), z0 = Math.max(0.95, Math.min(1.3, cam.z > 0.62 ? cam.z : zNormal())), zf = Math.min(z0, Math.max(0.3, Math.min(0.78, view.w * 1.1 / d))), n = S.players.filter((p, j) => j < i && p.pos === to).length, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n];
-  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; redraw(); return ms;
+  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; SND.play('heli', { r: 3.4 / Math.max(2, ms / 1000) }); redraw(); return ms;
 }
 function stepFlight(t, now) { // position, height, tilt and camera for this moment
   const C = t.cine, e = now - t.t0 + C.skip, up = clamp01(e / C.up), dn = clamp01((e - (t.ms - C.dn)) / C.dn), p = ease(clamp01((e - C.up * 0.7) / (t.ms - C.up * 0.7 - C.dn * 0.75)));
@@ -3836,7 +3949,7 @@ function renderMap() { // trains glide to where the rules say they are
     if (t.cine) return; // it is in the air: the flight brings it there
     if (t.tx !== tx1 || t.ty !== ty1) { const dx = tx1 - t.x, dy = ty1 - t.y, d = Math.hypot(dx, dy), nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (d > 40) t.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd';
       const E0 = world().B, nb = !!E0.adj[t.at] && E0.adj[t.at].includes(pos), sw = nb && E0.edges.some((e) => e.mode === 'sea' && ((e.a === t.at && e.b === pos) || (e.b === t.at && e.a === pos)));
-      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); }
+      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); if (nb) stepSound(t); else if (d > 60) SND.play('whoosh', { v: 0.6 }); }
   }); tokens.length = S.players.length; redraw();
 }
 const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1, 1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1, 1], ['java', 'ジャワ', 'Jawa', 1, 1], ['sulawesi', 'スラウェシ', 'Sulawesi', -1, 1], ['papua', 'パプア', 'Papua', -1, 1], ['seram', 'マルク', 'Maluku', 1, 1], ['sumba', 'ヌサトゥンガラ', 'Nusa Tenggara', 1, 2], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', -1], ['sumba', 'スンバ', 'Sumba', 1], ['timor', 'ティモール', 'Timor', 1], ['halmahera', 'ハルマヘラ', 'Halmahera', -1], ['bangka', 'バンカ', 'Bangka', -1], ['belitung', 'ブリトゥン', 'Belitung', 1], ['madura', 'マドゥラ', 'Madura', -1]];
@@ -3997,7 +4110,7 @@ function skyLight(g, now) {
 let lastMonth = 0;
 function flipMonth() {
   const el = $('when'); if (!el || !S) return; const m = S.year * 12 + S.month; if (m === lastMonth) return; const first = !lastMonth; lastMonth = m; if (first || reduced()) return;
-  el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
+  SND.play('month', { v: 0.8 }); el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
   n.textContent = t[lang === 'id' ? 1 : 0]; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
 }
 
@@ -4415,12 +4528,12 @@ const COINS = (() => {
       if (c.rest) { if (c.fade) { c.fade -= dt; if (c.fade <= 0) { a.c.splice(i, 1); a.pile[c.cell] = Math.max(0, a.pile[c.cell] - 2.6); } } continue; }
       if (c.bill) { if (c.vh > -40) { c.vh -= GRAV * 0.62 * dt; c.vx *= 1 - 1.2 * dt; } else { c.vh = Math.max(-96, c.vh - 300 * dt); c.ph = (c.ph || R(0, 6)) + dt * 4.2; c.vx = Math.cos(c.ph) * 74; } c.x += c.vx * dt; c.h += c.vh * dt; c.th += dt * 3.2; if (c.h <= a.pile[cell(a, c.x, c.z)]) { c.cell = cell(a, c.x, c.z); c.h = a.pile[c.cell]; c.rest = 1; } continue; }
       c.vh -= GRAV * dt; c.x += c.vx * dt; c.h += c.vh * dt; c.z = Math.max(0, Math.min(1, c.z + c.vz * dt)); c.th += c.om * dt;
-      if (c.goal !== undefined) { if (c.life >= c.T) { a.c.splice(i, 1); for (let k = 0; k < 4; k++) a.sp.push({ x: c.goal + R(-8, 8), y: a.H * 0.62 + R(-10, 10), vx: R(-60, 60), vy: R(-90, 10), t: 0, s: R(3, 6) }); } continue; }
+      if (c.goal !== undefined) { if (c.life >= c.T) { a.c.splice(i, 1); SND.play('coin', { v: 0.7, r: 0.95 + Math.random() * 0.3, gap: 45 }); for (let k = 0; k < 4; k++) a.sp.push({ x: c.goal + R(-8, 8), y: a.H * 0.62 + R(-10, 10), vx: R(-60, 60), vy: R(-90, 10), t: 0, s: R(3, 6) }); } continue; }
       if (!c.away) { if (c.x < 10) { c.x = 10; c.vx = Math.abs(c.vx) * 0.5; } if (c.x > a.W - 10) { c.x = a.W - 10; c.vx = -Math.abs(c.vx) * 0.5; } }
       else if (c.x < -30 || c.x > a.W + 30) { a.c.splice(i, 1); continue; }
       const k = cell(a, c.x, c.z), fl = c.away ? 0 : a.pile[k];
       if (c.h <= fl && c.vh < 0) { c.h = fl;
-        if (c.vh < -95) { c.vh *= -R(0.3, 0.5); c.vx = c.vx * R(0.5, 0.78) + R(-24, 24); c.om *= R(0.5, 0.9); c.b = (c.b || 0) + 1; if (Math.random() < 0.3) a.sp.push({ x: c.x, y: gy(a, c.z) - c.h - 4, vx: R(-30, 30), vy: R(-50, -20), t: 0, s: R(2.5, 4.5) }); }
+        if (c.vh < -95) { c.vh *= -R(0.3, 0.5); c.vx = c.vx * R(0.5, 0.78) + R(-24, 24); c.om *= R(0.5, 0.9); c.b = (c.b || 0) + 1; SND.play('coin', { v: Math.min(1, -c.vh / 260 + 0.25) * 0.8, r: 0.88 + Math.random() * 0.34, gap: 45 }); if (Math.random() < 0.3) a.sp.push({ x: c.x, y: gy(a, c.z) - c.h - 4, vx: R(-30, 30), vy: R(-50, -20), t: 0, s: R(2.5, 4.5) }); }
         else if (c.away) { c.vh = 0; c.roll = 1; c.ax = 1.57; c.th = 0.25; c.om = 0; c.h = 0; c.rl = (c.rl || 0) + c.vx * dt / c.r; c.vx *= 1 - 0.25 * dt; if (Math.abs(c.vx) < 60) c.vx = Math.sign(c.vx || 1) * 60; }
         else { const n = [k - 1, k + 1].filter((j) => j >= 0 && j < 192 && a.pile[j] < a.pile[k] - 3.4)[0]; if (n !== undefined && !c.slid) { c.slid = 1; c.vx = (n < k ? -1 : 1) * R(40, 70); c.vh = 60; } else { c.rest = 1; c.cell = k; a.pile[k] += 2.6; c.tl = R(-0.16, 0.16); c.wob = 0.5; } } } }
     const rs = a.c.filter((c) => c.rest && !c.fade); if (rs.length > 64) for (let i = 0; i < rs.length - 64; i++) rs[i].fade = 0.4;
@@ -4855,16 +4968,16 @@ Object.assign(SC, {
   dry: () => ['day', '<div class="sun"></div>' + gsp('umbrella', 82, 6, 104) + gsp('coconut', 64, 4, 70) + per([{ ...GUEST[5], hat: SUNHAT, al: [20, 40], ar: [150, 0], e: 'happy', m: 'grin' }, { ...GUEST[5], hat: SUNHAT, al: [20, 40], ar: [120, 20], m: 'smile' }], 22, 4, 122, '', { dur: 0.8 }) + per([{ ...GUEST[1], al: [120, 60], ar: [30, 40], e: 'shut', m: 'o', sweat: 1 }, { ...GUEST[1], al: [120, 80], ar: [30, 40], e: 'happy', m: 'grin', sweat: 1 }], 46, 5, 114, '', { dur: 1 })],
 });
 const RACK = '<path d="M0 2L7 -14" stroke="#22313c" stroke-width="3" stroke-linecap="round"/><ellipse cx="13" cy="-28" rx="9.500" ry="13" transform="rotate(23 13 -28)" fill="#fff" fill-opacity=".35" stroke="#ffd23f" stroke-width="2.600"/><path d="M7 -33L19 -24M10 -38L21 -29M8 -22L18 -36M13 -18L22 -31" stroke="#fff" stroke-width=".9"/>', SUNHAT = '<ellipse cx="0" cy="-111" rx="34" ry="8" fill="#d9a85a"/><path d="M-19 -112Q-18 -130 0 -130Q18 -130 19 -112Q0 -106 -19 -112Z" fill="#f0c97a"/><path d="M-19.500 -115Q0 -109 19.500 -115L19 -111Q0 -105 -19 -111Z" fill="#e2503f"/>';
-function stage(e) { const f = SC[e.k]; let r = null; try { r = f && f(e); } catch (x) { console.warn(e.k, x.message); } $('stage').hidden = !r; $('stage').innerHTML = r ? `<div class="cut c-${r[0]}">${sceneBg(r[0], e)}${clouds(r[0])}${r[1]}</div>` : ''; { const cut = $('stage').querySelector('.cut'), f = cut && [...cut.children].find((c) => c.querySelector && c.querySelector('.acv[id^=ac]')); if (f) cut.querySelectorAll(':scope > .coinB').forEach((c) => { if (f.compareDocumentPosition(c) & 4) cut.insertBefore(c, f); }); } playMv($('stage')); const dg = $('stage').querySelector('.dgbox'); if (dg && !reduced()) setTimeout(() => { if (dg.isConnected && !DICE3.roll(dg, dg.dataset.dice.split(',').map(Number))) dg.outerHTML = diceRow(dg.dataset.dice.split(',').map(Number)); }, 250); else if (dg) dg.outerHTML = diceRow(dg.dataset.dice.split(',').map(Number)); return !!r; }
+function stage(e) { const f = SC[e.k]; let r = null; try { r = f && f(e); } catch (x) { console.warn(e.k, x.message); } $('stage').hidden = !r; $('stage').innerHTML = r ? `<div class="cut c-${r[0]}">${sceneBg(r[0], e)}${clouds(r[0])}${r[1]}</div>` : ''; { const cut = $('stage').querySelector('.cut'), f = cut && [...cut.children].find((c) => c.querySelector && c.querySelector('.acv[id^=ac]')); if (f) cut.querySelectorAll(':scope > .coinB').forEach((c) => { if (f.compareDocumentPosition(c) & 4) cut.insertBefore(c, f); }); } sceneSound(e); playMv($('stage')); const dg = $('stage').querySelector('.dgbox'); if (dg && !reduced()) setTimeout(() => { if (dg.isConnected && !DICE3.roll(dg, dg.dataset.dice.split(',').map(Number))) dg.outerHTML = diceRow(dg.dataset.dice.split(',').map(Number)); }, 250); else if (dg) dg.outerHTML = diceRow(dg.dataset.dice.split(',').map(Number)); return !!r; }
 
 // ---------- "the tuyul is acting strange…" ----------
 let chgT = [];
 let film = null;
 function showChange(e) {
   const { from, to, pl } = e.p, T = TX[lang], same = to === from, good = same || to < 2;
-  $('stage').hidden = true; $('stage').innerHTML = ''; chgT.forEach(clearTimeout); chgT = []; if (film) film.stop(); film = null; talkLock = true; const slow = reduced();
+  SND.hush(); SND.calm(1); SND.play('change', { sc: 1 }); $('stage').hidden = true; $('stage').innerHTML = ''; chgT.forEach(clearTimeout); chgT = []; if (film) film.stop(); film = null; talkLock = true; const slow = reduced();
   openModal(`<div id="chg" class="chg">${slow ? `<div id="chgPic">${tuyulPic(to)}</div>` : '<canvas id="chgCv"></canvas>'}<div id="chgTtl"></div><div class="chgbox"><div id="chgTxt"></div><div id="chgSub">${esc(nameOf(pl))}</div></div></div>`, 'change');
-  const reveal = () => { if (!$('chg')) return; $('chg').className = 'chg done ' + (good ? 'good' : 'bad'); $('chgTtl').innerHTML = LETTER.pop(same ? 'safe' : 'change', same ? 'green' : good ? 'blue' : 'gold', { w: 280, d: slow ? 0 : good ? 0.3 : 1.2, step: 0.12 }); $('chgTxt').innerHTML = esc(same ? T.calm : T.became(TN[lang][to])); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; chgT.push(setTimeout(() => { talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); }, slow ? 0 : 900)); };
+  const reveal = () => { if (!$('chg')) return; SND.hush(); SND.play(good ? 'baby' : to === 2 ? 'king' : 'tuyul', { sc: 1 }); if (to === 2) SND.play('boom', { sc: 1 }); $('chg').className = 'chg done ' + (good ? 'good' : 'bad'); $('chgTtl').innerHTML = LETTER.pop(same ? 'safe' : 'change', same ? 'green' : good ? 'blue' : 'gold', { w: 280, d: slow ? 0 : good ? 0.3 : 1.2, step: 0.12 }); $('chgTxt').innerHTML = esc(same ? T.calm : T.became(TN[lang][to])); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; chgT.push(setTimeout(() => { talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); }, slow ? 0 : 900)); };
   if (slow) return reveal();
   film = TUFILM.start($('chgCv'), e, (k) => { if (!$('chg')) return; if (k === 'reveal') return reveal(); $('chgTxt').innerHTML = esc(k === 5 ? '……' : k === 6 ? T.became(TN[lang][0]) : T.strange[k - 1]); });
   $('chg').onclick = () => { if (talkLock && film && ctrlMe()) film.jump(); };
@@ -5111,6 +5224,7 @@ void main(){vec3 tgt=rt*v.x*half_.x+up*v.y*half_.y,rd=normalize(tgt-eye);
   function roll(el, vals) {
     if (!init()) return 0; const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, k = Math.min(2, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; cv.style.width = W + 'px'; cv.style.height = H + 'px'; el.prepend(cv);
     const { D, wide, rows } = layout(vals), u = Math.min(46, W / (wide * 3.15 + 1.2), H * 0.5 / (rows * 3.4)), end = LEN + (vals.length - 1) * 0.06, t0 = performance.now();
+    SND.play('shake', { v: 0.6 }); D.forEach((d) => { let at = AIR + d.at, v = 1; SND.play('knock', { at, v, gap: 25 }); at += HOP; SND.play('knock', { at, v: 0.75, r: 1.08, gap: 25 }); RL.forEach((x, i) => { at += x; SND.play('knock', { at, v: Math.max(0.18, 0.55 - i * 0.12), r: 1.16 + i * 0.05, gap: 25 }); }); });
     const f = () => { if (!cv.isConnected || el.hidden) return; const t = (performance.now() - t0) / 1000, g = t > end ? Math.min(1, (t - end) * 7) * (0.75 + 0.25 * Math.sin((t - end) * 12)) : 0; draw(W, H, u, D, t, g); if (t < end + 1.6) requestAnimationFrame(f); }; f(); return end * 1000;
   }
   function still(vals, W, H, k = 2, t = 9) { if (!init()) return null; cv.width = W * k; cv.height = H * k; const { D, wide, rows } = layout(vals); D.forEach((d) => { d.at = 0; }); draw(W, H, Math.min(W / (wide * 3.15 + 0.2), H / (rows * 3.6)), D, t, 0); return cv.toDataURL(); }
@@ -5124,7 +5238,7 @@ function rollFx(wait = 0) {
   setTimeout(() => {
     el.hidden = false; el.className = 'fx'; el.innerHTML = `<div class="d3sum">${n > 1 ? esc(txt('sumIs', [fin.reduce((a, b) => a + b, 0)])) : ''}</div>`;
     let end = DICE3.roll(el, fin); if (!end) { el.insertAdjacentHTML('afterbegin', `<div class="d3row">${fin.map((v) => I.die(v)).join('')}</div>`); end = 700; }
-    setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 760 : 560));
+    setTimeout(() => el.classList.add('done'), end); setTimeout(() => { el.hidden = true; el.innerHTML = ''; busy = false; render(); }, end + (n > 1 ? 620 : 400));
   }, wait);
 }
 // the card that is used flies in front of everybody
@@ -5137,20 +5251,21 @@ function cutin(k, who, pi = S.cur) {
 let buyT = 0, buyN = 0, buyAt = 0;
 function buyFx(id, pi, up) {
   const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT); buyN = performance.now() - buyAt < 700 ? buyN + 1 : 1; buyAt = performance.now();
-  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i>${LETTER.pop(up ? 'built' : 'bought', up ? 'blue' : 'red', { w: 150, step: 0.05, d: 0.16 })}${buyN > 1 ? `<em>×${buyN}</em>` : ''}</i>`;
+  SND.play('buy'); el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp">${propIcon(id, 92)}</div><div class="bft"><b>${esc(propName(id))}</b><span>${esc(S.players[pi].name)}</span></div><i>${LETTER.pop(up ? 'built' : 'bought', up ? 'blue' : 'red', { w: 150, step: 0.05, d: 0.16 })}${buyN > 1 ? `<em>×${buyN}</em>` : ''}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
 // blue, red and card squares: the president pops up; the amount spins like a slot and stops digit by digit
 let cashT = 0, cashI = 0;
 function cashFx(pi, kind, amt, card) {
   const el = $('cashFx'); if (!el || reduced() || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(cashT); clearInterval(cashI); const up = kind !== 'minus', str = card ? '' : (up ? '+' : '−') + money(Math.abs(amt)), n = str.length, w = 112, h = 150;
+  if (card) SND.play('card'); else { for (let i = 0; i < 9; i++) SND.play('tick', { at: 0.1 + i * 0.07, v: 0.5, r: 1 + i * 0.03, gap: 20 }); SND.play(up ? 'plus' : 'minus', { at: 0.62 }); }
   el.className = up ? 'up' : 'dn'; el.innerHTML = `<div class="cfb" style="width:${w}px;height:${h}px">${man(boss(pi), up ? 'joy' : 'cry', 50, 2, w)}</div>` + (card ? `<div class="cfc g-${CARD_GROUP[card]}">${cardPic(card, 78, 98)}</div>` : `<b class="cfn" style="font-size:${Math.min(46, (Math.min(innerWidth, 560) - 138) / [...str].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : c === ' ' ? 0.3 : 0.64), 0)).toFixed(0)}px"></b>`) + (card ? '' : up ? COINS.gush(9, 50, { wait: 0.2, bill: 0.1 }) : COINS.pass(26, 110, 9, { wait: 0.1 }));
   el.style.animation = 'none'; el.hidden = false; void el.offsetWidth; el.style.animation = ''; const b = el.querySelector('.cfn'), t0 = performance.now(); if (b) { const f = () => { const k = Math.floor((performance.now() - t0 - 260) / (460 / n)); b.textContent = [...str].map((c, i) => (i <= k || !/\d/.test(c) ? c : Math.floor(Math.random() * 10))).join(''); if (k >= n) { clearInterval(cashI); b.classList.add('ok'); } }; f(); cashI = setInterval(f, 45); }
   cashT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1900);
 }
 function cardFx(k, pi, sell, n) {
   const el = $('buyFx'); if (!el || (ON && (ON.replaying || ON.late > 2))) return; clearTimeout(buyT);
-  el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i>${LETTER.pop(sell ? 'sold' : 'bought', sell ? 'green' : 'red', { w: 150, step: 0.05, d: 0.16 })}</i>`;
+  SND.play(sell ? 'ok' : 'buy'); el.style.setProperty('--c', pcol(pi)); el.innerHTML = `<div class="bfp cfp g-${CARD_GROUP[k]}">${cardPic(k, 72, 90)}</div><div class="bft"><b>${esc(cardName(k))}</b><span>${esc(txt('handN', [n, E.HAND_MAX]))}</span></div><i>${LETTER.pop(sell ? 'sold' : 'bought', sell ? 'green' : 'red', { w: 150, step: 0.05, d: 0.16 })}</i>`;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); buyT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 1500);
 }
 // bursts on the map: coins, stars, red puffs
@@ -5186,6 +5301,7 @@ function lineChart(H) {
 }
 const partyTop = (title) => `<div class="cut c-fest rtop">${backdrop('fest') || ''}${confetti(26)}${coinRain(14)}<div class="rtitle"><span>${esc(title)}</span></div></div>`;
 function showSettlement() {
+  SND.calm(1); SND.play('settle'); SND.play('cheer', { at: 1.3, v: 0.7 });
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]);
   openModal(`<div class="rs">${partyTop(tx('settleTitle', [now.year]))}${columns(now.assets, order)}<div class="rrows">` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i], b = now.best && now.best[i];
     return `<div class="rrow" style="--c:${pcol(i)}"><div class="rl"><b>${esc(p.name)}</b><span class="sub">${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></span></div><div class="ri"><span class="sub">${tx('income')}</span><b data-num="${now.income[i]}" data-sg="+" data-d="${500 + k * 160}"></b></div>${now.best ? `<div class="rb">${b ? `${propIcon(b[0], 38)}<span><i>${rt('best')}</i>${esc(propName(b[0]))} <b>+${money(b[1])}</b></span>` : `<span>${rt('none')}</span>`}</div>` : ''}</div>`; }).join('') + `</div>${H.length > 2 ? lineChart(H) : ''}<button class="main" id="mOk" style="width:100%">OK</button></div>`, 'result');
@@ -5223,7 +5339,7 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
-  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0, land = S.players[pc].pos;
+  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0; if (cut) { SND.play('whoosh'); SND.play('card', { at: 0.16, v: 0.7 }); } const land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
@@ -5407,7 +5523,7 @@ $('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); };
 function render() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
   if (!S || $('game').hidden) return;
-  renderMap(); renderAct(); renderSide();
+  renderMap(); renderAct(); renderSide(); tuneNow(); setTimeout(planEnd, 0);
 }
 new ResizeObserver(() => { const h = $('act').offsetHeight, t = $('hud').offsetHeight; if (!h) return; document.documentElement.style.setProperty('--dock', h + 'px'); const ch = Math.abs(h - view.bottom) > 30; view.bottom = h; view.top = t; if (ch && S && !busy && S.phase === 'landed') follow(S.players[S.cur].pos, true); redraw(); }).observe($('act'));
 
@@ -5421,6 +5537,7 @@ function pickLook(cur, taken, cb) {
   draw();
 }
 function renderSetup() {
+  if ($('setup') && !$('setup').hidden) { drawSnd(); tuneNow(); }
   if ($('titleArt').dataset.l !== lang) { $('titleArt').dataset.l = lang; $('titleArt').innerHTML = titleScene(); }
   $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
@@ -5441,7 +5558,7 @@ $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSet
 
 // ---------- effects ----------
 let turnT = 0;
-function turnFx() { const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
+function turnFx() { SND.play('turn'); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
 
 // ---------- windows & messages ----------
 // Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.
@@ -5449,7 +5566,7 @@ const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
 const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
 let nowId = 0, autoT = 0, helpT = 0;
 function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
-function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
+function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
 let myView = null, mirror = null;
@@ -5462,6 +5579,13 @@ function onUi(u) { // from the acting player
   if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
   if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
   if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
+}
+// Blue, red, card and "?" squares: nothing is left to choose, so the turn ends by itself after a moment (a tap ends it at once)
+let endT = 0, endSeq = -1;
+function planEnd() {
+  if (!S || TUT || S.phase !== 'landed' || !canAct() || busy || !$('modal').hidden || newsQ.length || queue.length || E.board(S).nodes[S.players[S.cur].pos].type === 'city' || E.isShop(S, S.players[S.cur].pos)) { clearTimeout(endT); endSeq = -1; return; }
+  if (endSeq === S.seq) return; endSeq = S.seq; clearTimeout(endT); const ms = !$('cashFx').hidden ? 1900 : 900, b = $('bEnd'); if (b) { b.style.setProperty('--ms', ms + 'ms'); b.classList.add('auto'); }
+  const q = S.seq; endT = setTimeout(function f() { if (!S || S.seq !== q || S.phase !== 'landed') return; if (!$('modal').hidden || busy || queue.length || document.hidden || (ON && ON.sending)) { endSeq = -1; return void (endT = setTimeout(planEnd, 400)); } act({ type: 'END_TURN' }); }, ms);
 }
 const okBtn = () => `<button class="main" id="mOk" style="width:100%;margin-top:12px">${esc(txt('close'))}</button>`;
 let talkAt = 0;
@@ -5476,7 +5600,7 @@ function gate(e) { nowId = e.id || 0; clearTimeout(helpT); if (ctrlMe()) return;
 function talkNext() { if (talkLock || performance.now() - talkAt < 260) return; if (!ctrlMe() && !(ON.free && ON.free === nowId)) return; closeModal(); }
 function showNews() {
   if (!$('modal').hidden || !S) return;
-  if (!newsQ.length) { if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
+  if (!newsQ.length) { setTimeout(planEnd, 0); if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
   if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
@@ -5547,7 +5671,7 @@ const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70],
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
   const p = S.players[S.cur], mb = (id, art, box, t, sm = '') => `<button id="${id}">${pimg(art, box, 46, Math.round(46 * box[3] / box[2]), 'display:block', 'mpi')}<span>${noIc(t)}${sm ? `<small>${sm}</small>` : ''}</span></button>`, pb = [-34, -44, 68, 58];
-  openModal(`<h2>${tx('cMore')}</h2><div class="menu">${mb('mInfo', Art.vehicle(p.v, pcol(S.cur)), [-46, -52, 92, 70], txt('myInfo')) + mb('mProps', Art.goods.warung(), pb, txt('catProps')) + mb('mCards', Art.prop.cards3(), pb, txt('catCards')) + mb('mBook', Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 92], txt('bookT'), tx('bookN', [S.met[S.cur].length, E.PEOPLE.length])) + mb('mHist', Art.prop.scroll(), pb, txt('hist')) + mb('mRules', Art.goods.books(), pb, txt('rules')) + mb('mNew', Art.train(COLS[0]), [-40, -40, 80, 58], ON ? txt('leave') : txt('newGame')) + (ON || TUT ? '' : mb('mTut', Art.prop.medal(), [-34, -46, 68, 62], txt('tutMenu')))}</div><div class="seg" id="mLang" style="margin-top:12px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
+  openModal(`<h2>${tx('cMore')}</h2><div class="menu">${mb('mInfo', Art.vehicle(p.v, pcol(S.cur)), [-46, -52, 92, 70], txt('myInfo')) + mb('mProps', Art.goods.warung(), pb, txt('catProps')) + mb('mCards', Art.prop.cards3(), pb, txt('catCards')) + mb('mBook', Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 92], txt('bookT'), tx('bookN', [S.met[S.cur].filter((g) => E.RARE[g]).length, Object.keys(E.RARE).length])) + mb('mHist', Art.prop.scroll(), pb, txt('hist')) + mb('mRules', Art.goods.books(), pb, txt('rules')) + mb('mNew', Art.train(COLS[0]), [-40, -40, 80, 58], ON ? txt('leave') : txt('newGame')) + (ON || TUT ? '' : mb('mTut', Art.prop.medal(), [-34, -46, 68, 62], txt('tutMenu')))}</div><div class="seg sndrow" style="margin-top:12px">${sndBtns()}</div><div class="seg" id="mLang" style="margin-top:8px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
   $('mBook').onclick = () => openModal(friendsBook(), 'bottom'); $('mInfo').onclick = () => openModal(playerSheet(S.cur), 'bottom'); $('mCards').onclick = () => openModal(cardCatalog(), 'bottom'); $('mRules').onclick = () => openModal(rulesHtml(), 'bottom'); $('mProps').onclick = () => openModal(propCatalog(), 'bottom');
   $('mHist').onclick = () => openModal(`<h2>${tx('hist')}</h2><div id="log">${S.log.slice(-80).reverse().map(logLine).join('')}</div>${okBtn()}`, 'bottom');
   $('mNew').onclick = () => { openModal(`<h2>${tx('confirmNew')}</h2><div class="foot"><button class="main" id="y">${tx('yes')}</button><button id="mOk">${tx('no')}</button></div>`); $('y').onclick = () => { $('modal').hidden = true; if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; renderSetup(); }; };
@@ -5635,6 +5759,46 @@ function tutTick() {
   if (r) { sp.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px`; sp.hidden = false; } else sp.hidden = true;
   const h = box.offsetHeight, top = !r ? Math.max(8, H * 0.42 - h / 2) : r.top + r.height / 2 > H * 0.5 ? Math.max(8, r.top - h - 18) : Math.min(H - h - 8, r.top + r.height + 18); box.style.top = top + 'px';
 }
+// ===== Which sound plays when, and which tune belongs to which part of the country =====
+Object.assign(TX.ja, { sndS: '効果音', sndM: '音楽', sndOn: 'オン', sndOff: 'オフ' });
+Object.assign(TX.id, { sndS: 'Efek suara', sndM: 'Musik', sndOn: 'Nyala', sndOff: 'Mati' });
+// scene -> [sound, seconds after the start, loudness, speed]
+const CUES = {
+  arrive: [['toot', 0], ['arrive', 0.85], ['cheer', 1.6, 0.8], ['firew', 2.6, 0.7], ['firew', 3.6, 0.6, 1.2]], buy: [['mono', 0.1], ['cheer', 0.8, 0.6]], upgrade: [['hammer', 0.36], ['hammer', 0.92, 1, 1.05], ['hammer', 1.48, 1, 0.96], ['mono', 1.7, 0.7]],
+  tCome: [['whoosh', 0.2], ['thud', 0.6], ['tuyul', 0.75]], tPass: [['whoosh', 0.7], ['pop', 1.5], ['laugh', 1.7]], tBack: [['baby', 0.2]], tTreat: [['steal', 0.4, 0.7], ['laugh', 1.2, 0.7]], tSteal: [['steal', 0.2], ['laugh', 1.2]], tCard: [['steal', 0.4, 0.9], ['laugh', 1.4]], tBuy: [['pop', 0.1], ['thud', 0.6, 0.6], ['laugh', 1.1]], tSell: [['pop', 1.1], ['pop', 1.5, 1, 0.9], ['pop', 1.9, 1, 0.8], ['laugh', 2.2]], tShop: [['thud', 0.55, 0.6], ['laugh', 0.9]], tSleep: [['snore', 0.3], ['snore', 2.7]],
+  bToy: [['baby', 0.2]], bGift: [['baby', 0], ['good', 0.6]], bCard: [['baby', 0], ['card', 1]], bCry: [['cry', 0.1], ['cry', 1.7]], bSteal: [['baby', 0.1, 1, 0.8], ['steal', 0.6, 0.7]],
+  kDice: [['king', 0], ['drum3', 1.2, 0.6]], kMul: [['king', 0], ['drum3', 1.2, 0.6]], kTown: [['whoosh', 0.3], ['boom', 0.88], ['king', 1, 0.8], ['fire', 1.6]], kCards: [['king', 0], ['whoosh', 0.5], ['whoosh', 1.1, 0.8, 1.2], ['whoosh', 1.7, 0.8, 1.35]], kRed: [['king', 0], ['bad', 0.9, 0.7]], kOmi: [['king', 0, 0.7], ['drum3', 0.9]], aWind: [['wind', 0], ['wind', 1.5, 0.8, 1.2]], gRoll: [['boom', 0.62, 0.7], ['boom', 0.98, 0.7, 1.1], ['boom', 1.34, 0.7, 0.92], ['boom', 1.7, 0.7, 1.05]], mRed: [['steal', 0.1], ['bad', 0.8, 0.8]],
+  prize: (p) => [['tick', 0, 1], ...Array.from({ length: 11 }, (_, i) => ['tick', 0.15 + i * 0.14, 0.9, 1 + (i % 2) * 0.12]), ['knock', 1.95], [p.v < 2 ? 'mono' : p.v < 4 ? 'good' : 'bad', 2.35], ...(p.v < 2 ? [['cheer', 2.7]] : [])],
+  forcedSale: [['bad', 0], ['pop', 0.8], ['pop', 1.16, 1, 1.08], ['thud', 1.3, 0.5]], rent: [['pop', 1.2], ['ok', 1.9]], festLand: [['good', 0.3], ['firew', 0.9, 0.7]], festMonth: [['drum3', 0.1], ['good', 0.9, 0.8], ['firew', 1.6, 0.6]], meet: [['pop', 0.1], ['quiz', 0.5, 0.7, 1.12], ['good', 1.3, 0.8]], meetAgain: [['good', 0.6, 0.8]], meetBonus: [['mono', 0.1], ['cheer', 0.6]],
+  rainy: [['rain', 0], ['rain', 2.2, 0.7]], dry: [['good', 0.1, 0.8]], nyepi: [['month', 0.1]], airGift: [['plane', 0], ['card', 2]], lastBonus: [['cry', 0, 0.7], ['thud', 1.3, 0.6], ['mono', 1.45]], handFull: [['whoosh', 0.1], ['whoosh', 0.7, 0.8, 1.2]], heliDebt: [['good', 0.2]],
+  arisan: [['pop', 0.2], ['good', 0.8]], kopdar: [['pop', 0.1], ['pop', 0.4, 1, 1.15], ['ok', 0.8]], warp: [['whoosh', 0.4, 1, 0.8], ['whoosh', 1.1, 1, 1.3], ['pop', 1.8]], lampu: [['month', 0], ['thud', 1.15, 0.7], ['bad', 1.4, 0.5]], kambing: [['thud', 0.24], ['snore', 0.9]], petasan: [['banger', 0.05], ['banger', 1.3, 0.8, 1.1]], gotong: [['ok', 0.3], ['good', 0.9, 0.8]], nekat: (p) => [['drum3', 0.1, 0.7], [p.win ? 'mono' : 'bad', 1.5], ...(p.win ? [['cheer', 1.9]] : [])], celOn: [['pop', 0.1], ['ok', 0.6]], warisan: [['quiz', 0.1, 0.7], ['mono', 0.8]], diskon: [['ok', 0.2], ['good', 0.6, 0.8]], fotokopi: [['tick', 0.5], ['whoosh', 0.8, 0.7], ['whoosh', 1.4, 0.7, 1.15], ['ok', 1.8]], ganti: [['whoosh', 0.1], ['thud', 0.7, 0.7], ['ok', 1]], putih: [['tear', 0.85], ['mono', 1.2, 0.8]], ruwat: [['drum3', 0], ['baby', 0.9]], jamu: [['pop', 0.6], ['whoosh', 1.4], ['laugh', 2.1]], blocked: [['thud', 0.32], ['ok', 0.7]],
+  siput: [['quiz', 0.1, 0.6, 0.7]], tukar: [['whoosh', 0.6], ['thud', 1.6, 0.6]], macet: [['horn', 0.1, 0.7, 1.7], ['horn', 0.7, 0.6, 1.9]], barter: [['whoosh', 0.7], ['card', 1.5]], pajak: [['bad', 0.1, 0.7], ['ok', 1.2]], akuisisi: [['thud', 1.3, 0.6], ['thud', 1.75, 0.6], ['buy', 2.2]], dompet: [['whoosh', 0.7], ['ok', 1.6]], angin: [['horn', 0.3, 0.8, 0.8], ['whoosh', 0.8], ['whoosh', 1.4, 0.8, 1.3]], pindah: [['wind', 0], ['whoosh', 1.5]],
+  volcano: [['boom', 0.1], ['fire', 0.6], ['boom', 1.6, 0.7, 0.85]], flood: [['rain', 0], ['bad', 0.7, 0.6]], haze: [['wind', 0, 0.6], ['bad', 0.6, 0.6]], badminton: [['tick', 0.4, 1, 0.7], ['tick', 1, 1, 0.8], ['cheer', 0.3, 0.7]], seagames: [['mono', 0.3], ['cheer', 0.8]],
+  _dest: [['toot', 0.1], ['quiz', 0.6, 0.7, 1.12]], _over: [['final', 0.1], ['cheer', 1.5]],
+};
+const EVCUE = { 0: [['fire', 0, 0.6], ['good', 0.7]], 1: [['horn', 0, 0.7, 1.8], ['horn', 0.5, 0.6, 2], ['bad', 1, 0.6]], 3: [['rain', 0], ['bad', 0.8, 0.7]], 5: [['drum3', 0.1], ['good', 1.3, 0.7]], 6: [['steal', 0.1, 1, 0.8], ['steal', 1.2, 0.8, 0.9]], 8: [['horn', 0, 0.5, 2], ['good', 0.7]], 9: [['boom', 0, 0.6], ['bad', 0.8]], 13: [['snore', 0.3], ['bad', 2.2, 0.6]], 15: [['drum3', 0.1], ['clap', 1, 0.8], ['good', 1.4]], 16: [['rain', 0], ['cry', 1, 0.7]], 18: [['drum3', 0], ['cheer', 0.8]], 20: [['whoosh', 0], ['tear', 0.6, 0.8, 1.5], ['cry', 1.1, 0.7]], 21: [['whoosh', 0.1], ['laugh', 0.8, 1, 1.4], ['bad', 1.3, 0.6]], 24: [['hammer', 0.36], ['hammer', 0.92, 1, 1.05], ['hammer', 1.48], ['good', 1.7, 0.8]] };
+function sceneSound(e) { // called when a scene opens
+  if (typeof SND === 'undefined') return; SND.hush(); SND.calm(1); const p = e.p || {}; let L = CUES[e.k];
+  if (e.k === 'month') L = CUES[p.ev] || (p.amt < 0 ? [['bad', 0.2]] : [['good', 0.2]]); if (e.k === 'event') L = EVCUE[p.ev] || (p.amt < 0 ? [['quiz', 0, 0.7], ['bad', 0.6, 0.8]] : [['quiz', 0, 0.7], ['good', 0.6]]); if (e.k === 'local') L = p.amt < 0 ? [['bad', 0.3, 0.7]] : [['ok', 0.2], ['good', 0.9]];
+  if (typeof L === 'function') L = L(p); (L || [['ok', 0.1]]).forEach(([id, at, v = 1, r = 1]) => SND.play(id, { at, v, r, sc: 1 }));
+}
+// one square further: the notes climb a five-note scale, so a long walk becomes a little melody
+let stepN = 0, stepAt = 0, wasSea = 0;
+function stepSound(t) {
+  const now = performance.now(); if (now - stepAt > 1600) stepN = 0; stepAt = now; const k = [0, 2, 4, 7, 9][stepN % 5] + 12 * Math.floor((stepN % 10) / 5); stepN++;
+  const w = world(), air = w.B.nodes[t.at] && w.B.nodes[t.at].air, sea = !air && (t.seaway || w.seaN.has(t.at)); if (sea && !wasSea) SND.play('horn', { v: 0.6, duck: 0 }); wasSea = sea; SND.play(air ? 'air' : sea ? 'sea' : 'step', { r: 2 ** (k / 12) * (sea ? 0.8 : 0.75) });
+}
+const TUNE_OF = [['スマトラ', 'sumatra'], ['バンカ', 'sumatra'], ['カリマンタン', 'kalimantan'], ['ジャワ', 'jawa'], ['バリ', 'bali'], ['スラウェシ', 'sulawesi'], ['マルク', 'papua'], ['パプア', 'papua'], ['', 'nusa']], nearC = {};
+function tuneAt(pos) { let c = pos; if (!E.CITY[pos]) { c = nearC[pos]; if (!c) { const p = wpos(pos); let d = 1e18; if (p) for (const id of E.board(S).cities) { const q = wpos(id), z = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (z < d) { d = z; c = id; } } nearC[pos] = c; } } const r = c && E.CITY[c] ? E.CITY[c].region : 'ジャワ'; return TUNE_OF.find(([k]) => r.includes(k))[1]; }
+function tuneNow() {
+  if (typeof SND === 'undefined') return; if (!S || $('game').hidden) return SND.music('title'); if (S.phase === 'over') return SND.music('end');
+  const t = S.tuyul, mine = t.holder === S.cur, last = S.year === S.years && S.month >= 1 && S.month <= 3; // the last three months run a little faster
+  SND.music(mine && t.level === 2 ? 'king' : mine && t.level > 2 ? 'tuyul' : tuneAt(S.players[S.cur].pos), last ? 1.07 : 1);
+}
+// ---- on / off, in the menu and on the first page ----
+const sndBtns = () => `<button type="button" data-snd="s" aria-pressed="${!!SND.opt.s}">🔔 ${tx('sndS')} <small>${tx(SND.opt.s ? 'sndOn' : 'sndOff')}</small></button><button type="button" data-snd="m" aria-pressed="${!!SND.opt.m}">🎵 ${tx('sndM')} <small>${tx(SND.opt.m ? 'sndOn' : 'sndOff')}</small></button>`;
+const drawSnd = () => document.querySelectorAll('.sndrow').forEach((x) => (x.innerHTML = sndBtns()));
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-snd]'); if (b) { const k = b.dataset.snd; SND.set(k, !SND.opt[k]); drawSnd(); if (k === 'm') tuneNow(); SND.play('ok'); return; } const q = e.target.closest && e.target.closest('button'); if (!q || q.disabled) return; if (q.dataset.go || q.id === 'bRoll') return; SND.play(/^(bNo|aNo|bBack|bCancel|mOk|zMe)$/.test(q.id) ? 'back' : q.classList.contains('main') ? 'ok' : 'tap', { v: 0.8 }); }, true);
 
 // ===== Online play: rooms with a 4-letter code =====
 // Everyone runs the same engine. Only actions travel over the network

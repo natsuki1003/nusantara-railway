@@ -41,7 +41,7 @@ function skyLight(g, now) {
 let lastMonth = 0;
 function flipMonth() {
   const el = $('when'); if (!el || !S) return; const m = S.year * 12 + S.month; if (m === lastMonth) return; const first = !lastMonth; lastMonth = m; if (first || reduced()) return;
-  el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
+  SND.play('month', { v: 0.8 }); el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); const t = MONTH_NOTE[S.month], n = $('monthNote'); if (!t || !n) return;
   n.textContent = t[lang === 'id' ? 1 : 0]; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
 }
 

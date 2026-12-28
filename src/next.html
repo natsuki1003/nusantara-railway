@@ -165,7 +165,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 @media(max-height:700px){.cmd svg{width:22px;height:22px}.cmd .main svg{width:28px;height:28px}.dirs{transform:scale(.86);margin:-10px -12px}.cmd button{height:58px}.cmd button.main{height:70px}.talk .pic{width:76px;height:80px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.sndrow small{font-weight:800;opacity:.75;margin-left:4px}.sndrow button[aria-pressed=false]{opacity:.7}#bEnd.auto{position:relative;overflow:hidden}#bEnd.auto::after{content:'';position:absolute;left:0;bottom:0;height:6px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;animation:endbar var(--ms) linear both}@keyframes endbar{from{transform:scaleX(0)}to{transform:none}}</style>
 </head>
 <body>
 <main id="game" hidden>
@@ -179,6 +179,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="titleArt"></div>
   <h2 class="title vh">ヌサンタラ鉄道<span>Kereta Nusantara</span></h2>
   <div class="seg" id="langs2"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div>
+  <div class="seg sndrow" style="margin-top:8px"></div>
   <div id="tutRow"><button id="tutBtn" style="width:100%"></button><p class="sub" id="tutNote" style="text-align:center;margin:4px 0 10px"></p></div>
   <div class="row tabs"><button id="tabLocal"></button><button id="tabOnline"></button></div>
   <div id="paneLocal">

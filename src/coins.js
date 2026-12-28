@@ -25,12 +25,12 @@ const COINS = (() => {
       if (c.rest) { if (c.fade) { c.fade -= dt; if (c.fade <= 0) { a.c.splice(i, 1); a.pile[c.cell] = Math.max(0, a.pile[c.cell] - 2.6); } } continue; }
       if (c.bill) { if (c.vh > -40) { c.vh -= GRAV * 0.62 * dt; c.vx *= 1 - 1.2 * dt; } else { c.vh = Math.max(-96, c.vh - 300 * dt); c.ph = (c.ph || R(0, 6)) + dt * 4.2; c.vx = Math.cos(c.ph) * 74; } c.x += c.vx * dt; c.h += c.vh * dt; c.th += dt * 3.2; if (c.h <= a.pile[cell(a, c.x, c.z)]) { c.cell = cell(a, c.x, c.z); c.h = a.pile[c.cell]; c.rest = 1; } continue; }
       c.vh -= GRAV * dt; c.x += c.vx * dt; c.h += c.vh * dt; c.z = Math.max(0, Math.min(1, c.z + c.vz * dt)); c.th += c.om * dt;
-      if (c.goal !== undefined) { if (c.life >= c.T) { a.c.splice(i, 1); for (let k = 0; k < 4; k++) a.sp.push({ x: c.goal + R(-8, 8), y: a.H * 0.62 + R(-10, 10), vx: R(-60, 60), vy: R(-90, 10), t: 0, s: R(3, 6) }); } continue; }
+      if (c.goal !== undefined) { if (c.life >= c.T) { a.c.splice(i, 1); SND.play('coin', { v: 0.7, r: 0.95 + Math.random() * 0.3, gap: 45 }); for (let k = 0; k < 4; k++) a.sp.push({ x: c.goal + R(-8, 8), y: a.H * 0.62 + R(-10, 10), vx: R(-60, 60), vy: R(-90, 10), t: 0, s: R(3, 6) }); } continue; }
       if (!c.away) { if (c.x < 10) { c.x = 10; c.vx = Math.abs(c.vx) * 0.5; } if (c.x > a.W - 10) { c.x = a.W - 10; c.vx = -Math.abs(c.vx) * 0.5; } }
       else if (c.x < -30 || c.x > a.W + 30) { a.c.splice(i, 1); continue; }
       const k = cell(a, c.x, c.z), fl = c.away ? 0 : a.pile[k];
       if (c.h <= fl && c.vh < 0) { c.h = fl;
-        if (c.vh < -95) { c.vh *= -R(0.3, 0.5); c.vx = c.vx * R(0.5, 0.78) + R(-24, 24); c.om *= R(0.5, 0.9); c.b = (c.b || 0) + 1; if (Math.random() < 0.3) a.sp.push({ x: c.x, y: gy(a, c.z) - c.h - 4, vx: R(-30, 30), vy: R(-50, -20), t: 0, s: R(2.5, 4.5) }); }
+        if (c.vh < -95) { c.vh *= -R(0.3, 0.5); c.vx = c.vx * R(0.5, 0.78) + R(-24, 24); c.om *= R(0.5, 0.9); c.b = (c.b || 0) + 1; SND.play('coin', { v: Math.min(1, -c.vh / 260 + 0.25) * 0.8, r: 0.88 + Math.random() * 0.34, gap: 45 }); if (Math.random() < 0.3) a.sp.push({ x: c.x, y: gy(a, c.z) - c.h - 4, vx: R(-30, 30), vy: R(-50, -20), t: 0, s: R(2.5, 4.5) }); }
         else if (c.away) { c.vh = 0; c.roll = 1; c.ax = 1.57; c.th = 0.25; c.om = 0; c.h = 0; c.rl = (c.rl || 0) + c.vx * dt / c.r; c.vx *= 1 - 0.25 * dt; if (Math.abs(c.vx) < 60) c.vx = Math.sign(c.vx || 1) * 60; }
         else { const n = [k - 1, k + 1].filter((j) => j >= 0 && j < 192 && a.pile[j] < a.pile[k] - 3.4)[0]; if (n !== undefined && !c.slid) { c.slid = 1; c.vx = (n < k ? -1 : 1) * R(40, 70); c.vh = 60; } else { c.rest = 1; c.cell = k; a.pile[k] += 2.6; c.tl = R(-0.16, 0.16); c.wob = 0.5; } } } }
     const rs = a.c.filter((c) => c.rest && !c.fade); if (rs.length > 64) for (let i = 0; i < rs.length - 64; i++) rs[i].fade = 0.4;

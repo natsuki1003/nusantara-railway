@@ -21,6 +21,7 @@ function lineChart(H) {
 }
 const partyTop = (title) => `<div class="cut c-fest rtop">${backdrop('fest') || ''}${confetti(26)}${coinRain(14)}<div class="rtitle"><span>${esc(title)}</span></div></div>`;
 function showSettlement() {
+  SND.calm(1); SND.play('settle'); SND.play('cheer', { at: 1.3, v: 0.7 });
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]);
   openModal(`<div class="rs">${partyTop(tx('settleTitle', [now.year]))}${columns(now.assets, order)}<div class="rrows">` + order.map((i, k) => { const p = S.players[i], d = now.assets[i] - prev.assets[i], b = now.best && now.best[i];
     return `<div class="rrow" style="--c:${pcol(i)}"><div class="rl"><b>${esc(p.name)}</b><span class="sub">${tx('vsLast')} <b style="color:var(--${d >= 0 ? 'blue' : 'red'})">${d >= 0 ? '+' : ''}${money(d)}</b></span></div><div class="ri"><span class="sub">${tx('income')}</span><b data-num="${now.income[i]}" data-sg="+" data-d="${500 + k * 160}"></b></div>${now.best ? `<div class="rb">${b ? `${propIcon(b[0], 38)}<span><i>${rt('best')}</i>${esc(propName(b[0]))} <b>+${money(b[1])}</b></span>` : `<span>${rt('none')}</span>`}</div>` : ''}</div>`; }).join('') + `</div>${H.length > 2 ? lineChart(H) : ''}<button class="main" id="mOk" style="width:100%">OK</button></div>`, 'result');

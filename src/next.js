@@ -26,7 +26,7 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
-  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0, land = S.players[pc].pos;
+  const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0; if (cut) { SND.play('whoosh'); SND.play('card', { at: 0.16, v: 0.7 }); } const land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
@@ -210,7 +210,7 @@ $('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); };
 function render() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
   if (!S || $('game').hidden) return;
-  renderMap(); renderAct(); renderSide();
+  renderMap(); renderAct(); renderSide(); tuneNow(); setTimeout(planEnd, 0);
 }
 new ResizeObserver(() => { const h = $('act').offsetHeight, t = $('hud').offsetHeight; if (!h) return; document.documentElement.style.setProperty('--dock', h + 'px'); const ch = Math.abs(h - view.bottom) > 30; view.bottom = h; view.top = t; if (ch && S && !busy && S.phase === 'landed') follow(S.players[S.cur].pos, true); redraw(); }).observe($('act'));
 
@@ -224,6 +224,7 @@ function pickLook(cur, taken, cb) {
   draw();
 }
 function renderSetup() {
+  if ($('setup') && !$('setup').hidden) { drawSnd(); tuneNow(); }
   if ($('titleArt').dataset.l !== lang) { $('titleArt').dataset.l = lang; $('titleArt').innerHTML = titleScene(); }
   $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
@@ -244,7 +245,7 @@ $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSet
 
 // ---------- effects ----------
 let turnT = 0;
-function turnFx() { const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
+function turnFx() { SND.play('turn'); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
 
 // ---------- windows & messages ----------
 // Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.
@@ -252,7 +253,7 @@ const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
 const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
 let nowId = 0, autoT = 0, helpT = 0;
 function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
-function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
+function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
 let myView = null, mirror = null;
@@ -265,6 +266,13 @@ function onUi(u) { // from the acting player
   if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
   if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
   if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
+}
+// Blue, red, card and "?" squares: nothing is left to choose, so the turn ends by itself after a moment (a tap ends it at once)
+let endT = 0, endSeq = -1;
+function planEnd() {
+  if (!S || TUT || S.phase !== 'landed' || !canAct() || busy || !$('modal').hidden || newsQ.length || queue.length || E.board(S).nodes[S.players[S.cur].pos].type === 'city' || E.isShop(S, S.players[S.cur].pos)) { clearTimeout(endT); endSeq = -1; return; }
+  if (endSeq === S.seq) return; endSeq = S.seq; clearTimeout(endT); const ms = !$('cashFx').hidden ? 1900 : 900, b = $('bEnd'); if (b) { b.style.setProperty('--ms', ms + 'ms'); b.classList.add('auto'); }
+  const q = S.seq; endT = setTimeout(function f() { if (!S || S.seq !== q || S.phase !== 'landed') return; if (!$('modal').hidden || busy || queue.length || document.hidden || (ON && ON.sending)) { endSeq = -1; return void (endT = setTimeout(planEnd, 400)); } act({ type: 'END_TURN' }); }, ms);
 }
 const okBtn = () => `<button class="main" id="mOk" style="width:100%;margin-top:12px">${esc(txt('close'))}</button>`;
 let talkAt = 0;
@@ -279,7 +287,7 @@ function gate(e) { nowId = e.id || 0; clearTimeout(helpT); if (ctrlMe()) return;
 function talkNext() { if (talkLock || performance.now() - talkAt < 260) return; if (!ctrlMe() && !(ON.free && ON.free === nowId)) return; closeModal(); }
 function showNews() {
   if (!$('modal').hidden || !S) return;
-  if (!newsQ.length) { if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
+  if (!newsQ.length) { setTimeout(planEnd, 0); if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
   if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
@@ -350,7 +358,7 @@ const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70],
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
   const p = S.players[S.cur], mb = (id, art, box, t, sm = '') => `<button id="${id}">${pimg(art, box, 46, Math.round(46 * box[3] / box[2]), 'display:block', 'mpi')}<span>${noIc(t)}${sm ? `<small>${sm}</small>` : ''}</span></button>`, pb = [-34, -44, 68, 58];
-  openModal(`<h2>${tx('cMore')}</h2><div class="menu">${mb('mInfo', Art.vehicle(p.v, pcol(S.cur)), [-46, -52, 92, 70], txt('myInfo')) + mb('mProps', Art.goods.warung(), pb, txt('catProps')) + mb('mCards', Art.prop.cards3(), pb, txt('catCards')) + mb('mBook', Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 92], txt('bookT'), tx('bookN', [S.met[S.cur].length, E.PEOPLE.length])) + mb('mHist', Art.prop.scroll(), pb, txt('hist')) + mb('mRules', Art.goods.books(), pb, txt('rules')) + mb('mNew', Art.train(COLS[0]), [-40, -40, 80, 58], ON ? txt('leave') : txt('newGame')) + (ON || TUT ? '' : mb('mTut', Art.prop.medal(), [-34, -46, 68, 62], txt('tutMenu')))}</div><div class="seg" id="mLang" style="margin-top:12px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
+  openModal(`<h2>${tx('cMore')}</h2><div class="menu">${mb('mInfo', Art.vehicle(p.v, pcol(S.cur)), [-46, -52, 92, 70], txt('myInfo')) + mb('mProps', Art.goods.warung(), pb, txt('catProps')) + mb('mCards', Art.prop.cards3(), pb, txt('catCards')) + mb('mBook', Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 92], txt('bookT'), tx('bookN', [S.met[S.cur].filter((g) => E.RARE[g]).length, Object.keys(E.RARE).length])) + mb('mHist', Art.prop.scroll(), pb, txt('hist')) + mb('mRules', Art.goods.books(), pb, txt('rules')) + mb('mNew', Art.train(COLS[0]), [-40, -40, 80, 58], ON ? txt('leave') : txt('newGame')) + (ON || TUT ? '' : mb('mTut', Art.prop.medal(), [-34, -46, 68, 62], txt('tutMenu')))}</div><div class="seg sndrow" style="margin-top:12px">${sndBtns()}</div><div class="seg" id="mLang" style="margin-top:8px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');
   $('mBook').onclick = () => openModal(friendsBook(), 'bottom'); $('mInfo').onclick = () => openModal(playerSheet(S.cur), 'bottom'); $('mCards').onclick = () => openModal(cardCatalog(), 'bottom'); $('mRules').onclick = () => openModal(rulesHtml(), 'bottom'); $('mProps').onclick = () => openModal(propCatalog(), 'bottom');
   $('mHist').onclick = () => openModal(`<h2>${tx('hist')}</h2><div id="log">${S.log.slice(-80).reverse().map(logLine).join('')}</div>${okBtn()}`, 'bottom');
   $('mNew').onclick = () => { openModal(`<h2>${tx('confirmNew')}</h2><div class="foot"><button class="main" id="y">${tx('yes')}</button><button id="mOk">${tx('no')}</button></div>`); $('y').onclick = () => { $('modal').hidden = true; if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; renderSetup(); }; };

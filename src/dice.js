@@ -65,6 +65,7 @@ void main(){vec3 tgt=rt*v.x*half_.x+up*v.y*half_.y,rd=normalize(tgt-eye);
   function roll(el, vals) {
     if (!init()) return 0; const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, k = Math.min(2, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; cv.style.width = W + 'px'; cv.style.height = H + 'px'; el.prepend(cv);
     const { D, wide, rows } = layout(vals), u = Math.min(46, W / (wide * 3.15 + 1.2), H * 0.5 / (rows * 3.4)), end = LEN + (vals.length - 1) * 0.06, t0 = performance.now();
+    SND.play('shake', { v: 0.6 }); D.forEach((d) => { let at = AIR + d.at, v = 1; SND.play('knock', { at, v, gap: 25 }); at += HOP; SND.play('knock', { at, v: 0.75, r: 1.08, gap: 25 }); RL.forEach((x, i) => { at += x; SND.play('knock', { at, v: Math.max(0.18, 0.55 - i * 0.12), r: 1.16 + i * 0.05, gap: 25 }); }); });
     const f = () => { if (!cv.isConnected || el.hidden) return; const t = (performance.now() - t0) / 1000, g = t > end ? Math.min(1, (t - end) * 7) * (0.75 + 0.25 * Math.sin((t - end) * 12)) : 0; draw(W, H, u, D, t, g); if (t < end + 1.6) requestAnimationFrame(f); }; f(); return end * 1000;
   }
   function still(vals, W, H, k = 2, t = 9) { if (!init()) return null; cv.width = W * k; cv.height = H * k; const { D, wide, rows } = layout(vals); D.forEach((d) => { d.at = 0; }); draw(W, H, Math.min(W / (wide * 3.15 + 0.2), H / (rows * 3.6)), D, t, 0); return cv.toDataURL(); }

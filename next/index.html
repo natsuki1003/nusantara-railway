@@ -185,7 +185,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="paneLocal">
     <button class="main" id="resumeBtn" hidden style="width:100%;margin-bottom:12px"></button>
     <div class="names"><div class="field"><label for="nPlayers" id="lPlayers"></label><select id="nPlayers"><option>2</option><option>3</option><option>4</option></select></div>
-    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option></select></div></div>
+    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div></div>
     <div class="field"><span id="lNames"></span><div id="names"></div></div>
     <div class="names"><div class="field"><label for="nDice" id="lDice"></label><select id="nDice"><option value="1" selected>1</option><option value="2">2</option></select></div><div class="field"><label for="nAdult" class="lAdult"></label><select id="nAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select></div></div><p class="sub adultD" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="nArea" class="lArea"></label><select id="nArea" class="area"><option value="all" selected></option><option value="jawa"></option><option value="barat"></option><option value="timur"></option></select><span class="sub areaD"></span></div>
@@ -195,7 +195,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <p class="sub" id="oIntro"></p>
     <button class="main" id="rejoinBtn" hidden style="margin-bottom:12px;width:100%"></button>
     <div class="field"><label for="oName" id="lOName"></label><input id="oName" maxlength="10" autocomplete="nickname"></div>
-    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option></select></div>
+    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
     <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div>
     <div class="field"><label for="oAdult" class="lAdult"></label><select id="oAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub adultD"></span></div>
     <div class="field"><label for="oArea" class="lArea"></label><select id="oArea" class="area"><option value="all" selected></option><option value="jawa"></option><option value="barat"></option><option value="timur"></option></select><span class="sub areaD"></span></div>
@@ -2253,6 +2253,9 @@ Object.assign(TX.id, { goThere: 'Pergi ke sini', handN: (a, b) => `Kartu ${a} / 
 TX.ja.news.airGift = (p) => ['✈', '空港のくじ引きに当たった！', `${p.pl} は ${p.card} をもらった`];
 TX.id.news.airGift = (p) => ['✈', 'Menang undian di bandara!', `${p.pl} dapat ${p.card}`];
 
+Object.assign(TX.ja, { shopLook: 'この売り場で買えるカード。止まると買えます。' });
+Object.assign(TX.id, { shopLook: 'Kartu yang dijual di sini. Berhenti di petak ini untuk membeli.' });
+
 // ===== Art: every picture in the game is drawn here as code (style "C: miniature") =====
 // Each function returns SVG markup around the origin (0,0 = the ground point), y goes up as minus.
 // Art.station(id) = the landmark on a station. Art.train / Art.tuyul / Art.tree ... = the rest.
@@ -3226,6 +3229,67 @@ for (const [c, g] of Object.entries({ bajawa: 'hut', baduy: 'hut', kajang: 'hut'
 A4.N4 = Object.keys(N);
 if (typeof module !== 'undefined') module.exports = {};
 }
+// ===== Vehicles seen from the front and from behind (moving down / up on the map), and mirrored ones for moving left =====
+{
+  const { P, L, E, G, R1, tyre, spokes, headP, txt9 } = Art._, sh = Art.sh, SK = ['#c98a5c', '#b5764a', '#dba077'], SHD = (x, y, a, b) => E(x, y, a, b, '#1f4d3a', 0, 0.22);
+  const steel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3c4248"/><circle cx="${x}" cy="${y}" r="${r * 0.7}" fill="#8a939b"/><circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="#5a636b"/>`;
+  const C = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, two = (f) => f(-1) + f(1);
+  const lamp = (x, y, r = 6) => C(x, y, r, '#f4f6f8') + C(x, y, r * 0.68, '#ffe28a'), tail = (x, y, r = 5) => C(x, y, r, '#8f1f18') + C(x, y, r * 0.7, '#ff4a36');
+  const wh = (x, w = 13, h = 22) => R1(x - w / 2, -h + 2, w, h, 4, '#26282c') + R1(x - w / 2 + 2, -h + 5, w - 4, h - 7, 2, '#3a3e44');
+  const face = (x, y, r = 9, k = 0, hat = '') => C(x, y, r, SK[k]) + P(`M${x - r} ${y - 1}Q${x - r - 1} ${y - r * 1.25} ${x} ${y - r * 1.2}Q${x + r + 1} ${y - r * 1.25} ${x + r} ${y - 1}Q${x} ${y - r * 0.9} ${x - r} ${y - 1}Z`, '#2a1c16') + C(x - r * 0.36, y + 0.5, 1.3, '#1c1410') + C(x + r * 0.36, y + 0.5, 1.3, '#1c1410') + L(`M${x - r * 0.3} ${y + r * 0.42}Q${x} ${y + r * 0.68} ${x + r * 0.3} ${y + r * 0.42}`, '#7a3a2a', 1.3) + hat;
+  const nape = (x, y, r = 9, hat = '') => C(x, y, r, SK[0]) + P(`M${x - r} ${y + r * 0.45}Q${x - r - 1.5} ${y - r * 1.25} ${x} ${y - r * 1.2}Q${x + r + 1.5} ${y - r * 1.25} ${x + r} ${y + r * 0.45}Q${x} ${y + r * 0.8} ${x - r} ${y + r * 0.45}Z`, '#2a1c16') + hat;
+  const cap = (x, y, r, c) => P(`M${x - r - 1} ${y - r * 0.3}Q${x - r} ${y - r * 1.5} ${x} ${y - r * 1.5}Q${x + r} ${y - r * 1.5} ${x + r + 1} ${y - r * 0.3}Q${x} ${y - r * 0.75} ${x - r - 1} ${y - r * 0.3}Z`, c);
+  const caping = (x, y, w = 21) => P(`M${x - w} ${y}Q${x} ${y - 26} ${x + w} ${y}Q${x} ${y + 7} ${x - w} ${y}Z`, '#d9b86a') + L(`M${x - w * 0.6} ${y - 3}L${x} ${y - 13}L${x + w * 0.6} ${y - 3}`, '#a98a42', 1.2);
+  const glass = (x, y, w, h, r = 5) => R1(x, y, w, h, r, '#1e2c36') + R1(x + 3, y + 3, w - 6, h - 6, r - 2, '#a9d8ee') + P(`M${x + 5} ${y + h - 5}L${x + w * 0.42} ${y + 4}H${x + w * 0.6}L${x + w * 0.24} ${y + h - 5}Z`, '#fff', ' opacity=".4"');
+  const F = { // [front, back]
+    kereta: [
+      (c) => SHD(3, 2, 44, 9) + R1(-30, -20, 60, 16, 4, '#3a4046') + two((s) => steel(s * 20, -8, 8)) + R1(-37, -92, 74, 76, 12, '#f4f6f8') + P('M-37 -74V-80Q-37 -92 -25 -92H25Q37 -92 37 -80V-74Z', c) + P('M-37 -40H37V-28Q37 -16 25 -16H-25Q-37 -16 -37 -28Z', c) + P('M-37 -44H37V-40H-37Z', sh(c, 0.7)) + R1(-16, -88, 32, 10, 3, '#1e2c36') + txt9(0, -80, '88', 8, '#ffb52c') + glass(-30, -73, 60, 27) + face(-12, -56, 7.5, 0, cap(-12, -56, 7.5, '#1f3a66')) + P('M-21 -46Q-12 -53 -3 -46Z', '#fff') + two((s) => lamp(s * 26, -30, 6)) + txt9(0, -26, 'NUSA', 11, '#fff') + R1(-9, -16, 18, 8, 3, '#5a636b') + L('M-14 -92L0 -106L14 -92', '#3c4248', 2.4) + L('M-20 -107H20', '#22262a', 3),
+      (c) => SHD(3, 2, 44, 9) + R1(-30, -20, 60, 16, 4, '#3a4046') + two((s) => steel(s * 20, -8, 8)) + R1(-37, -92, 74, 76, 12, '#e9edf0') + P('M-37 -74V-80Q-37 -92 -25 -92H25Q37 -92 37 -80V-74Z', c) + P('M-37 -40H37V-28Q37 -16 25 -16H-25Q-37 -16 -37 -28Z', c) + P('M-37 -44H37V-40H-37Z', sh(c, 0.7)) + R1(-13, -76, 26, 58, 4, '#cdd4da') + glass(-10, -72, 20, 24, 4) + glass(-32, -72, 16, 24, 4) + glass(16, -72, 16, 24, 4) + two((s) => tail(s * 27, -30, 5.5)) + L('M6 -44V-34', '#5a636b', 2.4) + R1(-9, -16, 18, 8, 3, '#5a636b') + L('M-14 -92L0 -106L14 -92', '#3c4248', 2.4) + L('M-20 -107H20', '#22262a', 3)],
+    uap: [
+      (c) => SHD(3, 2, 42, 9) + P('M-34 -96H34V-30H-34Z', sh(c, 0.8)) + P('M-40 -104H40V-94H-40Z', '#2a2e33') + two((s) => R1(s * 23 - 7, -88, 14, 16, 2, '#ffe9a8')) + C(0, -54, 29, sh(c, 0.7)) + C(0, -54, 26, '#33383d') + C(0, -54, 21, '#4a5157') + C(0, -54, 13, '#5f686f') + L('M-12 -54H12M0 -66V-42', '#c9d0d6', 2.6) + P('M-9 -80L-7 -108H7L9 -80Z', '#2a2e33') + P('M-13 -114H13L9 -106H-9Z', '#e8b93c') + G(-8, -128, 1, C(0, 0, 8, '#fff') + C(12, -8, 10, '#f4f2ee')) + R1(-9, -92, 18, 15, 3, '#e8b93c') + lamp(0, -85, 6.5) + R1(-38, -28, 76, 9, 2, '#c9352b') + two((s) => tail(s * 32, -23, 3.4)) + P('M-30 -20H30L38 -1H-38Z', '#c9352b') + L('M-22 -18L-28 -3M-11 -18L-14 -3M0 -18V-3M11 -18L14 -3M22 -18L28 -3', '#ffe27a', 2.2),
+      (c) => SHD(3, 2, 42, 9) + P('M-34 -100H34V-34H-34Z', c) + P('M-40 -108H40V-97H-40Z', '#2a2e33') + R1(-26, -92, 52, 26, 3, '#33261f') + nape(0, -74, 9, cap(0, -74, 9, '#1f3a66')) + P('M-13 -58Q-12 -67 0 -67Q12 -67 13 -58Z', '#3f7fe0') + R1(-36, -60, 72, 40, 4, sh(c, 0.82)) + R1(-30, -54, 60, 26, 3, sh(c, 1.1)) + txt9(0, -36, '1945', 15, '#ffe27a') + [[-22, 6], [-10, 8], [3, 9], [16, 7], [25, 5]].map(([x, r]) => C(x, -61, r, '#2a2a2e')).join('') + R1(-38, -22, 76, 8, 2, '#c9352b') + two((s) => tail(s * 30, -18, 4)) + two((s) => wh(s * 23, 11, 16)) + R1(-6, -14, 12, 7, 2, '#5a636b')],
+    cepat: [
+      (c) => SHD(3, 2, 42, 9) + P('M-36 -14C-38 -52 -30 -84 0 -86C30 -84 38 -52 36 -14Q18 -5 0 -5Q-18 -5 -36 -14Z', '#f6f8fa') + P('M-36 -30Q0 -42 36 -30L36 -14Q18 -5 0 -5Q-18 -5 -36 -14Z', '#d9dfe5') + P('M-36.500 -34Q0 -47 36.500 -34V-27Q0 -40 -36.500 -27Z', c) + P('M-26 -58Q-22 -79 0 -80Q22 -79 26 -58Q0 -66 -26 -58Z', '#16222b') + P('M-21 -61Q-18 -75 0 -76Q18 -75 21 -61Q0 -68 -21 -61Z', '#8cc4e0') + face(-8, -66, 5.5, 0, cap(-8, -66, 5.5, '#1f3a66')) + two((s) => P(`M${s * 14} -25Q${s * 26} -28 ${s * 32} -21L${s * 16} -18Z`, '#ffe28a')) + E(0, -13, 10, 4, '#5a636b'),
+      (c) => SHD(3, 2, 42, 9) + P('M-36 -12C-38 -52 -31 -80 -18 -83H18C31 -80 38 -52 36 -12Q18 -5 0 -5Q-18 -5 -36 -12Z', '#eef1f4') + P('M-36.500 -40H36.500V-31H-36.500Z', c) + glass(-17, -74, 34, 24, 6) + two((s) => R1(s * 26 - 6, -28, 12, 6, 2, '#ff4a36')) + R1(-10, -20, 20, 9, 3, '#5a636b') + L('M-12 -83L0 -94L12 -83', '#3c4248', 2) + L('M-18 -95H18', '#22262a', 2.6)],
+    angkot: [
+      (c) => SHD(3, 3, 42, 9) + two((s) => wh(s * 26)) + P('M-37 -14V-48L-31 -84Q-29 -92 -20 -92H20Q29 -92 31 -84L37 -48V-14Q0 -8 -37 -14Z', c) + P('M-37 -34H37V-14Q0 -8 -37 -14Z', sh(c, 0.72)) + P('M-37 -44H37V-36H-37Z', '#ffd23f') + R1(-27, -106, 54, 13, 3, '#fff') + txt9(0, -96, 'M44 KOTA', 9, '#c9352b') + P('M-27 -82H27L32 -52H-32Z', '#1e2c36') + P('M-24 -79H24L28 -55H-28Z', '#a9d8ee') + face(12, -64, 8, 1) + P('M2 -54Q12 -62 22 -54Z', '#3fb08c') + face(-12, -63, 7, 2) + P('M-21 -54Q-12 -61 -3 -54Z', '#e0659a') + P('M-22 -57L-6 -78H2L-14 -57Z', '#fff', ' opacity=".35"') + two((s) => lamp(s * 27, -30, 6.5)) + R1(-14, -31, 28, 6, 2, '#33383d') + R1(-34, -20, 68, 8, 3, '#8a939b') + R1(-12, -20, 24, 8, 1, '#22262a') + txt9(0, -14, 'B 12', 6, '#fff'),
+      (c) => SHD(3, 3, 42, 9) + two((s) => wh(s * 26)) + P('M-37 -14V-80Q-37 -92 -25 -92H25Q37 -92 37 -80V-14Q0 -9 -37 -14Z', c) + P('M-37 -34H37V-14Q0 -9 -37 -14Z', sh(c, 0.72)) + P('M-37 -44H37V-37H-37Z', '#ffd23f') + R1(-25, -105, 50, 12, 3, '#fff') + txt9(0, -96, 'PASAR', 9, '#c9352b') + glass(-29, -84, 58, 30) + nape(-13, -62, 7) + nape(12, -63, 7.5) + P('M-22 -54Q-13 -61 -4 -54ZM3 -54Q12 -61 21 -54Z', '#e0659a') + two((s) => R1(s * 31 - 4, -33, 8, 14, 2, '#ff4a36')) + R1(-34, -19, 68, 7, 3, '#8a939b') + R1(-13, -32, 26, 10, 1.5, '#22262a') + txt9(0, -24.500, 'B 12', 7, '#fff')],
+    bajaj: [
+      (c) => SHD(3, 3, 36, 8) + wh(0, 12, 20) + two((s) => wh(s * 27, 10, 18)) + P('M-32 -14V-42Q-30 -52 -26 -58L-22 -90H22L26 -58Q30 -52 32 -42V-14Q16 -20 8 -26H-8Q-16 -20 -32 -14Z', c) + P('M-32 -28H32V-14Q16 -20 8 -26H-8Q-16 -20 -32 -14Z', sh(c, 0.7)) + P('M-34 -92Q0 -118 34 -92L28 -84H-28Z', '#e9d9b0') + P('M-28 -87H28V-83H-28Z', '#b59a62') + P('M-20 -82H20L25 -54H-25Z', '#1e2c36') + P('M-17 -79H17L21 -57H-21Z', '#a9d8ee') + face(0, -65, 8.500, 0, cap(0, -65, 8.500, '#22262a')) + P('M-12 -56Q0 -64 12 -56Z', '#3f7fe0') + two((s) => lamp(s * 20, -40, 6.5)) + R1(-11, -46, 22, 8, 2, '#ffd23f') + txt9(0, -39.500, 'BAJAJ', 6, '#c9352b') + P('M-9 -26Q0 -38 9 -26V-20H-9Z', sh(c, 0.55)),
+      (c) => SHD(3, 3, 36, 8) + two((s) => wh(s * 25, 11, 18)) + P('M-33 -12V-46Q-31 -56 -28 -60L-24 -92H24L28 -60Q31 -56 33 -46V-12Z', c) + P('M-33 -30H33V-12H-33Z', sh(c, 0.7)) + P('M-36 -92Q0 -118 36 -92L30 -50H-30Z', '#e9d9b0') + P('M-30 -56H30L29 -50H-29Z', '#b59a62') + glass(-15, -86, 30, 17, 4) + nape(-6, -76, 6) + nape(8, -76, 6) + R1(-16, -44, 32, 10, 2, '#fff') + txt9(0, -36, 'BAJAJ', 8, '#c9352b') + two((s) => R1(s * 28 - 4, -26, 8, 9, 1.5, '#ff4a36')) + R1(-10, -24, 20, 8, 1, '#22262a')],
+    becak: [
+      (c) => SHD(3, 3, 42, 9) + face(0, -112, 8.500, 1, caping(0, -115)) + two((s) => spokes(s * 34, -15, 15, 2, '#2a2c30', '#c9d0d6', 5)) + P('M-32 -62Q-36 -108 0 -110Q36 -108 32 -62Z', c) + P('M-32 -62Q-36 -108 0 -110Q-16 -92 -16 -62ZM32 -62Q36 -108 0 -110Q16 -92 16 -62Z', '#ffd23f') + P('M-28 -30V-68Q-26 -86 0 -87Q26 -86 28 -68V-30Z', '#7a2f2a') + face(-11, -64, 9, 2, P('M-21 -62Q-22 -78 -11 -77Q0 -78 -1 -62Q-4 -71 -11 -71Q-18 -71 -21 -62Z', '#3fb08c')) + face(12, -62, 8) + P('M-24 -36Q-22 -54 -11 -54Q0 -54 1 -36Z', '#e0659a') + P('M2 -36Q3 -52 12 -53Q22 -52 23 -36Z', '#f0b52c') + P('M-32 -40H32L26 -14H-26Z', c) + P('M-29 -26H29L26 -14H-26Z', sh(c, 0.72)) + P('M-12 -28Q0 -40 12 -28Q0 -20 -12 -28Z', '#ffd23f') + [-24, -12, 0, 12, 24].map((x, i) => P(`M${x - 5} -88L${x} -78L${x + 5} -88Z`, i % 2 ? '#e2503f' : '#fff')).join(''),
+      (c) => SHD(3, 3, 42, 9) + two((s) => spokes(s * 34, -15, 15, 2, '#2a2c30', '#c9d0d6', 5)) + P('M-32 -44Q-38 -106 0 -110Q38 -106 32 -44Z', c) + P('M-32 -44Q-38 -106 0 -110Q-16 -92 -16 -44ZM32 -44Q38 -106 0 -110Q16 -92 16 -44Z', '#ffd23f') + wh(0, 8, 40) + P('M-15 -46Q-17 -84 0 -86Q17 -84 15 -46Z', '#f4f6f8') + L('M-14 -58H14M-14 -68H14M-13 -78H13', '#7fa6d8', 2) + P('M-15 -48H15L17 -24H7L0 -36L-7 -24H-17Z', '#33507a') + R1(-11, -44, 22, 6, 3, '#2a1c16') + L('M-15 -80L-28 -62M15 -80L28 -62', SK[1], 6) + L('M-34 -62H34', '#8a939b', 3.500) + nape(0, -96, 9, caping(0, -98))],
+    ojol: [
+      (c) => SHD(3, 3, 26, 7) + face(12, -104, 8) + P('M2 -70Q2 -94 13 -96Q24 -94 25 -70Z', '#e0659a') + P('M1 -106Q2 -120 13 -120Q25 -120 25 -106Q13 -112 1 -106Z', c) + wh(0, 10, 34) + P('M-19 -50Q-22 -88 0 -90Q22 -88 19 -50Z', '#1fa04a') + P('M-19 -62H19V-57H-19Z', '#e9f7ec') + C(0, -74, 6, '#fff') + L('M-17 -82L-29 -64M17 -82L29 -64', '#1fa04a', 8) + L('M-32 -62H32', '#33383d', 4) + two((s) => R1(s * 34 - 4, -78, 8, 10, 2, '#7fe0a0')) + P('M-17 -56L-20 -28H-9L-6 -50ZM17 -56L20 -28H9L6 -50Z', '#26364a') + P('M-12 -58H12L9 -28H-9Z', c) + lamp(0, -48, 8) + P('M-9 -34Q0 -40 9 -34L7 -28H-7Z', sh(c, 0.7)) + C(0, -102, 10.500, SK[0]) + P('M-14 -98Q-16 -119 0 -120Q16 -119 14 -98Q0 -104 -14 -98Z', '#1fa04a') + R1(-11, -107, 22, 10, 4, '#22333f') + P('M-7 -105H-1L-5 -99H-8Z', '#a9d8ee'),
+      (c) => SHD(3, 3, 26, 7) + wh(0, 11, 28) + L('M-30 -64H30', '#33383d', 4) + P('M-19 -54Q-22 -92 0 -94Q22 -92 19 -54Z', '#1fa04a') + C(0, -104, 11, '#1fa04a') + P('M-17 -40Q-20 -76 -2 -78Q18 -76 16 -40Z', '#e0659a') + L('M-14 -68L-18 -54M13 -68L17 -54', '#c94f86', 7) + P('M-16 -44H16L20 -24H9L0 -36L-9 -24H-20Z', '#7a6a5a') + R1(-13, -44, 26, 8, 4, '#2a2226') + P('M-11 -38H11L8 -24H-8Z', c) + R1(-6, -35, 12, 6, 2, '#ff4a36') + R1(-9, -27, 18, 9, 1.500, '#22262a') + txt9(0, -20.500, 'B 4', 6, '#fff') + P('M-13 -84Q-15 -104 -1 -105Q14 -104 12 -84Q0 -78 -13 -84Z', c) + C(0, -92, 4, '#fff')],
+    gerobak: [
+      (c) => SHD(3, 3, 42, 9) + face(0, -100, 9, 1, cap(0, -100, 9, '#e2503f')) + two((s) => spokes(s * 34, -14, 15, 2, '#2a2c30', '#c9d0d6', 5)) + P('M-32 -88H32V-50H-32Z', '#dff0f6') + [-22, -10].map((x) => C(x, -76, 5, '#b58a66')).join('') + [6, 15, 24].map((x, i) => R1(x - 4, -82, 8, 11, 2, ['#e2342a', '#3a2a20', '#7cc65f'][i])).join('') + P('M-26 -52Q-26 -66 -13 -66Q0 -66 0 -52Z', '#9aa5ae') + P('M4 -52Q6 -64 16 -62Q28 -64 28 -52Z', '#f3d98a') + R1(-35, -52, 70, 38, 3, c) + R1(-35, -26, 70, 12, 2, sh(c, 0.7)) + R1(-29, -47, 58, 18, 2, '#fff6df') + txt9(0, -33, 'BAKSO', 14, '#c9352b') + L('M-33 -90V-50M33 -90V-50', '#8a5f3c', 4) + P('M-44 -90L-34 -110H34L44 -90Z', '#fff') + [0, 2, 4].map((i) => P(`M${-44 + i * 17.6} -90L${-34 + i * 13.6} -110H${-34 + (i + 1) * 13.6}L${-44 + (i + 1) * 17.6} -90Z`, '#e2503f')).join(''),
+      (c) => SHD(3, 3, 42, 9) + two((s) => spokes(s * 34, -14, 15, 2, '#2a2c30', '#c9d0d6', 5)) + P('M-32 -88H32V-50H-32Z', '#dff0f6') + R1(-35, -52, 70, 38, 3, c) + R1(-35, -26, 70, 12, 2, sh(c, 0.7)) + L('M-33 -90V-50M33 -90V-50', '#8a5f3c', 4) + P('M-44 -90L-34 -110H34L44 -90Z', '#fff') + [0, 2, 4].map((i) => P(`M${-44 + i * 17.6} -90L${-34 + i * 13.6} -110H${-34 + (i + 1) * 13.6}L${-44 + (i + 1) * 17.6} -90Z`, '#e2503f')).join('') + P('M-14 -34H14L16 -4H5L0 -26L-5 -4H-16Z', '#4a5a7a') + P('M-16 -32Q-18 -66 0 -68Q18 -66 16 -32Z', '#f4f6f8') + L('M-14 -62L-25 -46M14 -62L25 -46', SK[1], 6.500) + L('M-28 -45H28', '#8a5f3c', 5) + nape(0, -78, 9, cap(0, -78, 9, '#e2503f'))],
+    delman: [
+      (c) => SHD(3, 3, 44, 9) + L('M-34 -60V-108M34 -60V-108', '#8a5f3c', 3) + face(18, -88, 8, 1, caping(18, -90, 15)) + P('M7 -62Q8 -78 18 -79Q29 -78 30 -62Z', '#33507a') + face(-20, -86, 8, 2) + P('M-31 -60Q-30 -76 -20 -77Q-9 -76 -8 -60Z', '#3fb08c') + P('M-42 -104Q0 -134 42 -104L38 -96Q0 -108 -38 -96Z', c) + P('M-38 -98Q0 -110 38 -98V-93Q0 -104 -38 -93Z', '#ffd23f') + P('M-36 -62H36V-34Q0 -26 -36 -34Z', c) + P('M-36 -46H36V-34Q0 -26 -36 -34Z', sh(c, 0.7)) + two((s) => spokes(s * 40, -20, 20, 2, '#7a4a28', '#c98a55', 5)) + L('M-9 -30V-3M9 -30V-3', '#87502a', 8) + two((s) => R1(s * 9 - 5, -6, 10, 7, 2, '#33281f')) + P('M-19 -52Q-20 -28 0 -26Q20 -28 19 -52Q12 -62 0 -62Q-12 -62 -19 -52Z', '#a8683a') + P('M-13 -58H13L10 -38H-10Z', '#c9352b') + P('M-10 -82L-13 -98L-5 -90H5L13 -98L10 -82Z', '#a8683a') + P('M-11 -88Q-12 -66 -8 -52Q0 -44 8 -52Q12 -66 11 -88Q0 -96 -11 -88Z', '#a8683a') + P('M-3 -90L-2 -62H2L3 -90Z', '#fff3df') + P('M-8 -58Q0 -44 8 -58Q0 -62 -8 -58Z', '#6b4020') + C(-7.500, -76, 2, '#1c1410') + C(7.500, -76, 2, '#1c1410') + P('M-6 -92Q0 -110 6 -92Q0 -88 -6 -92Z', '#33211a') + P('M-4 -98Q-6 -114 0 -118Q6 -114 4 -98Z', '#e2503f') + L('M-10 -68H10', '#c9352b', 2.400),
+      (c) => SHD(3, 3, 44, 9) + L('M-34 -60V-108M34 -60V-108', '#8a5f3c', 3) + nape(20, -86, 8, caping(20, -88, 15)) + P('M9 -60Q10 -76 20 -77Q31 -76 32 -60Z', '#33507a') + nape(-18, -84, 8) + P('M-29 -58Q-28 -74 -18 -75Q-7 -74 -6 -58Z', '#ffd23f') + P('M-42 -104Q0 -134 42 -104L38 -96Q0 -108 -38 -96Z', c) + P('M-38 -98Q0 -110 38 -98V-93Q0 -104 -38 -93Z', '#ffd23f') + R1(-37, -66, 74, 36, 6, c) + R1(-37, -42, 74, 12, 4, sh(c, 0.7)) + P('M-14 -52Q0 -64 14 -52Q0 -42 -14 -52Z', '#ffd23f') + two((s) => tail(s * 30, -52, 4)) + two((s) => spokes(s * 41, -22, 22, 2, '#7a4a28', '#c98a55', 5)) + R1(-14, -28, 28, 6, 2, '#8a5f3c')],
+  };
+  // ferry (units of Art.boat), plane and helicopter (without rotor: the map turns it)
+  const ferry = [
+    (c) => E(0, 7, 21, 7, '#1f6d7a', 0, 0.35) + P('M-16 -6L16 -6Q15 6 0 11Q-15 6 -16 -6Z', c) + P('M-15 0Q-12 6 0 11Q12 6 15 0Q0 6 -15 0Z', '#8f2f28') + P('M-16.500 -7H16.500V-4.500H-16.500Z', '#fff') + L('M0 -6V9', sh(c, 0.7), 1) + P('M-13 -15H13L14 -7H-14Z', '#fdf8ee') + P('M-14.500 -16.500H14.500V-14.500H-14.500Z', '#dfe5ea') + [-9, -3, 3, 9].map((x) => C(x, -10.800, 1.700, '#2f4f6f')).join('') + P('M-10 -23H10L11 -16.500H-11Z', '#f4efe4') + P('M-9 -22H9L9.500 -18H-9.500Z', '#3f6f94') + P('M-8.500 -21.500H-1V-18.500H-8.700ZM1 -21.500H8.500L8.700 -18.500H1Z', '#a9d8ee') + P('M-11.500 -24.500H11.500V-22.500H-11.500Z', c) + P('M-3.500 -31H3.500L4 -24H-4Z', '#f0b52c') + P('M-3.500 -31H3.500V-28.500H-3.500Z', '#33383d') + L('M-19 6q4 5 10 5M19 6q-4 5 -10 5', '#e9fbff', 1.800),
+    (c) => E(0, 7, 21, 7, '#1f6d7a', 0, 0.35) + P('M-16 -6H16L14 8Q0 11 -14 8Z', c) + P('M-15 3H15L14 8Q0 11 -14 8Z', '#8f2f28') + P('M-16.500 -7H16.500V-4.500H-16.500Z', '#fff') + R1(-7, -4, 14, 9, 1, '#5a636b') + L('M-7 -1H7M-7 2H7', '#8a939b', 0.9) + P('M-13 -15H13L14 -7H-14Z', '#fdf8ee') + P('M-14.500 -16.500H14.500V-14.500H-14.500Z', '#dfe5ea') + R1(-4, -14, 8, 7, 1, '#3a4a58') + [-9, 9].map((x) => C(x, -10.800, 1.700, '#2f4f6f')).join('') + P('M-9 -22H9L10 -16.500H-10Z', '#f4efe4') + P('M-10.500 -23.500H10.500V-21.500H-10.500Z', c) + P('M-3.500 -31H3.500L4 -23H-4Z', '#f0b52c') + P('M-3.500 -31H3.500V-28.500H-3.500Z', '#33383d') + L('M9 -22V-32', '#8a939b', 1) + P('M9 -32H16L14.500 -30H9Z', '#e2342a') + P('M9 -30H14.500L16 -28H9Z', '#fff') + L('M-12 11q6 4 12 1t12 -1M-9 15q5 3 9 0t9 0', '#e9fbff', 1.600)];
+  const plane = [
+    (c) => G(0, -8, 1.050, E(0, 30, 26, 6, '#1f4d3a', 0, 0.16) + P('M-3 -4L-3 -22H3L3 -4Z', c) + P('M-13 -8H13L12 -4H-12Z', sh(c, 0.85)) + P('M-38 5L-6 0H6L38 5L38 8L6 9H-6L-38 8Z', c) + P('M-38 7L-6 7H6L38 7V8.500L6 10H-6L-38 8.500Z', sh(c, 0.7)) + two((s) => C(s * 18, 10, 4.600, '#dfe5ea') + C(s * 18, 10, 3, '#33424a')) + C(0, 3, 10.500, '#fff') + P('M-10 5A10.500 10.500 0 0 0 10 5Q0 10 -10 5Z', '#cfdbe8') + P('M-7 -1Q0 -6 7 -1L6 2H-6Z', '#33424a') + P('M-5.500 -0.500Q-3 -3 -1 -3V1H-5Z', '#a9d8ee')),
+    (c) => G(0, -8, 1.050, E(0, 30, 26, 6, '#1f4d3a', 0, 0.16) + P('M-38 5L-6 0H6L38 5L38 8L6 9H-6L-38 8Z', c) + two((s) => C(s * 18, 9.500, 4.600, '#8a939b') + C(s * 18, 9.500, 2.600, '#4a5560')) + C(0, 3, 10, '#fff') + P('M-10 5A10 10 0 0 0 10 5Q0 10 -10 5Z', '#cfdbe8') + C(0, 1, 3.500, '#8a939b') + P('M-15 -4H15L13 1H-13Z', sh(c, 0.85)) + P('M-2.600 2L-2.600 -24H2.600L2.600 2Z', c))];
+  const heliS = (c) => SHD(4, 16, 26, 6) + L('M-34 -12L-6 -8', c, 6) + P('M-40 -22L-33 -22L-30 -8L-37 -8Z', sh(c, 0.8)) + C(-36, -16, 5, '#dfe5ea') + P('M-14 -4C-14 -20 0 -24 12 -22C24 -20 28 -8 24 0C20 6 -8 6 -14 -4Z', c) + P('M-13 0Q6 6 25 -2C21 6 -8 6 -13 0Z', sh(c, 0.7)) + P('M10 -21C22 -20 27 -9 24 -2H8Z', '#dff0fa') + C(15, -11, 4, SK[0]) + P('M10.500 -12Q11 -17 15 -16.500Q19.500 -17 19.500 -12Z', '#f4f6f8') + R1(-6, -18, 10, 9, 2, '#dff0fa') + L('M-10 10H20M-4 4V10M14 4V10', '#4a5560', 2.600) + L('M4 -23V-29', '#4a5560', 3.400);
+  const heli = [
+    (c) => SHD(2, 16, 22, 6) + P('M-2.500 -20L-2 -30H2L2.500 -20Z', sh(c, 0.7)) + C(0, -10, 16, c) + P('M-15.500 -7Q0 2 15.500 -7Q13 6 0 6Q-13 6 -15.500 -7Z', sh(c, 0.7)) + P('M-13 -10Q-12 -24 0 -24Q12 -24 13 -10Q0 -5 -13 -10Z', '#dff0fa') + L('M0 -24V-7', c, 1.600) + C(-5.500, -13, 4, SK[0]) + P('M-10 -14Q-9.500 -19 -5.500 -18.500Q-1.500 -19 -1 -14Z', '#f4f6f8') + C(5.500, -13, 4, SK[2]) + L('M-14 11H-9M14 11H9M-11 4L-12 11M11 4L12 11', '#4a5560', 2.600) + L('M0 -26V-30', '#4a5560', 3.400),
+    (c) => SHD(2, 16, 22, 6) + C(0, -10, 16, c) + P('M-15.500 -7Q0 2 15.500 -7Q13 6 0 6Q-13 6 -15.500 -7Z', sh(c, 0.7)) + R1(-11, -20, 9, 9, 2, '#dff0fa') + R1(2, -20, 9, 9, 2, '#dff0fa') + L('M-14 11H-9M14 11H9M-11 4L-12 11M11 4L12 11', '#4a5560', 2.600) + L('M0 -26V-30', '#4a5560', 3.400) + P('M-3 4L-2 -12H2L3 4Z', sh(c, 1.15)) + P('M-1.800 4L-2.400 -20H2.400L1.800 4Z', c) + P('M-10 -4H10V-1H-10Z', sh(c, 0.8)) + C(5, -14, 4, '#dfe5ea')];
+  // texts on the side must not be mirrored when the picture is
+  const unmirror = (s) => s.replace(/<text x="(-?[\d.]+)"([^>]*)>/g, (m, x, r) => `<text x="${x}"${r} transform="translate(${2 * x} 0) scale(-1 1)">`);
+  // dir: r = right (the normal picture), l = left (drawn mirrored), d = towards us, u = away
+  Art.view = (kind, dir, c) => { const i = dir === 'd' ? 0 : dir === 'u' ? 1 : -1;
+    if (kind === 'ship') return [i < 0 ? Art.boat(c, 1.25) : G(0, 0, 1.25, ferry[i](c)), -36, -42, 76, 68];
+    if (kind === 'plane') return [i < 0 ? Art.plane(c) : plane[i](c), -44, -38, 88, 68];
+    if (kind === 'heli') return [(i < 0 ? heliS(c) : heli[i](c)).replace(/^<ellipse[^>]*>/, ''), -46, -40, 96, 66];
+    const F0 = F[kind] || F.kereta, sd = Art.vehicle(kind, c); return [i < 0 ? (dir === 'l' ? unmirror(sd) : sd) : G(0, 0, 0.44, F0[i](c)), -46, -60, 92, 78]; };
+}
 // ===== Card pictures (37) and the small props of the cut-in scenes. All drawn as code; card box: -40 -50 80 100, prop box: -30 -30 60 60 =====
 {
 const AR = typeof module !== 'undefined' ? require('./art.js') : Art;
@@ -3449,7 +3513,7 @@ function sprite(key, make) { // make() -> [svg, x, y, w, h]
   }
   return s;
 }
-function sprClean() { const now = performance.now(), old = [...SPR].filter(([, s]) => s.c && now - s.t > 12000).sort((a, b) => a[1].t - b[1].t); for (const [k, s] of old) { if (sprBytes < SPR_MAX * 0.7) break; sprBytes -= s.b; s.c.width = s.c.height = 0; s.c = null; SPR.delete(k); } }
+function sprClean() { const now = performance.now(), old = [...SPR].filter(([k, s]) => s.c && now - s.t > 12000 && !k.startsWith('vh_')).sort((a, b) => a[1].t - b[1].t); for (const [k, s] of old) { if (sprBytes < SPR_MAX * 0.7) break; sprBytes -= s.b; s.c.width = s.c.height = 0; s.c = null; SPR.delete(k); } }
 function put(g, s, x, y, k = 1) { if (s.c) { s.t = performance.now(); g.drawImage(s.c, x + s.x * k, y + s.y * k, s.w * k, s.h * k); } }
 
 // ---------- world: things that never change ----------
@@ -3569,7 +3633,7 @@ function startG() { const v = [...ptr.values()]; g0 = cam && v.length ? { cam: {
 cv.addEventListener('pointermove', (e) => { if (!ptr.has(e.pointerId) || !g0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const v = [...ptr.values()];
   if (v.length >= 2 && g0.b) { const d0 = Math.hypot(g0.a[0] - g0.b[0], g0.a[1] - g0.b[1]), d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]), z = Math.min(2.2, Math.max(zMin(), g0.cam.z * d / Math.max(20, d0))), mx = (g0.a[0] + g0.b[0]) / 2, my = (g0.a[1] + g0.b[1]) / 2, wx = g0.cam.x + (mx - view.w / 2) / g0.cam.z, wy = g0.cam.y + (my - view.h / 2) / g0.cam.z, nx = (v[0][0] + v[1][0]) / 2, ny = (v[0][1] + v[1][1]) / 2; cam = clampCam({ x: wx - (nx - view.w / 2) / z, y: wy - (ny - view.h / 2) / z, z }); movedPx = 99; return redraw(); }
   const dx = v[0][0] - g0.a[0], dy = v[0][1] - g0.a[1]; movedPx = Math.max(movedPx, Math.hypot(dx, dy)); if (movedPx > 7) { cam = clampCam({ x: g0.cam.x - dx / g0.cam.z, y: g0.cam.y - dy / g0.cam.z, z: g0.cam.z }); redraw(); } });
-const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
+const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && flying()) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
 function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 30 / Math.max(0.5, cam.z) + 12; for (const [id, p] of Object.entries(world().P)) { const city = E.CITY[id], d = Math.min(Math.hypot(p[0] - x, p[1] - y), city ? Math.hypot(p[0] - x, p[1] - 28 - y) : 1e9); if (d < bd) { bd = d; best = id; } } return best; }
@@ -3582,7 +3646,7 @@ function frame() {
   const now = performance.now(); // not the frame's own time: after a hidden tab it can be older than the start of a movement
   raf = 0; let more = false;
   if (camTo) { const p = Math.max(0, Math.min(1, (now - camTo.t0) / camTo.ms)), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
-  for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 70 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
+  for (const t of tokens) if (t.cine) { if (stepFlight(t, now)) { Object.assign(t, { x: t.tx, y: t.ty, alt: 0, tilt: 0, fly: null, cine: null, far: 0 }); delete t.t0; } else more = true; dirty = true; } else if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 46 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
@@ -3612,6 +3676,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
+  if (far) { const w2 = z < 0.1 ? Math.max(24, 1.6 / z) : 14; for (const L of isl) { g.save(); g.clip(L.path); g.strokeStyle = '#c79a55'; g.lineWidth = w2 + Math.max(5, 0.5 / z); line(sea); g.strokeStyle = '#ffeec2'; g.lineWidth = w2; line(sea); g.restore(); } } // the same piers on the small map: the routes stay joined
   if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? Math.max(26, 1.7 / z) : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? Math.max(10, 0.6 / z) : 6; line(land); }
   else {
     paintBridges(g, w.water, [x0, y0, x1, y1]);
@@ -3696,10 +3761,7 @@ function draw(now) {
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
-    const c = pcol(o), v = pveh(o), airN = w.B.nodes[t.at] && w.B.nodes[t.at].air;
-    if (airN || t.fly) put(g, t.fly === 'heli' ? sprite('heli_' + c, () => [Art.heli(c), -46, -40, 96, 66]) : sprite('plane_' + c, () => [Art.plane(c), -44, -36, 88, 66]), t.x, t.y - 6 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 420 + o) * 2.5), s * 1.05);
-    else if (w.seaN.has(t.at)) put(g, sprite('ship_' + c, () => [Art.boat(c, 1.25), -36, -32, 76, 58]), t.x, t.y + 4 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 500 + o) * 1.5), s); // on the sea it becomes a ferry
-    else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s * (1 + (cur && !far && t.t0 === undefined && !reduced() ? Math.sin(now / 340) * 0.018 : 0))); if (t.t0 !== undefined && !far && !reduced() && (!t.pf || now - t.pf > 55)) { t.pf = now; puffs.push({ x: t.x + (t.left ? 34 : -34) + Math.random() * 8 - 4, y: t.y + 4, dx: t.left ? 16 : -16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); } if (flip) g.restore(); }
+    drawVeh(g, t, o, now, s, cur, far);
     if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
   if (!far) lifeOver(g, now, V);
@@ -3725,12 +3787,56 @@ function drawArrow(g, k) {
 }
 const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'malang', 'bali', 'mataram', 'labuanbajo', 'maumere', 'palembang', 'lampung', 'pontianak', 'banjarmasin', 'belitung', 'bima', 'banyuwangi', 'cirebon', 'aceh', 'medan', 'padang', 'pekanbaru', 'batam', 'balikpapan', 'samarinda', 'tarakan', 'makassar', 'palu', 'manado', 'kendari', 'gorontalo', 'ternate', 'ambon', 'sorong', 'jayapura', 'merauke', 'kupang', 'waingapu', 'wamena', 'timika', 'kei']);
 function floatText(pi, t, c) { const k = tokens[pi]; if (k) { fxList.push({ t, c, x: k.x, y: k.y, t0: performance.now(), ms: 1500 }); redraw(); } }
+// ---------- vehicles on the map: which one (rails, sea, sky) and which way it faces ----------
+const onLand = (x, y) => world().isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts));
+const vehKind = (t) => { const w = world(), N = w.B.nodes; if (t.fly) return t.fly; if ((N[t.at] && N[t.at].air)) return 'plane'; if (t.t0 !== undefined && t.from && !t.far) { if (N[t.from] && N[t.from].air && !onLand(t.x, t.y)) return 'plane'; if ((w.seaN.has(t.at) || w.seaN.has(t.from) || t.seaway) && !onLand(t.x, t.y)) return 'ship'; return ''; } return w.seaN.has(t.at) ? 'ship' : ''; };
+function vehSprite(kind, v, c, dir) { const k = kind || v, d = dir === 'l' && kind ? 'r' : dir; return sprite('vh_' + k + '_' + d + c, () => Art.view(k, d, c)); }
+// the pictures of ferry, helicopter and all directions are made at the start of the game, one after the other: no gap when they are first needed
+let warmT = 0;
+function warmVehicles() {
+  clearTimeout(warmT); const list = []; for (const k of ['ship', '']) for (const d of 'rdul') S.players.forEach((p, i) => list.push([k, d, i])); for (const k of ['heli', 'plane']) for (const d of 'rdu') S.players.forEach((p, i) => list.push([k, d, i]));
+  const next = () => { if (!S || !list.length) return; const [k, d, i] = list.shift(); if (S.players[i]) vehSprite(k, pveh(i), pcol(i), d); warmT = setTimeout(next, 45); }; warmT = setTimeout(next, 250);
+}
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (2 - 2 * p) ** 3 / 2), clamp01 = (v) => Math.max(0, Math.min(1, v));
+function drawVeh(g, t, o, now, s, cur, far) {
+  const c = pcol(o), v = pveh(o), kind = vehKind(t), dir = t.dir || 'r', moving = t.t0 !== undefined, still = reduced();
+  let sp = vehSprite(kind, v, c, dir); if (!sp.c) sp = t.sp && t.sp.c ? t.sp : sp; else t.sp = sp; // until a new picture is ready the old one stays
+  const alt = t.alt || 0, bob = still ? 0 : kind === 'ship' ? Math.sin(now / 500 + o) * 1.5 : kind ? Math.sin(now / 420 + o) * 2.5 : moving ? Math.sin(now / 40) : 0, dy = kind === 'ship' ? 4 : kind ? -6 : 9, k = s * (kind === 'plane' || kind === 'heli' ? 1.05 : 1) * (1 + alt / 420) * (!kind && cur && !far && !moving && !still ? 1 + Math.sin(now / 340) * 0.018 : 1);
+  if (kind === 'heli') { g.fillStyle = `rgba(16,50,60,${0.26 - Math.min(0.12, alt / 900)})`; g.beginPath(); g.ellipse(t.x + alt * 0.12 * s, t.y + 12 * s, (26 - Math.min(10, alt / 12)) * s, (9 - Math.min(3, alt / 40)) * s, 0, 0, 7); g.fill(); } // the shadow stays on the ground
+  const x = t.x, y = t.y + dy - alt * s - (t.hop || 0) + bob, tilt = t.tilt || 0;
+  g.save(); g.translate(x, y); if (dir === 'l') g.scale(-1, 1); if (tilt) g.rotate(tilt); if (kind === 'ship' && !still) g.rotate(Math.sin(now / 700 + o) * 0.03);
+  put(g, sp, 0, 0, k);
+  if (kind === 'heli') { const side = dir === 'l' || dir === 'r', px = side ? 4 : 0, a = still ? 0.6 : now / 38; g.translate(px * k, -30 * k); const r = 40 * k, w = Math.abs(Math.cos(a)); g.fillStyle = 'rgba(60,74,84,.16)'; g.beginPath(); g.ellipse(0, 0, r, 5.5 * k, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(42,52,60,.85)'; g.lineWidth = 2.6 * k; g.beginPath(); g.moveTo(-r * w, Math.sin(a) * 4 * k); g.lineTo(r * w, -Math.sin(a) * 4 * k); g.stroke(); g.fillStyle = '#33404a'; g.beginPath(); g.arc(0, 0, 3 * k, 0, 7); g.fill(); }
+  g.restore();
+  if (moving && !far && !still && (!t.pf || now - t.pf > (kind === 'ship' ? 38 : 55))) { t.pf = now; const bx = dir === 'l' ? 1 : dir === 'r' ? -1 : 0, by = dir === 'u' ? 1 : dir === 'd' ? -1 : 0;
+    if (kind === 'ship') for (const q of [-1, 1]) puffs.push({ x: x + bx * 30 + (by ? q * 13 : 0), y: t.y + 12 + by * 12 + (bx ? q * 4 : 0), dx: bx * 14 + (by ? q * 12 : 0), r: 4 + Math.random() * 3, t: now, c: '#f2feff' });
+    else if (!kind) puffs.push({ x: x + bx * 34 + Math.random() * 8 - 4, y: t.y + 4 + by * 14, dx: bx * 16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); }
+}
+// a flight over the map: lift off, travel with the camera, land. Returns its length in ms (0 = nothing to show)
+function flight(i, to) {
+  const t = tokens[i], q = wpos(to); if (reduced() || !t || !q || !cam) return 0; const d = Math.hypot(q[0] - t.x, q[1] - t.y); if (d < 60) return 0;
+  const ms = Math.round(Math.min(4200, 2100 + d * 0.42)), z0 = Math.max(0.95, Math.min(1.3, cam.z > 0.62 ? cam.z : zNormal())), zf = Math.min(z0, Math.max(0.3, Math.min(0.78, view.w * 1.1 / d))), n = S.players.filter((p, j) => j < i && p.pos === to).length, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n];
+  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; redraw(); return ms;
+}
+function stepFlight(t, now) { // position, height, tilt and camera for this moment
+  const C = t.cine, e = now - t.t0 + C.skip, up = clamp01(e / C.up), dn = clamp01((e - (t.ms - C.dn)) / C.dn), p = ease(clamp01((e - C.up * 0.7) / (t.ms - C.up * 0.7 - C.dn * 0.75)));
+  t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = 0; const H = 92; t.alt = H * (1 - (1 - up) ** 3) * (1 - dn * dn * (3 - 2 * dn)); const sp = Math.sin(Math.PI * clamp01(p)); t.tilt = (t.dir === 'l' || t.dir === 'r' ? 0.16 : 0) * sp;
+  const zk = Math.min(ease(clamp01(e / 900)), 1 - ease(clamp01((e - (t.ms - 950)) / 950))), z = C.z0 * (C.zf / C.z0) ** zk, look = t.y - 24 - t.alt * 0.5; cam = clampCam({ x: t.x, y: look + offY() / z, z });
+  if (e < 420 || (e > t.ms - 420 && e < t.ms - 40)) { if (!t.pf || now - t.pf > 40) { t.pf = now; for (const q of [-1, 1]) puffs.push({ x: t.x + q * (16 + Math.random() * 20), y: t.y + 12 + Math.random() * 6, dx: q * 34, r: 7 + Math.random() * 6, t: now, c: '#fff' }); } }
+  return e >= t.ms;
+}
+const flying = () => tokens.some((t) => t.cine);
+const skipFlight = () => tokens.forEach((t) => { if (t.cine) t.cine.skip = Math.max(t.cine.skip, t.ms - 760 - (performance.now() - t.t0)); });
+const stepMs = (x, y, X, Y) => Math.round(Math.max(180, Math.min(460, Math.hypot(X - x, Y - y) * 1.25))); // long sea routes take a little longer
 const NEXT_FLY = []; // 'heli' = the next long jump of that player is by helicopter
 function renderMap() { // trains glide to where the rules say they are
   const same = {}; S.players.forEach((pl, i) => {
     const pos = anim && anim.pi === i ? anim.pos : pl.pos, p = wpos(pos), n = same[pos] = (same[pos] || 0) + 1, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n - 1], tx1 = p[0] + off[0], ty1 = p[1] + off[1]; let t = tokens[i];
     if (!t || reduced()) { tokens[i] = { x: tx1, y: ty1, tx: tx1, ty: ty1, at: pos }; return; }
-    if (t.tx !== tx1 || t.ty !== ty1) { const d = Math.hypot(tx1 - t.x, ty1 - t.y); const nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (Math.abs(tx1 - t.x) > 12) t.left = tx1 < t.x; Object.assign(t, { fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: d > 330, fly: nx, t0: performance.now(), ms: nx ? 1500 : d > 330 ? 900 : 190 }); }
+    if (t.cine) return; // it is in the air: the flight brings it there
+    if (t.tx !== tx1 || t.ty !== ty1) { const dx = tx1 - t.x, dy = ty1 - t.y, d = Math.hypot(dx, dy), nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (d > 40) t.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd';
+      const E0 = world().B, nb = !!E0.adj[t.at] && E0.adj[t.at].includes(pos), sw = nb && E0.edges.some((e) => e.mode === 'sea' && ((e.a === t.at && e.b === pos) || (e.b === t.at && e.a === pos)));
+      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); }
   }); tokens.length = S.players.length; redraw();
 }
 const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1, 1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1, 1], ['java', 'ジャワ', 'Jawa', 1, 1], ['sulawesi', 'スラウェシ', 'Sulawesi', -1, 1], ['papua', 'パプア', 'Papua', -1, 1], ['seram', 'マルク', 'Maluku', 1, 1], ['sumba', 'ヌサトゥンガラ', 'Nusa Tenggara', 1, 2], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', -1], ['sumba', 'スンバ', 'Sumba', 1], ['timor', 'ティモール', 'Timor', 1], ['halmahera', 'ハルマヘラ', 'Halmahera', -1], ['bangka', 'バンカ', 'Bangka', -1], ['belitung', 'ブリトゥン', 'Belitung', 1], ['madura', 'マドゥラ', 'Madura', -1]];
@@ -4649,7 +4755,8 @@ function applyLocal(a) {
   if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
   if (S.phase === 'over' && pp !== 'over') q.push({ k: '_over' });
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
-  if (a.type === 'FLY' || (a.type === 'HELI' && a.to)) NEXT_FLY[pc] = 'heli';
+  const air = (a.type === 'FLY' || (a.type === 'HELI' && a.to)) && !(ON && (ON.replaying || ON.late > 2)) ? flight(pc, S.players[pc].pos) : 0; // the helicopter flies over the map with the camera
+  if (air) { busy = true; const end = () => { if (flying()) return setTimeout(end, 60); busy = false; render(); if (cut && newsQ.length) setTimeout(showNews, cut); else showNews(); }; setTimeout(end, 200); render(); return; }
   render();
   if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || a.type === 'HELI' || S.phase === 'landed' || S.phase === 'done') follow(S.players[S.cur].pos, a.type === 'STEP');
   if (a.type === 'TARGET') follow(S.players[a.pl].pos);
@@ -4664,7 +4771,7 @@ function go(id) { if (!myMove()) return; if (E.stepBack(S) === id && !E.stepOpti
 function jump(to) { // walk there by itself
   if (S.walk.path.length > 1) { acts([{ type: 'RESTART' }]); return setTimeout(function w() { if (queue.length || (ON && ON.sending) || busy) return setTimeout(w, 60); jump(to); }, 60); }
   const path = S.options[to]; if (!path) return; canMode = false; pickTo = null; busy = true; let i = 0;
-  const step = () => { anim = { pi: S.cur, pos: path[i] }; renderMap(); follow(path[i], true); if (++i < path.length) setTimeout(step, reduced() ? 0 : 200); else setTimeout(() => { anim = null; busy = false; act({ type: 'MOVE', to }); }, reduced() ? 0 : 200); };
+  const step = () => { anim = { pi: S.cur, pos: path[i] }; renderMap(); follow(path[i], true); const a = wpos(path[Math.max(0, i - 1)]), b = wpos(path[i]), ms = reduced() ? 0 : i ? stepMs(...a, ...b) + 12 : 20; if (++i < path.length) setTimeout(step, ms); else setTimeout(() => { anim = null; busy = false; act({ type: 'MOVE', to }); }, ms); };
   step(); renderAct();
 }
 function dirMap() { // direction -> neighbour square, choosing the best overall fit
@@ -4678,7 +4785,7 @@ function fitPick() { const ps = S.options[pickTo].map(wpos), xs = ps.map((q) => 
 function onTap(x, y) {
   if (!S) return; const id = nodeAt(x, y); if (!id) return;
   if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
-  if (E.CITY[id] && !TUT) openView('st:' + id);
+  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id);
 }
 document.addEventListener('keydown', (e) => {
   if (!S || $('game').hidden || !$('setup').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = e.key;
@@ -4746,7 +4853,7 @@ function renderAct() {
       $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
-      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${vehPic(pveh(S.cur), pcol(S.cur))}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      el.innerHTML = say(canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
@@ -4773,6 +4880,7 @@ function renderAct() {
   if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
+const padVeh = () => { const t = tokens[S.cur], N = world().B.nodes[S.players[S.cur].pos], k = N.air ? 'plane' : world().seaN.has(S.players[S.cur].pos) ? 'ship' : pveh(S.cur), v = Art.view(k, k === pveh(S.cur) ? 'r' : 'r', pcol(S.cur)); return pimg(v[0], v.slice(1), 120, Math.round(120 * v[4] / v[3]), '', 'pi'); };
 let newCard = -1; // the slot that has just been filled: it pops
 const handSlots = (p) => `<div class="slots" aria-label="${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}"><b>${esc(txt('handN', [p.cards.length, E.HAND_MAX]))}</b>${Array.from({ length: E.HAND_MAX }, (_, i) => `<i class="${p.cards[i] ? 'g-' + CARD_GROUP[p.cards[i]] : 'no'} ${i === newCard ? 'new' : ''}">${p.cards[i] ? cardPic(p.cards[i], 26, 33) : ''}</i>`).join('')}</div>`;
 function shopHtml(p) {
@@ -4780,6 +4888,10 @@ function shopHtml(p) {
   return handSlots(p) + E.shopCards(S, p.pos).map((k) => { const pr = E.cardPrice(S, k), n = p.cards.filter((x) => x === k).length, no = pr > p.cash || full;
     return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-bc="${k}" ${no ? 'disabled' : ''}><small>${money(pr)}</small>${full ? tx('handFull') : pr > p.cash ? tx('noCash') : t2('buy')}</button></div>`; }).join('') +
     (p.cards.length ? `<div class="sec">${tx('shopSell')}</div>` + p.cards.map((k) => `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><button data-sc="${k}"><small>+${money(E.cardPrice(S, k) / 2)}</small>${tx('sellW')}</button></div>`).join('') : '');
+}
+function shopSheet(id) { // a card shop seen from far away: only looking
+  const d = E.distances(E.board(S), id)[S.players[S.cur].pos], p = S.players[S.cur];
+  return `<div class="sheet" style="padding:0;max-height:none">${shopFront(`${esc(posName(id))} ・ ${tx('farL')} ${d} ${tx('sqs')}`)}<p class="sub" style="margin:8px 2px">${tx('shopLook')}</p><div class="list">${E.shopCards(S, id).map((k) => { const n = p.cards.filter((c) => c === k).length; return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><span class="end"><b>${money(E.cardPrice(S, k))}</b></span></div>`; }).join('')}</div></div>${okBtn()}`;
 }
 function askSheet(x) { // "buy this card?" — nothing happens before the yes
   const sell = x[0] === 's', k = x.slice(1), p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
@@ -4837,7 +4949,7 @@ function renderSetup() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
 }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
-function begin() { warmPoses(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
+function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => {
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();
@@ -4859,7 +4971,7 @@ function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clear
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
 let myView = null, mirror = null;
-function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
+function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : k === 'sh' ? shopSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
 function onUi(u) { // from the acting player
   if (!S || $('game').hidden) return;
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
@@ -4947,7 +5059,7 @@ function propCatalog() { // regions open one at a time; pictures are drawn when 
 $('modalBody').addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('reg') && d.open && !d.lastElementChild.firstChild) d.lastElementChild.innerHTML = regionGrid(d.dataset.r); }, true);
 const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 78, 68, 'display:block');
 // the front of a card shop: awning, shelves, keeper
-const shopFront = () => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${money(S.players[S.cur].cash)}</div></div></div>`;
+const shopFront = (sub) => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${sub || money(S.players[S.cur].cash)}</div></div></div>`;
 const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }

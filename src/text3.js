@@ -31,3 +31,6 @@ Object.assign(TX.id, { goThere: 'Pergi ke sini', handN: (a, b) => `Kartu ${a} / 
 
 TX.ja.news.airGift = (p) => ['✈', '空港のくじ引きに当たった！', `${p.pl} は ${p.card} をもらった`];
 TX.id.news.airGift = (p) => ['✈', 'Menang undian di bandara!', `${p.pl} dapat ${p.card}`];
+
+Object.assign(TX.ja, { shopLook: 'この売り場で買えるカード。止まると買えます。' });
+Object.assign(TX.id, { shopLook: 'Kartu yang dijual di sini. Berhenti di petak ini untuk membeli.' });

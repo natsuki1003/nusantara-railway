@@ -20,7 +20,7 @@ function sprite(key, make) { // make() -> [svg, x, y, w, h]
   }
   return s;
 }
-function sprClean() { const now = performance.now(), old = [...SPR].filter(([, s]) => s.c && now - s.t > 12000).sort((a, b) => a[1].t - b[1].t); for (const [k, s] of old) { if (sprBytes < SPR_MAX * 0.7) break; sprBytes -= s.b; s.c.width = s.c.height = 0; s.c = null; SPR.delete(k); } }
+function sprClean() { const now = performance.now(), old = [...SPR].filter(([k, s]) => s.c && now - s.t > 12000 && !k.startsWith('vh_')).sort((a, b) => a[1].t - b[1].t); for (const [k, s] of old) { if (sprBytes < SPR_MAX * 0.7) break; sprBytes -= s.b; s.c.width = s.c.height = 0; s.c = null; SPR.delete(k); } }
 function put(g, s, x, y, k = 1) { if (s.c) { s.t = performance.now(); g.drawImage(s.c, x + s.x * k, y + s.y * k, s.w * k, s.h * k); } }
 
 // ---------- world: things that never change ----------
@@ -140,7 +140,7 @@ function startG() { const v = [...ptr.values()]; g0 = cam && v.length ? { cam: {
 cv.addEventListener('pointermove', (e) => { if (!ptr.has(e.pointerId) || !g0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const v = [...ptr.values()];
   if (v.length >= 2 && g0.b) { const d0 = Math.hypot(g0.a[0] - g0.b[0], g0.a[1] - g0.b[1]), d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]), z = Math.min(2.2, Math.max(zMin(), g0.cam.z * d / Math.max(20, d0))), mx = (g0.a[0] + g0.b[0]) / 2, my = (g0.a[1] + g0.b[1]) / 2, wx = g0.cam.x + (mx - view.w / 2) / g0.cam.z, wy = g0.cam.y + (my - view.h / 2) / g0.cam.z, nx = (v[0][0] + v[1][0]) / 2, ny = (v[0][1] + v[1][1]) / 2; cam = clampCam({ x: wx - (nx - view.w / 2) / z, y: wy - (ny - view.h / 2) / z, z }); movedPx = 99; return redraw(); }
   const dx = v[0][0] - g0.a[0], dy = v[0][1] - g0.a[1]; movedPx = Math.max(movedPx, Math.hypot(dx, dy)); if (movedPx > 7) { cam = clampCam({ x: g0.cam.x - dx / g0.cam.z, y: g0.cam.y - dy / g0.cam.z, z: g0.cam.z }); redraw(); } });
-const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
+const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && flying()) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
 function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 30 / Math.max(0.5, cam.z) + 12; for (const [id, p] of Object.entries(world().P)) { const city = E.CITY[id], d = Math.min(Math.hypot(p[0] - x, p[1] - y), city ? Math.hypot(p[0] - x, p[1] - 28 - y) : 1e9); if (d < bd) { bd = d; best = id; } } return best; }
@@ -153,7 +153,7 @@ function frame() {
   const now = performance.now(); // not the frame's own time: after a hidden tab it can be older than the start of a movement
   raf = 0; let more = false;
   if (camTo) { const p = Math.max(0, Math.min(1, (now - camTo.t0) / camTo.ms)), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
-  for (const t of tokens) if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 70 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
+  for (const t of tokens) if (t.cine) { if (stepFlight(t, now)) { Object.assign(t, { x: t.tx, y: t.ty, alt: 0, tilt: 0, fly: null, cine: null, far: 0 }); delete t.t0; } else more = true; dirty = true; } else if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 46 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
@@ -183,6 +183,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   // piers: the sea route crossing the beach
   if (!far) { g.strokeStyle = '#f3dca6'; g.lineWidth = 8; for (const L of isl) { g.save(); g.clip(L.path); line(sea); g.restore(); } }
   if (!far) for (const d of w.decor) if (d.z < 0 && see(d.x, d.y)) put(g, sprite(d.k, dkey(d.k)), d.x, d.y, d.s);
+  if (far) { const w2 = z < 0.1 ? Math.max(24, 1.6 / z) : 14; for (const L of isl) { g.save(); g.clip(L.path); g.strokeStyle = '#c79a55'; g.lineWidth = w2 + Math.max(5, 0.5 / z); line(sea); g.strokeStyle = '#ffeec2'; g.lineWidth = w2; line(sea); g.restore(); } } // the same piers on the small map: the routes stay joined
   if (far) { g.strokeStyle = '#fff6e2'; g.lineWidth = z < 0.1 ? Math.max(26, 1.7 / z) : 15; line(land); g.strokeStyle = '#a5764e'; g.lineWidth = z < 0.1 ? Math.max(10, 0.6 / z) : 6; line(land); }
   else {
     paintBridges(g, w.water, [x0, y0, x1, y1]);
@@ -267,10 +268,7 @@ function draw(now) {
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
-    const c = pcol(o), v = pveh(o), airN = w.B.nodes[t.at] && w.B.nodes[t.at].air;
-    if (airN || t.fly) put(g, t.fly === 'heli' ? sprite('heli_' + c, () => [Art.heli(c), -46, -40, 96, 66]) : sprite('plane_' + c, () => [Art.plane(c), -44, -36, 88, 66]), t.x, t.y - 6 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 420 + o) * 2.5), s * 1.05);
-    else if (w.seaN.has(t.at)) put(g, sprite('ship_' + c, () => [Art.boat(c, 1.25), -36, -32, 76, 58]), t.x, t.y + 4 - (t.hop || 0) + (reduced() ? 0 : Math.sin(now / 500 + o) * 1.5), s); // on the sea it becomes a ferry
-    else { const flip = t.left && v !== 'kereta'; if (flip) { g.save(); g.translate(t.x * 2, 0); g.scale(-1, 1); } put(g, sprite('veh_' + v + c, () => [Art.vehicle(v, c), -46, -52, 92, 70]), t.x, t.y + 9 - (t.hop || 0) + (t.t0 !== undefined && !reduced() ? Math.sin(now / 40) * 1 : 0), s * (1 + (cur && !far && t.t0 === undefined && !reduced() ? Math.sin(now / 340) * 0.018 : 0))); if (t.t0 !== undefined && !far && !reduced() && (!t.pf || now - t.pf > 55)) { t.pf = now; puffs.push({ x: t.x + (t.left ? 34 : -34) + Math.random() * 8 - 4, y: t.y + 4, dx: t.left ? 16 : -16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); } if (flip) g.restore(); }
+    drawVeh(g, t, o, now, s, cur, far);
     if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
   if (!far) lifeOver(g, now, V);
@@ -296,12 +294,56 @@ function drawArrow(g, k) {
 }
 const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'malang', 'bali', 'mataram', 'labuanbajo', 'maumere', 'palembang', 'lampung', 'pontianak', 'banjarmasin', 'belitung', 'bima', 'banyuwangi', 'cirebon', 'aceh', 'medan', 'padang', 'pekanbaru', 'batam', 'balikpapan', 'samarinda', 'tarakan', 'makassar', 'palu', 'manado', 'kendari', 'gorontalo', 'ternate', 'ambon', 'sorong', 'jayapura', 'merauke', 'kupang', 'waingapu', 'wamena', 'timika', 'kei']);
 function floatText(pi, t, c) { const k = tokens[pi]; if (k) { fxList.push({ t, c, x: k.x, y: k.y, t0: performance.now(), ms: 1500 }); redraw(); } }
+// ---------- vehicles on the map: which one (rails, sea, sky) and which way it faces ----------
+const onLand = (x, y) => world().isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts));
+const vehKind = (t) => { const w = world(), N = w.B.nodes; if (t.fly) return t.fly; if ((N[t.at] && N[t.at].air)) return 'plane'; if (t.t0 !== undefined && t.from && !t.far) { if (N[t.from] && N[t.from].air && !onLand(t.x, t.y)) return 'plane'; if ((w.seaN.has(t.at) || w.seaN.has(t.from) || t.seaway) && !onLand(t.x, t.y)) return 'ship'; return ''; } return w.seaN.has(t.at) ? 'ship' : ''; };
+function vehSprite(kind, v, c, dir) { const k = kind || v, d = dir === 'l' && kind ? 'r' : dir; return sprite('vh_' + k + '_' + d + c, () => Art.view(k, d, c)); }
+// the pictures of ferry, helicopter and all directions are made at the start of the game, one after the other: no gap when they are first needed
+let warmT = 0;
+function warmVehicles() {
+  clearTimeout(warmT); const list = []; for (const k of ['ship', '']) for (const d of 'rdul') S.players.forEach((p, i) => list.push([k, d, i])); for (const k of ['heli', 'plane']) for (const d of 'rdu') S.players.forEach((p, i) => list.push([k, d, i]));
+  const next = () => { if (!S || !list.length) return; const [k, d, i] = list.shift(); if (S.players[i]) vehSprite(k, pveh(i), pcol(i), d); warmT = setTimeout(next, 45); }; warmT = setTimeout(next, 250);
+}
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (2 - 2 * p) ** 3 / 2), clamp01 = (v) => Math.max(0, Math.min(1, v));
+function drawVeh(g, t, o, now, s, cur, far) {
+  const c = pcol(o), v = pveh(o), kind = vehKind(t), dir = t.dir || 'r', moving = t.t0 !== undefined, still = reduced();
+  let sp = vehSprite(kind, v, c, dir); if (!sp.c) sp = t.sp && t.sp.c ? t.sp : sp; else t.sp = sp; // until a new picture is ready the old one stays
+  const alt = t.alt || 0, bob = still ? 0 : kind === 'ship' ? Math.sin(now / 500 + o) * 1.5 : kind ? Math.sin(now / 420 + o) * 2.5 : moving ? Math.sin(now / 40) : 0, dy = kind === 'ship' ? 4 : kind ? -6 : 9, k = s * (kind === 'plane' || kind === 'heli' ? 1.05 : 1) * (1 + alt / 420) * (!kind && cur && !far && !moving && !still ? 1 + Math.sin(now / 340) * 0.018 : 1);
+  if (kind === 'heli') { g.fillStyle = `rgba(16,50,60,${0.26 - Math.min(0.12, alt / 900)})`; g.beginPath(); g.ellipse(t.x + alt * 0.12 * s, t.y + 12 * s, (26 - Math.min(10, alt / 12)) * s, (9 - Math.min(3, alt / 40)) * s, 0, 0, 7); g.fill(); } // the shadow stays on the ground
+  const x = t.x, y = t.y + dy - alt * s - (t.hop || 0) + bob, tilt = t.tilt || 0;
+  g.save(); g.translate(x, y); if (dir === 'l') g.scale(-1, 1); if (tilt) g.rotate(tilt); if (kind === 'ship' && !still) g.rotate(Math.sin(now / 700 + o) * 0.03);
+  put(g, sp, 0, 0, k);
+  if (kind === 'heli') { const side = dir === 'l' || dir === 'r', px = side ? 4 : 0, a = still ? 0.6 : now / 38; g.translate(px * k, -30 * k); const r = 40 * k, w = Math.abs(Math.cos(a)); g.fillStyle = 'rgba(60,74,84,.16)'; g.beginPath(); g.ellipse(0, 0, r, 5.5 * k, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(42,52,60,.85)'; g.lineWidth = 2.6 * k; g.beginPath(); g.moveTo(-r * w, Math.sin(a) * 4 * k); g.lineTo(r * w, -Math.sin(a) * 4 * k); g.stroke(); g.fillStyle = '#33404a'; g.beginPath(); g.arc(0, 0, 3 * k, 0, 7); g.fill(); }
+  g.restore();
+  if (moving && !far && !still && (!t.pf || now - t.pf > (kind === 'ship' ? 38 : 55))) { t.pf = now; const bx = dir === 'l' ? 1 : dir === 'r' ? -1 : 0, by = dir === 'u' ? 1 : dir === 'd' ? -1 : 0;
+    if (kind === 'ship') for (const q of [-1, 1]) puffs.push({ x: x + bx * 30 + (by ? q * 13 : 0), y: t.y + 12 + by * 12 + (bx ? q * 4 : 0), dx: bx * 14 + (by ? q * 12 : 0), r: 4 + Math.random() * 3, t: now, c: '#f2feff' });
+    else if (!kind) puffs.push({ x: x + bx * 34 + Math.random() * 8 - 4, y: t.y + 4 + by * 14, dx: bx * 16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); }
+}
+// a flight over the map: lift off, travel with the camera, land. Returns its length in ms (0 = nothing to show)
+function flight(i, to) {
+  const t = tokens[i], q = wpos(to); if (reduced() || !t || !q || !cam) return 0; const d = Math.hypot(q[0] - t.x, q[1] - t.y); if (d < 60) return 0;
+  const ms = Math.round(Math.min(4200, 2100 + d * 0.42)), z0 = Math.max(0.95, Math.min(1.3, cam.z > 0.62 ? cam.z : zNormal())), zf = Math.min(z0, Math.max(0.3, Math.min(0.78, view.w * 1.1 / d))), n = S.players.filter((p, j) => j < i && p.pos === to).length, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n];
+  const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; redraw(); return ms;
+}
+function stepFlight(t, now) { // position, height, tilt and camera for this moment
+  const C = t.cine, e = now - t.t0 + C.skip, up = clamp01(e / C.up), dn = clamp01((e - (t.ms - C.dn)) / C.dn), p = ease(clamp01((e - C.up * 0.7) / (t.ms - C.up * 0.7 - C.dn * 0.75)));
+  t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = 0; const H = 92; t.alt = H * (1 - (1 - up) ** 3) * (1 - dn * dn * (3 - 2 * dn)); const sp = Math.sin(Math.PI * clamp01(p)); t.tilt = (t.dir === 'l' || t.dir === 'r' ? 0.16 : 0) * sp;
+  const zk = Math.min(ease(clamp01(e / 900)), 1 - ease(clamp01((e - (t.ms - 950)) / 950))), z = C.z0 * (C.zf / C.z0) ** zk, look = t.y - 24 - t.alt * 0.5; cam = clampCam({ x: t.x, y: look + offY() / z, z });
+  if (e < 420 || (e > t.ms - 420 && e < t.ms - 40)) { if (!t.pf || now - t.pf > 40) { t.pf = now; for (const q of [-1, 1]) puffs.push({ x: t.x + q * (16 + Math.random() * 20), y: t.y + 12 + Math.random() * 6, dx: q * 34, r: 7 + Math.random() * 6, t: now, c: '#fff' }); } }
+  return e >= t.ms;
+}
+const flying = () => tokens.some((t) => t.cine);
+const skipFlight = () => tokens.forEach((t) => { if (t.cine) t.cine.skip = Math.max(t.cine.skip, t.ms - 760 - (performance.now() - t.t0)); });
+const stepMs = (x, y, X, Y) => Math.round(Math.max(180, Math.min(460, Math.hypot(X - x, Y - y) * 1.25))); // long sea routes take a little longer
 const NEXT_FLY = []; // 'heli' = the next long jump of that player is by helicopter
 function renderMap() { // trains glide to where the rules say they are
   const same = {}; S.players.forEach((pl, i) => {
     const pos = anim && anim.pi === i ? anim.pos : pl.pos, p = wpos(pos), n = same[pos] = (same[pos] || 0) + 1, off = [[0, 0], [-30, 9], [30, 9], [0, 18]][n - 1], tx1 = p[0] + off[0], ty1 = p[1] + off[1]; let t = tokens[i];
     if (!t || reduced()) { tokens[i] = { x: tx1, y: ty1, tx: tx1, ty: ty1, at: pos }; return; }
-    if (t.tx !== tx1 || t.ty !== ty1) { const d = Math.hypot(tx1 - t.x, ty1 - t.y); const nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (Math.abs(tx1 - t.x) > 12) t.left = tx1 < t.x; Object.assign(t, { fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: d > 330, fly: nx, t0: performance.now(), ms: nx ? 1500 : d > 330 ? 900 : 190 }); }
+    if (t.cine) return; // it is in the air: the flight brings it there
+    if (t.tx !== tx1 || t.ty !== ty1) { const dx = tx1 - t.x, dy = ty1 - t.y, d = Math.hypot(dx, dy), nx = NEXT_FLY[i]; NEXT_FLY[i] = null; if (d > 40) t.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd';
+      const E0 = world().B, nb = !!E0.adj[t.at] && E0.adj[t.at].includes(pos), sw = nb && E0.edges.some((e) => e.mode === 'sea' && ((e.a === t.at && e.b === pos) || (e.b === t.at && e.a === pos)));
+      Object.assign(t, { from: t.at, seaway: sw, fx: t.x, fy: t.y, tx: tx1, ty: ty1, at: pos, far: !nb && d > 330, fly: nx || (!nb && d > 330 ? 'heli' : null), t0: performance.now(), ms: nx ? 1500 : !nb && d > 330 ? 900 : stepMs(t.x, t.y, tx1, ty1) }); }
   }); tokens.length = S.players.length; redraw();
 }
 const ISL_NAMES = [['sumatra', 'スマトラ', 'Sumatra', -1, 1], ['kalimantan', 'カリマンタン', 'Kalimantan', -1, 1], ['java', 'ジャワ', 'Jawa', 1, 1], ['sulawesi', 'スラウェシ', 'Sulawesi', -1, 1], ['papua', 'パプア', 'Papua', -1, 1], ['seram', 'マルク', 'Maluku', 1, 1], ['sumba', 'ヌサトゥンガラ', 'Nusa Tenggara', 1, 2], ['bali', 'バリ', 'Bali', -1], ['lombok', 'ロンボク', 'Lombok', 1], ['sumbawa', 'スンバワ', 'Sumbawa', -1], ['flores', 'フローレス', 'Flores', -1], ['sumba', 'スンバ', 'Sumba', 1], ['timor', 'ティモール', 'Timor', 1], ['halmahera', 'ハルマヘラ', 'Halmahera', -1], ['bangka', 'バンカ', 'Bangka', -1], ['belitung', 'ブリトゥン', 'Belitung', 1], ['madura', 'マドゥラ', 'Madura', -1]];

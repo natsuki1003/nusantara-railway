@@ -29,10 +29,15 @@ function stepSound(t) {
 }
 const TUNE_OF = [['スマトラ', 'sumatra'], ['バンカ', 'sumatra'], ['カリマンタン', 'kalimantan'], ['ジャワ', 'jawa'], ['バリ', 'bali'], ['スラウェシ', 'sulawesi'], ['マルク', 'papua'], ['パプア', 'papua'], ['', 'nusa']], nearC = {};
 function tuneAt(pos) { let c = pos; if (!E.CITY[pos]) { c = nearC[pos]; if (!c) { const p = wpos(pos); let d = 1e18; if (p) for (const id of E.board(S).cities) { const q = wpos(id), z = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (z < d) { d = z; c = id; } } nearC[pos] = c; } } const r = c && E.CITY[c] ? E.CITY[c].region : 'ジャワ'; return TUNE_OF.find(([k]) => r.includes(k))[1]; }
+let tuneIs = '', tuneS = 0, tuneW = 0; const TUNE_MIN = 28000;
+function tuneNote(id) { if (!SND.opt.m || SND.now.state !== 'running') return; const el = $('tuneNote'); el.textContent = '♪ ' + txt('tuneN.' + id); el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
 function tuneNow() {
-  if (typeof SND === 'undefined') return; if (!S || $('game').hidden) return SND.music('title'); if (S.phase === 'over') return SND.music('end');
+  if (typeof SND === 'undefined') return; if (!S || $('game').hidden) tuneIs = ''; if (!S || $('game').hidden) return SND.music('title'); if (S.phase === 'over') return SND.music('end');
   const t = S.tuyul, mine = t.holder === S.cur, last = S.year === S.years && S.month >= 1 && S.month <= 3; // the last three months run a little faster
-  SND.music(mine && t.level === 2 ? 'king' : mine && t.level > 2 ? 'tuyul' : tuneAt(S.players[S.cur].pos), last ? 1.07 : 1);
+  const now = performance.now(), id = mine && t.level === 2 ? 'king' : mine && t.level > 2 ? 'tuyul' : tuneAt(S.players[S.cur].pos), reg = (x) => TUNE_OF.some(([, q]) => q === x); let go = id; clearTimeout(tuneW);
+  if (reg(id) && reg(tuneIs) && id !== tuneIs && now - tuneS < TUNE_MIN) { go = tuneIs; tuneW = setTimeout(tuneNow, TUNE_MIN - (now - tuneS) + 50); } // a regional tune is played for a while before the next one
+  if (go !== tuneIs) { tuneIs = go; tuneS = now; if (reg(go)) tuneNote(go); }
+  SND.music(go, last ? 1.05 : 1);
 }
 // ---- on / off, in the menu and on the first page ----
 const sndBtns = () => `<button type="button" data-snd="s" aria-pressed="${!!SND.opt.s}">🔔 ${tx('sndS')} <small>${tx(SND.opt.s ? 'sndOn' : 'sndOff')}</small></button><button type="button" data-snd="m" aria-pressed="${!!SND.opt.m}">🎵 ${tx('sndM')} <small>${tx(SND.opt.m ? 'sndOn' : 'sndOff')}</small></button>`;

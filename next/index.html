@@ -156,6 +156,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .wd{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:4;font-size:clamp(30px,10vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:9px #c8332b;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(90,20,10,.5))}.wd span{display:inline-block;animation:wd .5s cubic-bezier(.2,1.9,.5,1) both}@keyframes wd{from{transform:translateY(-70px) scale(2.2);opacity:0}}
 .pod{position:absolute;bottom:0;background:linear-gradient(90deg,#c9331f,#e2503f 22%,#e2503f 74%,#a3271b);border:0;text-align:center;font-weight:900;color:#a8701a;font-size:22px;line-height:34px;padding-top:15px;box-sizing:border-box;animation:podup .6s cubic-bezier(.2,1.4,.5,1) both}.pod::before{content:"";position:absolute;left:-5px;right:-5px;top:-5px;height:15px;background:linear-gradient(#fff6dc,#f0c35a 60%,#b8801e);border-radius:5px}.pod b{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6c8,#f0b52c 60%,#b8801e);box-shadow:0 2px 0 #7a1c14}@keyframes podup{from{transform:translateY(110%)}}
 #titleArt{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:480/236;margin:-6px 0 10px;box-shadow:inset 0 0 0 4px #fff,0 5px 0 var(--edge)}.tbg{position:absolute;inset:0;width:100%;height:100%}.ts{position:absolute}#titleArt .tt{position:absolute;bottom:3%;left:0;z-index:4;animation:ttrain 14s linear infinite}#titleArt .tp{position:absolute;top:22%;left:0;animation:ttrain 19s 2s linear infinite backwards}#titleArt .tb{position:absolute;bottom:32%;left:0;animation:ttrain 60s -22s linear infinite reverse}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tlogo{position:absolute;left:0;right:0;top:5%;z-index:5;text-align:center;line-height:1}.tlogo b{display:inline-block;font-size:clamp(27px,9.4vw,46px);font-weight:900;color:#e2342a;-webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #a8301f55) drop-shadow(0 3px 4px rgba(10,40,60,.35));animation:tdrop .6s cubic-bezier(.3,1.6,.6,1) both,tjump 6s infinite;margin:0 -1.5px}.tlogo .q b{font-size:clamp(21px,7.4vw,37px);-webkit-text-stroke-width:7px;margin:0 -.5px}.tlogo b:nth-child(2n){color:#e8641f}.tlogo span{display:inline-block;margin-top:5px;font-weight:900;font-size:clamp(12px,3.6vw,16px);color:#fff;background:#1f6f66;border:2.5px solid #fff;border-radius:99px;padding:3px 14px;letter-spacing:.06em}@keyframes tdrop{from{transform:translateY(-90px) rotate(-14deg)}}@keyframes tjump{0%,8%,100%{transform:none}4%{transform:translateY(-9px) rotate(4deg)}}@keyframes ttrain{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+#tuneNote{align-self:flex-start;width:max-content;margin:6px 0 0 2px;padding:3px 12px 4px;border-radius:99px;background:rgba(16,60,66,.72);color:#fff;font-weight:800;font-size:13px;pointer-events:none;animation:tnote 4.2s both}@keyframes tnote{0%{opacity:0;transform:translateX(-14px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 #mini{position:fixed;z-index:4;left:max(8px,calc(50% - 272px));bottom:calc(var(--dock,140px) + 18px + env(safe-area-inset-bottom));width:158px;height:58px;border-radius:13px;background:rgba(40,126,140,.86);border:3px solid #fffdf8;box-shadow:0 4px 10px rgba(10,40,40,.3);cursor:pointer}@media(max-height:700px){#mini{width:128px;height:48px}}
 /* the change show */
 #modal.change{background:rgba(8,6,20,.82);padding:10px}#modal.change .dialog{background:none;box-shadow:none;overflow:visible;padding:0;width:min(520px,100%)}
@@ -177,7 +178,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body>
 <main id="game" hidden>
   <canvas id="map" role="img" aria-label="Map"></canvas>
-  <div id="hud"><div class="top"><div id="when"></div><div id="monthNote" aria-hidden="true"></div><button id="dest" class="panel"></button></div><div id="players"></div></div>
+  <div id="hud"><div class="top"><div id="when"></div><div id="monthNote" aria-hidden="true"></div><button id="dest" class="panel"></button></div><div id="players"></div><div id="tuneNote" aria-hidden="true" hidden></div></div>
   <canvas id="mini" role="button" aria-label="Indonesia"></canvas>
   <div id="side"><button id="zAll"></button><button id="zMe"></button></div>
   <div id="act"></div>
@@ -2299,6 +2300,8 @@ Object.assign(TX.id, {
   roomQ: (c) => 'Buat room baru?', roomW: (c) => `Tombol kembali ke room ${c} akan hilang. Ingat kodenya "${c}" kalau mau masuk lagi.`, roomY: 'Buat baru', backRoom: (c) => `🌐 Kembali ke room ${c}`, backSub: 'Lanjutan online',
   watchT: (n) => `Giliran ${n}`, mineB: 'Kartu & properti saya', secret: 'Isinya rahasia', looks: (w) => `Melihat ${w}`,
 });
+TX.ja.tuneN = { jawa: 'ジャワの曲', bali: 'バリの曲', sumatra: 'スマトラの曲', kalimantan: 'カリマンタンの曲', sulawesi: 'スラウェシの曲', nusa: '東の島々の曲', papua: 'マルク・パプアの曲' };
+TX.id.tuneN = { jawa: 'Lagu Jawa', bali: 'Lagu Bali', sumatra: 'Lagu Sumatra', kalimantan: 'Lagu Kalimantan', sulawesi: 'Lagu Sulawesi', nusa: 'Lagu Nusa Tenggara', papua: 'Lagu Maluku & Papua' };
 // ===== Sound: every effect and every tune is made here from simple waves (no sound files, nothing borrowed) =====
 // Each sound is calculated once in the background (OfflineAudioContext) and then only played back, so it costs a phone almost nothing.
 const SND = (() => {
@@ -2361,20 +2364,14 @@ const SND = (() => {
   const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], PEN = [0, 2, 4, 7, 9], MPN = [0, 3, 5, 7, 10], PEL = [0, 1, 3, 7, 8];
   const TUNES = {
     title: { bpm: 104, key: 62, sc: MAJ, lead: 'ang', two: 'flute', arp: 'metal', ap: '1.3.5.3.', dr: 'D...s.k.D.D.s.k.', bs: 'x..x..x.', ch: '0 9m 5 7 0 4m 5 0 5 0 2m 7 5 7 0 0', mel: "5..61'.5. 6.5.3... 4..56.1'. 5....... 5..61'.2'. 7.5.3... 4.3.2.5. 1....... 6..6 6.1'. 5.3.1... 4..4 6.5. 2...3.4. 6..7 1'.2'. 7.5.6.7. 1'......_ 1'..5 3.1." },
-    jawa: { bpm: 116, key: 62, sc: PEN, lead: 'flute', two: 'metal', arp: 'metal', ap: '13531353', dr: 'D.k.l.k.D.D.l.kk', bs: 'x...x.x.', gg: 1, ch: '0 9m 0 7 0 9m 7 0 9m 9m 7 2m 5 0 7 0', mel: "1'.5.453. 4.321.._ 2.3.4.5. 4..._451' 2'.1'.5.4. 5.432.._ 3.4.2.3. 1...._.. 5.5.1'.5. 4.5.3... 2.2.4.3. 5....... 1'.1'.2'.1'. 5.4.3.4. 5.4.3.2. 1...._.." },
-    bali: { both: 1, bpm: 132, key: 61, sc: PEL, lead: 'metal', two: 'flute', arp: 'metal', ap: '1353135313531353', hi: 1, dr: 'Dk.lkD.kDk.lDDkk', bs: 'x..x..x.', gg: 1, ch: '0m 8 8 1 0m 1 3 0m 0m 0m 5m 0m 8 3 8 0m', mel: "1..3..4. 5.4.3... 4..5..1'. 5....... 1..3..4. 5.1'.5.4. 3.4.2.3. 1....... 4..454.. 3.2.3... 5..51'.5. 4....... 1'.5.4.5. 3.4.5.4. 3.2.1.2. 1......." },
-    sumatra: { bpm: 122, key: 57, sc: [0, 2, 3, 5, 7, 8, 11], lead: 'reed', two: 'pluck', arp: 'pluck', ap: '_35_35_35_3', dr: 'D.kkD.k.D.kkDDk.', bs: 'x..xx.x.', ch: '0m 5m 7 0m 0m 5m 7 0m 3 8 5m 7 0m 5m 7 0m', mel: "5.5.6.5. 4.3.4... 5.4.3.2. 3....... 5.5.1'.5. 6.5.4... 7.2.4.3. 1....... 3'.3'.2'.1'. 1'.6.5... 6.6.5.4. 5....... 1'.7.1'.5. 6.4.5.4. 3.2.7,.2. 1......." },
-    kalimantan: { bpm: 100, key: 60, sc: PEN, lead: 'pluck', two: 'flute', arp: 'pluck', ap: '1.5.3.5.', dr: 'D..s..k.D.s...k.', bs: 'x...x...', ch: '0 0 2m 0 9m 2m 0 0 5 2m 5 0 9m 7 0 0', mel: "1.2.3.5. 4.3.3... 2.3.5.4. 3....... 5.1'.5.4. 5.4.2... 3.2.1.2. 1....... 1'.1'.5.1'. 2'.1'.5... 4.5.1'.5. 4....... 5.4.3.2. 3.5.4.2. 1....... 1...2.3." },
-    sulawesi: { bpm: 126, key: 59, sc: MPN, lead: 'wood', two: 'reed', arp: 'metal', ap: '1.3.5.3.', dr: 'D.kD.kD.D.kD.kkk', bs: 'x..x.xx.', gg: 1, ch: '0m 3 3 1 0m 3 10 0m 3 3 0m 0m 5m 3 10 0m', mel: "1.13.143 5.4.3... 5.51'.554 3....... 4.45.431 3.4.5... 5.45.343 1....... 1'.1'5.45. 3.4.5... 1'.1'5.43. 4....... 3.34345. 1'.5.4.3. 5.4.3.2. 1......." },
-    nusa: { bpm: 112, key: 64, sc: MAJ, lead: 'bell', two: 'flute', arp: 'pluck', ap: '13531353', dr: 'D...k...D.D.k.s.', bs: 'x...x.x.', ch: '0 5 0 7 9m 5 7 0 5 5 0 9m 2m 7 0 0', mel: "3.5.1'.5. 6.5.4... 3.4.5.3. 2....... 6.1'.6.5. 4.5.6... 5.4.3.2. 1....... 4.6.1'.6. 1'.7.6... 5.3.5.1'. 6....... 2.4.6.4. 5.7.2'.7. 1'....... 1'.5.3.1." },
-    papua: { bpm: 124, key: 65, sc: MAJ, lead: 'flute', two: 'wood', arp: 'pluck', ap: '_3_5_3_5', dr: 'D.DkD.k.DDk.DkDk', bs: 'x.x..xx.', ch: '0 0 5 0 0 9m 7 7 5 5 0 0 5 7 0 0', mel: "5.5.3.5. 1'.7.5... 6.6.4.6. 5....... 5.5.3.5. 6.5.3... 2.3.4.3. 2....... 6.6.1'.6. 5.4.6... 5.3.5.1'. 3....... 4.5.6.1'. 7.6.5.7. 1'....... 1'..5 1'..." },
     tuyul: { bpm: 96, key: 57, sc: [0, 1, 3, 5, 6, 8, 10], lead: 'flute', two: 'pluck', arp: 'pluck', ap: '1_3_5_3_', dr: 'D.....k.D..k..k.', bs: 'x.x.x.x.', gg: 1, dark: 1, ch: '0m 0m 3m 3m 0m 3m 1 0m', mel: "1..23.2. 1.7,.1... 5..45.6. 5...4... 1'..75.4. 5.4.3... 2.3.2.7,. 1......." },
     king: { bpm: 134, key: 52, sc: [0, 1, 4, 5, 7, 8, 10], lead: 'brass', two: 'brass', arp: 'pluck', ap: '11511151', dr: 'D.DkD.DkD.DkDDkk', bs: 'xxxxxxxx', gg: 1, dark: 1, ch: '0 1m 1 0 5m 0 1 0', mel: "1.1.2.1. 3...2... 4.3.2.3. 1....... 4.4.5.6. 5.4.3... 2.3.2.7,. 1......." },
     end: { bpm: 108, key: 60, sc: MAJ, lead: 'flute', two: 'ang', arp: 'bell', ap: '1.3.5.3.', dr: 'D...s.k.D.D.s.k.', bs: 'x...x.x.', ch: '0 7 9m 4m 5 0 2m 7 0 7 9m 4m 5 7 0 0', mel: "3...5... 2...5... 1.2.3.1'. 7....... 6...1'... 5...3... 4.3.2.4. 5....... 3...5... 2'...7... 1'.7.6.1'. 7....... 6.1'.6.5. 4.3.2.7,. 1....... 1......." },
   };
   const parse = (s) => { const o = []; for (const ch of s.replace(/\s+/g, '')) { if (ch === "'") o[o.length - 1].o++; else if (ch === ',') o[o.length - 1].o--; else if (ch === '.') { if (o.length) o[o.length - 1].n++; } else o.push({ d: ch === '_' ? 0 : +ch, o: 0, n: 1 }); } return o; };
-  const barsOf = (T) => T.ch.split(' ').length, lenOf = (T) => barsOf(T) * 4 * 60 / T.bpm;
+  const barsOf = (T) => T.ch.split(' ').length, lenOf = (T) => (T.beats || barsOf(T) * 4) * 60 / T.bpm;
   function tune(k, T, L) {
+    if (T.fn) return T.fn(k, 60 / T.bpm);
     const e = 30 / T.bpm, bars = barsOf(T), ch = T.ch.split(' ').map((c) => ({ r: parseInt(c, 10), m: /m/.test(c) })), deg = (d, o) => T.key + 12 * o + T.sc[(d - 1) % T.sc.length] + 12 * Math.floor((d - 1) / T.sc.length), up = T.lead === 'brass' ? 0 : T.lead === 'reed' || T.lead === 'flute' ? 12 : 12, V = { flute: 0.27, reed: 0.3, metal: 0.36, bell: 0.34, ang: 0.26, wood: 0.4, pluck: 0.34, brass: 0.2 };
     let t = 0; const mel = parse(T.mel); mel.forEach((n) => { const d = n.n * e; if (n.d) { const m = deg(n.d, n.o) + up; if (T.lead === 'metal' || T.lead === 'bell' || T.lead === 'wood' || T.lead === 'pluck') k[T.lead](t, m, Math.max(0.35, d * 1.15), V[T.lead]); else k[T.lead](t, m, d * 0.94, V[T.lead]); if ((T.both || t >= L / 2 - 0.01) && !T.dark) k[T.two](t + (T.two === 'metal' ? 0 : 0.012), m - (T.two === 'flute' ? 0 : 12), Math.max(0.3, d * 0.9), V[T.two] * 0.5); } t += d; });
     for (let b = 0; b < bars; b++) { const t0 = b * 8 * e, c = ch[b], tr = [c.r, c.r + (c.m ? 3 : 4), c.r + 7], fold = (x) => { while (x > 9) x -= 12; return x; };
@@ -2409,6 +2406,96 @@ const SND = (() => {
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach((k) => document.addEventListener(k, unlock, { capture: true, passive: true })); document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   return { play, music, stopMusic, set, opt, hush, calm, duck, unlock, FX, TUNES, calc, tune, lenOf, load, loadTune, get now() { return { id: cur.id, want, state: ctx && ctx.state, n: Object.keys(buf).length }; } };
 })();
+// ===== The seven regional tunes. Each has its own band, its own scale and its own beat, so you hear at once that you are somewhere else. =====
+// They are newly written for this game in the spirit of each region (not recordings, not real songs).
+{
+  const scale = (key, sc) => (d) => key + 12 * Math.floor((d - 1) / sc.length) + sc[(((d - 1) % sc.length) + sc.length) % sc.length];
+  // "1 3 5' 2, - ." : numbers = steps of the scale, ' and , = octave up / down, - = go on, . = rest
+  const read = (s, n = 5) => s.trim().split(/\s+/).map((x) => (x === '-' ? '-' : x === '.' ? null : parseInt(x, 10) + n * ((x.match(/'/g) || []).length - (x.match(/,/g) || []).length)));
+  const line = (a, step, fn) => a.forEach((d, i) => { if (d === null || d === '-') return; let j = i + 1; while (a[j] === '-') j++; fn(i * step, d, (j - i) * step, i); });
+  const T = SND.TUNES;
+
+  // Java: slow gamelan. The bars play the tune, the small pots run around it, big gongs close each phrase, a bamboo flute sings above.
+  T.jawa = { bpm: 92, beats: 64, fn: (k, b) => {
+    const s = scale(62, [0, 2.4, 4.8, 7.2, 9.6]), A = read('3 2 3 4 5 4 3 2 3 2 1 5, 2 1 5, 4, 5, 1 2 3 4 3 2 1 5 4 3 2 4 3 2 1'), B = read("5 5 4 3 2 3 4 5 1' 5 4 3 5 4 3 2 3 3 4 5 1' 5 4 5 4 3 2 1 3 2 1 5,"), M = [...A, ...B];
+    M.forEach((d, i) => { const t = i * b, nx = M[(i + 1) % 64]; k.metal(t, s(d), 1.5, 0.3); k.metal(t, s(d) - 12, 2.2, 0.17); // saron, slenthem
+      [0, 0.5].forEach((u) => k.metal(t + u * b, s(u ? nx : d) + 12, 0.45, 0.1)); // peking, one step ahead
+      const p = i % 2 ? [nx, d, nx, d] : [d, nx, d, nx]; p.forEach((x, j) => (i < 32 ? k.bell(t + j * b / 4, s(x) + 12, 0.32, j ? 0.05 : 0.08) : k.wood(t + j * b / 4, s(x + (j % 2 ? 2 : 0)), 0.22, 0.12)));
+      if (i % 4 === 3) k.bell(t, s(d) - 0.05, 1.9, 0.2); if (i % 8 === 5) k.gong(t, 50, 0.16, 1.8); if (i % 16 === 15) k.gong(t, 38, 0.4, 4.2);
+      if (i % 4 === 0) k.dut(t, 0.2); if (i % 4 === 2) k.lang(t + b / 2, 0.16); if (i % 8 === 6) [0, 0.25, 0.5].forEach((u) => k.tak(t + u * b, 0.1)); });
+    const F = read(". . . . 5 - - 4 3 - - - 4 - 5 - 1' - - - 5 - 4 3 4 - - - - - . . . . . . 1' - - 2' 1' - 5 - 4 - 3 4 5 - - - 4 - 3 2 1 - - - - - - ."); line(F, b, (t, d, n) => k.flute(t + 0.05, s(d) + 24, n * 0.95, 0.12));
+  } };
+
+  // Bali: fast and glittering. Two players share one line note by note, every bar is tuned in pairs so that it shimmers, and the whole band stops dead together.
+  T.bali = { bpm: 138, beats: 96, fn: (k, b) => {
+    const s = scale(61, [0, 1.3, 2.7, 6.9, 7.9]), gs = (t, m, d, v) => { [0, 0.16].forEach((q) => { const f = 440 * 2 ** ((m + q - 69) / 12); k.osc(t, f, d, v * 0.6); }); k.osc(t, 440 * 2 ** ((m - 69) / 12) * 2.76, d * 0.35, v * 0.22); };
+    const core = read("1 3 4 5 4 3 2 1 1 2 4 3 5 4 3 1 4 5 1' 5 4 5 3 4 5 4 3 2 3 2 2 1 1 3 4 5 4 3 2 1 5 4 3 4 3 2 2 1");
+    core.forEach((d, i) => { const t = i * 2 * b, soft = i >= 16 && i < 32, v = soft ? 0.55 : 1; gs(t, s(d), 1.4, 0.26 * v); gs(t, s(d) - 12, 2, 0.2 * v); if (i % 2 === 0) k.metal(t, s(d) - 24, 2.4, 0.22 * v);
+      for (let j = 0; j < 8; j++) { const u = t + j * b / 4 + (j > 3 ? 0 : 0), hole = i % 8 === 7 && j > 3; if (hole) continue; const nx = core[(i + 1) % 48], up = [d + 1, d + 2, d, d + 2, d + 1, d, d + 2, d + 1][j], lo = j > 5 ? nx + (j % 2) : up; if (soft && j % 2) continue; gs(u, s(lo) + 12, 0.24, (j % 4 ? 0.1 : 0.15) * v); }
+      for (let j = 0; j < 8; j++) { const u = t + (j + 8 * 0) * b / 4 + b; if (i % 8 === 7) break; if (soft && j % 2) continue; const up = [d + 2, d, d + 1, d + 2, d, d + 1, d + 2, d][j]; if (j < 4) gs(u, s(up) + 12, 0.24, (j % 4 ? 0.1 : 0.15) * v); }
+      if (!soft) { k.dut(t, 0.34); k.lang(t + b * 0.75, 0.26); k.tak(t + b * 1.25, 0.2); k.lang(t + b * 1.5, 0.28); [0, 0.5, 0.75, 1, 1.5, 1.75].forEach((u) => k.noise(t + u * b, 0.05, 0.1, { type: 'highpass', f: 5200 })); }
+      if (i % 8 === 7) { [1, 1.25, 1.5].forEach((u) => { k.cym(t + u * b, 0.32, 0.18); gs(t + u * b, s(d), 0.2, 0.3); k.dut(t + u * b, 0.5); }); }
+      if (i % 4 === 0) k.gong(t, i % 8 ? 49 : 37, i % 8 ? 0.18 : 0.42, 3); });
+    const F = read("5 - - 1' - 5 4 - 3 - 4 5 4 - - - 1' - 2' - 1' - 5 - 4 5 4 3 1 - - -"); line(F, b, (t, d, n) => k.flute(32 * b + t, s(d) + 24, n * 0.95, 0.17));
+  } };
+
+  // Sumatra: Malay joget. An accordion in a minor key, the "two against three" drum, small gongs that answer.
+  T.sumatra = { bpm: 104, beats: 64, fn: (k, b) => {
+    const e = b / 3, s = scale(57, [0, 2, 3, 5, 7, 8, 11]), R = (x) => read(x, 7);
+    const M = R(`5 - 5 5 4 3 4 - 4 4 3 2 3 - 2 3 4 5 5 - - . . . 5 - 5 6 5 4 5 - 4 3 2 1 2 - 3 2 1 7, 1 - - . . .
+      1' - 1' 1' 7 6 7 - 5 5 - . 6 - 6 6 5 4 5 - - . . . 4 - 4 5 4 3 3 - 2 1 2 3 2 - 1 7, 1 2 1 - - . . .
+      3' - 2' 1' - 7 1' - 5 5 - . 4 - 5 6 - 1' 7 - - . . . 6 - 5 4 - 6 5 - 4 3 - 5 4 3 2 3 2 7, 1 - - . . .
+      5 - 1' 5 - 1' 6 5 4 5 - . 4 - 6 4 - 6 5 4 3 4 - . 3 4 5 6 5 4 3 - 2 3 - 1 2 - 5 7, - 2 1 - - 1 - -`);
+    line(M, e, (t, d, n, i) => { const m = s(d) + 12; k.reed(t, m, n * 0.92, 0.32); if (i >= 96 && d > 2) k.reed(t, s(d - 2) + 12, n * 0.9, 0.17); if (n > e * 1.5) k.reed(t - 0.045, m + 1.5, 0.05, 0.12); });
+    const C = '1m 4m 3 1m 5 1m 5 1m 6 5 6 1m 4m 1m 5 1m 6 1m 4m 5 4m 1m 5 1m 1m 3 4m 1m 3 1m 5 1m'.split(' '), RT = { 1: 0, 3: 3, 4: 5, 5: 7, 6: 8 };
+    C.forEach((c, i) => { const t = i * 2 * b, r = RT[parseInt(c, 10)], th = /m/.test(c) ? 3 : 4; const lo = 45 + (r > 4 ? r - 12 : r); k.bass(t, lo, 0.34, 0.4); k.bass(t + b, lo + (r > 4 ? 7 : -5), 0.3, 0.32); [1, 2, 4, 5].forEach((j) => [0, th, 7].forEach((x) => k.pluck(t + j * e, 57 + ((r + x) % 12), 0.12, 0.07)));
+      k.dut(t, 0.42); k.lang(t + 2 * e, 0.24); k.dut(t + 3 * e, 0.34); k.lang(t + 4 * e, 0.24); k.tak(t + 5 * e, 0.22); if (i % 2) [0, 1.5, 3, 4.5].forEach((j) => k.tak(t + j * e, 0.26)); [0, 1, 2, 3, 4, 5].forEach((j) => k.shk(t + j * e, j % 3 ? 0.07 : 0.14));
+      if (i % 4 === 3) R("5' 4' 3' 1' 3' 5'").forEach((d, j) => k.metal(t + j * e, s(d), 0.3, 0.17)); if (i % 8 === 0) k.gong(t, 45, 0.26, 2.4); });
+  } };
+
+  // Kalimantan: a boat lute (sape) in the forest. Almost no drums, much air, a bird now and then.
+  T.kalimantan = { bpm: 80, beats: 56, fn: (k, b) => {
+    const s = scale(60, [0, 2, 4, 7, 9]), sape = (t, d, n, v) => { k.pluck(t, s(d), Math.max(0.9, n * 1.6), v); k.pluck(t, s(d) + 0.07, Math.max(0.8, n * 1.4), v * 0.45); };
+    const M = read(`3 - 4 5 - 4 3 - 2 - 3 - - - . . 1 - 2 3 - 4 3 2 1 - - - - - . .
+      5 - 1' 5 - 4 5 - 4 3 2 3 - - . . 4 - 3 2 - 3 1 - 5, - 1 - - - . .
+      1' - 2' 1' - 5 4 5 1' - 5 - - - . . 3 4 5 4 3 2 3 - 2 - 1 - - - . .
+      1 - - 5, - 1 2 3 1 - - - - - - .`);
+    line(M, b / 2, (t, d, n, i) => { if (i % 4 === 0 && d > 1) sape(Math.max(0, t - 0.07), d + 1, 0.05, 0.14); sape(t, d, n, 0.42); if (i >= 64) k.flute(t + 0.03, s(d) + 12, n * 0.95, 0.09); });
+    for (let i = 0; i < 56; i++) { const t = i * b; k.pluck(t, i % 4 === 2 ? 43 : 48, 1.5, 0.2); if (i % 2) k.pluck(t + b / 2, 55, 0.8, 0.1); if (i % 8 === 0) k.gong(t, 48, 0.17, 3.4); if (i % 4 === 0) k.dut(t, 0.17); if (i % 4 === 3) k.lang(t + b / 2, 0.09); if (i % 14 === 9) for (let j = 0; j < 4; j++) k.osc(t + j * 0.13, 2300 + j * 130, 0.08, 0.05, { f2: 3100, ft: 0.06 }); if (i % 14 === 13) for (let j = 0; j < 7; j++) k.osc(t + j * 0.07, 1500 - j * 60, 0.05, 0.035, { f2: 1250 }); }
+  } };
+
+  // Sulawesi: a whole orchestra of wooden bars (kolintang): rolling melody in thirds, oom-pah below, bright and quick.
+  T.sulawesi = { bpm: 144, beats: 96, fn: (k, b) => {
+    const s = scale(60, [0, 2, 4, 5, 7, 9, 11]), R = (x) => read(x, 7), roll = (t, m, n, v) => { const c = Math.max(1, Math.round(n / (b / 4))); for (let i = 0; i < c; i++) k.wood(t + i * b / 4, m, 0.16, v * (i ? 0.6 : 1)); };
+    const M = R(`5 3 5 1' 7 - 6 - 6 4 6 1' 5 - - - 4 2 4 6 5 - 3 - 2 3 4 2 5 - - - 5 3 5 1' 7 - 6 - 6 4 6 2' 1' - - - 7 6 5 4 3 - 5 - 4 3 2 7, 1 - - .
+      3' - 2' 1' 7 - 6 - 2' - 1' 7 6 - 5 - 1' - 7 6 5 - 4 - 3 5 4 3 2 - - - 3' - 2' 1' 7 - 6 - 2' - 1' 7 6 - 5 - 4 6 5 4 3 5 4 2 1 - - 5 1' - - .
+      1 3 5 3 2 4 6 4 3 5 7 5 1' - - - 6 1' 6 4 5 1' 5 3 4 6 4 2 5 - - - 1 3 5 3 2 4 6 4 3 5 7 5 1' - 2' - 3' 2' 1' 7 6 5 4 2 1' - - - 1' - . .`);
+    line(M, b / 2, (t, d, n) => { roll(t, s(d) + 12, n, 0.34); roll(t, s(d - 2) + 12, n, 0.2); });
+    const C = '0 2m 5 0 2m 0 2m 7 0 7 2m 0 7 0 7 0 0 7 2m 9m 5 7 0 7 0 7 2m 9m 5 7 0 5 0 2m 7 0 5 0 2m 7 0 2m 7 0 0 2m 7 0'.split(' ');
+    C.forEach((c, i) => { const r = parseInt(c, 10), t = i * 2 * b, ch = [0, /m/.test(c) ? 3 : 4, 7].map((x) => 60 + ((r + x) % 12)); k.bass(t, 36 + r + (r > 6 ? -12 : 0) + 12, 0.26, 0.42); k.wood(t, 48 + (r > 6 ? r - 12 : r), 0.3, 0.3); k.bass(t + b, 43 + (r > 4 ? r - 12 : r) + (r > 4 ? 5 : 0), 0.22, 0.3); [0.5, 1.5].forEach((u) => ch.forEach((m) => k.wood(t + u * b, m, 0.1, 0.15))); k.shk(t + b / 2, 0.12); k.shk(t + b * 1.5, 0.12); k.tak(t + b, 0.12); if (i % 8 === 7) [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5].forEach((u, j) => k.wood(t + u * b, s(1 + j) + 24, 0.12, 0.16)); });
+  } };
+
+  // Nusa Tenggara: a palm-leaf harp (sasando) in a gentle waltz.
+  T.nusa = { bpm: 116, beats: 72, fn: (k, b) => {
+    const C = [[0, 1], [9, 0], [5, 1], [7, 1], [0, 1], [4, 0], [5, 1], [7, 1], [5, 1], [0, 1], [2, 0], [7, 1], [9, 0], [5, 1], [7, 1], [0, 1], [9, 0], [7, 1], [4, 0], [9, 0], [5, 1], [7, 1], [0, 1], [0, 1]], harp = (t, m, d, v) => { k.bell(t, m, d, v); k.pluck(t, m, d * 0.7, v * 0.5); };
+    C.forEach(([r, M], i) => { const t = i * 3 * b, tr = [0, M ? 4 : 3, 7], n = (x) => 52 + r - (r > 6 ? 12 : 0) + 12 * Math.floor(x / 3) + tr[x % 3]; k.bass(t, 40 + r - (r > 6 ? 12 : 0), 0.7, 0.3); [0, 2, 3, 4, 5, 3].forEach((x, j) => harp(t + j * b / 2, n(x + (i % 2 && j > 3 ? 1 : 0)) + 12, 0.8, j ? 0.11 : 0.16)); [1, 2].forEach((u) => k.shk(t + u * b, 0.08)); if (i % 8 === 7) for (let j = 0; j < 9; j++) harp(t + b + j * b * 0.2, n(j + 1) + 12, 0.7, 0.09); });
+    const s = scale(64, [0, 2, 4, 5, 7, 9, 11]), M = read(`5 - 3 5 - - 6 - 5 3 - - 4 - 6 1' - 6 5 - - - - . 5 - 3 5 - 1' 7 - 5 3 - - 6 - 5 4 - 3 2 - - - - .
+      1' - 6 4 - 6 5 - 3 1 - 3 2 - 4 6 - 4 5 - - - - . 1' - 7 6 - 5 6 - 4 6 - 1' 7 - 6 5 - 4 3 - - - - .
+      6 - - 1' - 6 7 - - 2' - - 3' - 2' 7 - - 1' - - 6 - - 4 - 6 5 - 4 5 - 7 2' - - 1' - - - - - - - - . . .`, 7);
+    line(M, b / 2 * (144 / M.length), (t, d, n, i) => { harp(t, s(d) + 12, Math.max(0.9, n * 1.4), 0.32); if (i >= M.length * 2 / 3) k.flute(t, s(d) + 12, n * 0.95, 0.1); });
+  } };
+
+  // Papua and Maluku: hand drums (tifa) lead, one voice calls and the others answer, small guitars strum.
+  T.papua = { bpm: 122, beats: 72, fn: (k, b) => {
+    const s = scale(65, [0, 2, 4, 5, 7, 9, 11]), q = b / 4, vox = (t, m, n, v) => { const f = 440 * 2 ** ((m - 69) / 12); [-8, 7].forEach((det) => k.osc(t, f, 0.09, v * 0.5, { type: 'sawtooth', a: 0.05, hold: Math.max(0.02, n - 0.12), det, lp: 1050, q: 3.2, vib: 0.008 })); k.osc(t, f, 0.09, v * 0.55, { a: 0.05, hold: Math.max(0.02, n - 0.12), vib: 0.008 }); };
+    for (let i = 0; i < 18; i++) { const t = i * 4 * b, solo = i < 2 || i === 9; [...'D..kD.k.D.kkD.k.'].forEach((x, j) => { if (x === 'D') k.dut(t + j * q, solo ? 0.66 : 0.5); if (x === 'k') k.tak(t + j * q, solo ? 0.44 : 0.3); }); [...'..l..l..l..l.lll'].forEach((x, j) => { if (x === 'l') k.lang(t + j * q, solo ? 0.5 : 0.34); }); for (let j = 0; j < 8; j++) k.shk(t + j * 2 * q, j % 2 ? 0.2 : 0.1); if (i % 4 === 1) [8, 9, 10, 11, 12, 13, 14, 15].forEach((j) => k.tak(t + j * q, 0.14 + j * 0.02)); if (i === 9 || i === 1) [0, 1.5, 3].forEach((u) => vox(t + u * b, 65, 0.24, 0.24)); }
+    const C = '7 9m 7 0 0 7 0 7 0 7 2m 0 7 0 0 0 0 9m 7 0 9m 9m 7 0 7 7 0 5 0 2m 7 0'.split(' ').map((c) => [parseInt(c, 10), /m/.test(c) ? 3 : 4]), at = (t) => C[Math.max(0, Math.min(31, Math.floor((t / b - 8) / 2 + 1e-6)))]; // a chord every two beats
+    C.forEach(([r, th], i) => { const t = (8 + i * 2) * b, lo = 41 + r - (r > 6 ? 12 : 0), ch = [0, th, 7, 12].map((x) => lo + 12 + x); if (i === 14 || i === 15) return; k.bass(t, lo, 0.3, 0.42); k.bass(t + b * 1.5, lo + 7, 0.2, 0.28); [0, 0.75, 1, 1.5].forEach((u, j) => ch.forEach((m, z) => k.pluck(t + u * b + z * 0.012, m + 12, 0.14, j % 2 ? 0.07 : 0.1))); });
+    const choir = (t, m, n, v) => { const [r, th] = at(t), pcs = [r, r + th, r + 7].map((x) => (65 + x) % 12), o = [m]; for (let x = m - 3; x > m - 13 && o.length < 3; x--) if (pcs.includes(((x % 12) + 12) % 12)) o.push(x); o.forEach((x, j) => vox(t, x, n, j ? v * 0.62 : v)); }; // the answer is sung in chords
+    const call = read("5 5 6 5 3 - - . 1' 1' 7 6 5 - - . 5 5 6 5 2' - 1' - 5 6 5 3 1 - - .", 7), all = read("1' - 1' 6 5 - - . 6 6 1' 6 5 - - . 7 7 2' 7 5 - 4 - 3 5 4 2 1 - - .", 7);
+    line(call, b, (t, d, n) => { const u = Math.floor(t / b / 8) * 8; if (Math.floor(t / b / 4) % 2 === 0) vox(8 * b + t, s(d), n * 0.95, 0.3); else choir(8 * b + t, s(d), n * 0.95, 0.24); }); line(all, b, (t, d, n) => { choir(40 * b + t, s(d), n * 0.95, 0.26); k.flute(40 * b + t, s(d) + 12, n * 0.9, 0.1); });
+  } };
+}
 
 // ===== Art: every picture in the game is drawn here as code (style "C: miniature") =====
 // Each function returns SVG markup around the origin (0,0 = the ground point), y goes up as minus.
@@ -5865,10 +5952,15 @@ function stepSound(t) {
 }
 const TUNE_OF = [['スマトラ', 'sumatra'], ['バンカ', 'sumatra'], ['カリマンタン', 'kalimantan'], ['ジャワ', 'jawa'], ['バリ', 'bali'], ['スラウェシ', 'sulawesi'], ['マルク', 'papua'], ['パプア', 'papua'], ['', 'nusa']], nearC = {};
 function tuneAt(pos) { let c = pos; if (!E.CITY[pos]) { c = nearC[pos]; if (!c) { const p = wpos(pos); let d = 1e18; if (p) for (const id of E.board(S).cities) { const q = wpos(id), z = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (z < d) { d = z; c = id; } } nearC[pos] = c; } } const r = c && E.CITY[c] ? E.CITY[c].region : 'ジャワ'; return TUNE_OF.find(([k]) => r.includes(k))[1]; }
+let tuneIs = '', tuneS = 0, tuneW = 0; const TUNE_MIN = 28000;
+function tuneNote(id) { if (!SND.opt.m || SND.now.state !== 'running') return; const el = $('tuneNote'); el.textContent = '♪ ' + txt('tuneN.' + id); el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
 function tuneNow() {
-  if (typeof SND === 'undefined') return; if (!S || $('game').hidden) return SND.music('title'); if (S.phase === 'over') return SND.music('end');
+  if (typeof SND === 'undefined') return; if (!S || $('game').hidden) tuneIs = ''; if (!S || $('game').hidden) return SND.music('title'); if (S.phase === 'over') return SND.music('end');
   const t = S.tuyul, mine = t.holder === S.cur, last = S.year === S.years && S.month >= 1 && S.month <= 3; // the last three months run a little faster
-  SND.music(mine && t.level === 2 ? 'king' : mine && t.level > 2 ? 'tuyul' : tuneAt(S.players[S.cur].pos), last ? 1.07 : 1);
+  const now = performance.now(), id = mine && t.level === 2 ? 'king' : mine && t.level > 2 ? 'tuyul' : tuneAt(S.players[S.cur].pos), reg = (x) => TUNE_OF.some(([, q]) => q === x); let go = id; clearTimeout(tuneW);
+  if (reg(id) && reg(tuneIs) && id !== tuneIs && now - tuneS < TUNE_MIN) { go = tuneIs; tuneW = setTimeout(tuneNow, TUNE_MIN - (now - tuneS) + 50); } // a regional tune is played for a while before the next one
+  if (go !== tuneIs) { tuneIs = go; tuneS = now; if (reg(go)) tuneNote(go); }
+  SND.music(go, last ? 1.05 : 1);
 }
 // ---- on / off, in the menu and on the first page ----
 const sndBtns = () => `<button type="button" data-snd="s" aria-pressed="${!!SND.opt.s}">🔔 ${tx('sndS')} <small>${tx(SND.opt.s ? 'sndOn' : 'sndOff')}</small></button><button type="button" data-snd="m" aria-pressed="${!!SND.opt.m}">🎵 ${tx('sndM')} <small>${tx(SND.opt.m ? 'sndOn' : 'sndOff')}</small></button>`;

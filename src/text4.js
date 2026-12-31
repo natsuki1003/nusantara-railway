@@ -19,3 +19,5 @@ Object.assign(TX.id, {
   roomQ: (c) => 'Buat room baru?', roomW: (c) => `Tombol kembali ke room ${c} akan hilang. Ingat kodenya "${c}" kalau mau masuk lagi.`, roomY: 'Buat baru', backRoom: (c) => `🌐 Kembali ke room ${c}`, backSub: 'Lanjutan online',
   watchT: (n) => `Giliran ${n}`, mineB: 'Kartu & properti saya', secret: 'Isinya rahasia', looks: (w) => `Melihat ${w}`,
 });
+TX.ja.tuneN = { jawa: 'ジャワの曲', bali: 'バリの曲', sumatra: 'スマトラの曲', kalimantan: 'カリマンタンの曲', sulawesi: 'スラウェシの曲', nusa: '東の島々の曲', papua: 'マルク・パプアの曲' };
+TX.id.tuneN = { jawa: 'Lagu Jawa', bali: 'Lagu Bali', sumatra: 'Lagu Sumatra', kalimantan: 'Lagu Kalimantan', sulawesi: 'Lagu Sulawesi', nusa: 'Lagu Nusa Tenggara', papua: 'Lagu Maluku & Papua' };

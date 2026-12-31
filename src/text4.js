@@ -21,3 +21,4 @@ Object.assign(TX.id, {
 });
 TX.ja.tuneN = { jawa: 'ジャワの曲', bali: 'バリの曲', sumatra: 'スマトラの曲', kalimantan: 'カリマンタンの曲', sulawesi: 'スラウェシの曲', nusa: '東の島々の曲', papua: 'マルク・パプアの曲' };
 TX.id.tuneN = { jawa: 'Lagu Jawa', bali: 'Lagu Bali', sumatra: 'Lagu Sumatra', kalimantan: 'Lagu Kalimantan', sulawesi: 'Lagu Sulawesi', nusa: 'Lagu Nusa Tenggara', papua: 'Lagu Maluku & Papua' };
+TX.ja.tooOld = 'この部屋は前の版で作ったので、続きを遊べません。新しい部屋を作ってね'; TX.id.tooOld = 'Room ini dibuat di versi lama, jadi tidak bisa dilanjutkan. Buat room baru ya';

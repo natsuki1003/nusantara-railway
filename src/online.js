@@ -205,7 +205,8 @@ async function joinRoom(codeIn, rejoin) {
     const net = await getNet();
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
-    if (![GAME_V, 11].includes(meta.v)) return setOErr(tx('oldVer')); // rooms of version 11 go on with the rules they began with
+    if (meta.v < 11 || !meta.v) { const b = store.get('online'); if (b && b.code === code) store.set('online', null); renderSetup(); return setOErr(tx('tooOld')); }
+    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);

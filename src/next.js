@@ -28,9 +28,10 @@ function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
   save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; $('modal').classList.remove('mir'); } // whoever acted has closed the sheet we were watching
+  const fe = !(ON && (ON.replaying || ON.late > 2)) && !reduced() && cam ? S.news.find((e) => e.p && e.p.fly && e.p.fly.length) : null; if (fe) holdTokens(fe.p.fly); // they stay where they were until the flight begins
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0; if (cut) { SND.play('whoosh'); SND.play('card', { at: 0.16, v: 0.7 }); } const land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
-  if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
+  if (a.type === 'BUY' || a.type === 'UPGRADE') { if (a.type === 'BUY') buyFx(a.prop, pc); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
   if (a.type === 'BUY_CARD' || a.type === 'SELL_CARD') cardFx(a.card, pc, a.type === 'SELL_CARD', S.players[pc].cards.length);
   if (['MOVE', 'STOP'].includes(a.type) && S.last) burst(land, { plus: 'coin', minus: 'red', card: 'star', prize: 'star' }[S.last.kind] || '', { plus: 16, minus: 12, card: 10, prize: 14 }[S.last.kind] || 0);
   if (['MOVE', 'STOP'].includes(a.type) && S.last && ['plus', 'minus'].includes(S.last.kind) && S.players[pc].cash !== old.players[pc].cash) { const d = S.players[pc].cash - old.players[pc].cash; cashFx(pc, d > 0 ? 'plus' : 'minus', d); }
@@ -44,6 +45,7 @@ function applyLocal(a) {
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
   if (mineOpen && (newsQ.length || S.cur !== pc)) closeMine(); // something happens, or it is my turn: my own sheet makes room
   const air = (a.type === 'FLY' || (a.type === 'HELI' && a.to)) && !(ON && (ON.replaying || ON.late > 2)) ? flight(pc, S.players[pc].pos) : 0; // the helicopter flies over the map with the camera
+  if (fe) { busy = fxHold = true; $('act').style.visibility = 'hidden'; render(); const end = () => { fxHold = false; busy = false; $('act').style.visibility = ''; render(); showNews(); }; setTimeout(() => throwOff(fe.p.fly, fe.k, end), cut || 200); return; }
   if (air) { busy = true; const end = () => { if (flying()) return setTimeout(end, 60); busy = false; render(); if (cut && newsQ.length) setTimeout(showNews, cut); else showNews(); }; setTimeout(end, 200); render(); return; }
   render();
   if (S.cur !== pc || a.type === 'STEP' || a.type === 'UNDO' || a.type === 'RESTART' || a.type === 'FLY' || a.type === 'HELI' || S.phase === 'landed' || S.phase === 'done') follow(S.players[S.cur].pos, a.type === 'STEP');
@@ -78,7 +80,7 @@ function onTap(x, y) {
   if (!S) return; if (myMove() && canMode) { let best = null, bd = 27; for (const k in S.options) { const p = wpos(k), q = toScreen(p[0], p[1]), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = k; } } if (best) return choosePick(best); }
   const id = nodeAt(x, y); if (!id) return;
   if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
-  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id); else if (!TUT && ['heli', 'airport', 'event', 'prize'].includes(E.sqType(S, id))) openView('sq:' + id);
+  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id); else if (!TUT && (E.isRedX(S, id) || ['heli', 'airport', 'event', 'prize'].includes(E.sqType(S, id)))) openView('sq:' + id);
 }
 document.addEventListener('keydown', (e) => {
   if (!S || $('game').hidden || !$('setup').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = e.key;
@@ -100,7 +102,7 @@ const cityHead = (id, sub) => { const g = E.MEET_AT[id], K = g !== undefined && 
 const cityFeat = (id) => { const s = STATION[id]; return esc(lang === 'id' ? FEAT_ID[id] : s.feat); };
 function propRow(id, btn) { const pr = E.PROP[id], o = E.owner(S, id), mono = E.isMonopoly(S, pr.city), lv = E.level(S, id), m = E.propMult(S, pr) / (mono ? 2 : 1) / (1 + 1.5 * lv), p = S.players[S.cur], pay = E.buyPrice(S, id), here = S.phase === 'landed' && S.players[S.cur].pos === pr.city && btn !== undefined;
   const up = here && S.adult && o === S.cur && lv < E.UP_MAX && !((S.last && S.last.up) || []).includes(id) ? `<button data-up="${id}" ${p.cash < pr.price ? 'disabled' : ''}>${tx('up')}<small>${money(pr.price)}</small></button>` : '';
-  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic pic">${propIcon(id)}</span><b>${both(pr.ja, pr.idn)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
+  return `<div class="item ${o >= 0 ? 'own' : ''}" style="${o >= 0 ? `--c:${pcol(o)}` : ''}"><span class="ic pic">${propPic(id, lv)}</span><b>${both(pr.ja, pr.idn)}${farmTag(id)}${lv ? ` <span style="color:var(--gold2)">${'★'.repeat(lv)}</span>` : ''}</b><span class="sub">${here && pay !== pr.price && o < 0 ? `<s>${money(pr.price)}</s> <b style="color:var(--red)">${money(pay)}</b>` : money(E.propValue(S, id))} ・ ${tx('yield', [pr.rate * (1 + 1.5 * lv)])}${m !== 1 ? ` ・ <b style="color:var(--red)">${tx('boost', [m])}</b>` : ''}${here && o < 0 && pr.farm ? `<br><span class="fsafe">${tx('farmSafe')}</span>` : ''}</span>${up || (o >= 0 ? `<span class="end" style="color:${pcol(o)}">${esc(nameOf(o))}</span>` : btn || '<span class="end sub">—</span>')}</div>`; }
 let hitSeq = '';
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
@@ -111,14 +113,15 @@ function renderAct() {
     el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
-  const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
+  const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN', 'sell'].includes(S.phase);
   $('game').classList.toggle('watching', watching());
-  const wbar = (sub) => `<div class="panel say wbar"><span class="wt"><b>👀 ${tx('watchT', [p.name])}</b><small>${sub || net.replace('<br>', ' ')}</small></span><button id="bMine">${I.card}${tx('mineB')}</button></div>`, bar = watching() ? wbar('') : '', barOn = () => { if ($('bMine')) $('bMine').onclick = openMine; };
+  const wbar = (sub) => `<div class="panel say wbar"><span class="wt"><b>👀 ${tx('watchT', [p.name])}</b><small>${sub || net.replace('<br>', ' ')}</small></span><button id="bMine">${I.card}${tx('mineB')}</button></div>`, bar = watching() ? (S.phase === 'sell' ? wbar('').replace(tx('watchT', [p.name]), tx('watchT', [nameOf(E.actor(S))])) : wbar('')) : '', barOn = () => { if ($('bMine')) $('bMine').onclick = openMine; };
   if (!mine && !watch) { // someone else is moving: their map and steps are shown live
     const what = S.phase === 'choose' && S.walk ? `${tx('left')} <b style="font-size:20px;color:var(--red)">${S.walk.left}</b> ${tx('sqs')}` : net;
     el.className = ''; el.innerHTML = watching() ? wbar(S.phase === 'choose' && pickTo && S.options[pickTo] ? tx('looks', [stripTags(posName(pickTo))]) : what) : say(tx('waitTurn', [p.name]), what); barOn(); return;
   }
   el.className = watch ? 'mirror' : '';
+  if (S.phase === 'sell') { renderSell(el, mine); if (watch) { el.insertAdjacentHTML('afterbegin', bar); barOn(); } else if (lock) el.querySelectorAll('button').forEach((b) => { b.disabled = true; }); return; }
   if (S.phase === 'skipped') {
     const ny = S.log.length && S.log[S.log.length - 1].k === 'skipNyepi';
     el.innerHTML = say(`${ny ? '🕯️' : '🚗'} ${tx('skipped', [ny ? 'nyepi' : 'macet'], true)}`, net) + `<button class="main" id="bPass">${tx('next')}</button>`; $('bPass').onclick = () => act({ type: 'PASS' });
@@ -135,7 +138,7 @@ function renderAct() {
     el.innerHTML = `<div class="panel sheet"><div style="display:flex;gap:10px;align-items:center;font-weight:800">${cIcon(S.pending)}<span>${tx('targetTitle', [cardName(S.pending)])}</span></div><div class="opts">` + S.players.map((q, i) => i === S.cur ? '' : `<button data-pl="${i}" ${E.targetOk(S, S.pending, i) ? '' : 'disabled'}><span style="width:14px;height:14px;border-radius:50%;background:${pcol(i)}"></span><b>${esc(q.name)}</b><span class="r">${esc(posName(q.pos))}<br>${money(q.cash)}</span></button>`).join('') + `</div><button id="bCancel">${tx('cancel')}</button></div>`;
     on('[data-pl]', (d) => act({ type: 'TARGET', pl: +d.pl }));
   } else if (S.phase === 'start') {
-    el.innerHTML = (p.cash < 0 ? `<div class="panel dtip">${tx('debtTip')}</div>` : '') + say(tx('wait', [p.name]), net) +
+    el.innerHTML = (p.cash < 0 ? `<div class="panel dtip">${tx('debtTip')}</div>` : '') + (p.slow ? `<div class="panel dtip snl">🐌 ${tx('slowNow', [p.slow])}</div>` : '') + say(tx('wait', [p.name]), net) +
       `<div class="cmd"><button id="bCards">${I.card}${t2('cCard')}<span class="badge">${p.cards.length}</span></button><button class="main" id="bRoll">${I.die(5)}${t2('cDice')}</button><button id="bMore">${I.more}${t2('cMore')}</button></div>`;
     $('bRoll').onclick = () => act({ type: 'ROLL' }); $('bCards').onclick = () => openCards();
   } else if (S.phase === 'choose') {
@@ -146,13 +149,13 @@ function renderAct() {
       $('bStop').onclick = () => act({ type: 'STOP' });
     } else if (canMode && pickTo && S.options[pickTo]) { // tapped a square: say what it is, then go or not
       const c = B.nodes[pickTo].type === 'city', ty = E.sqType(S, pickTo), d = E.distances(B, S.dest)[pickTo];
-      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')} +${money(S.destBonus)}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div>${c || ['heli', 'airport', 'event', 'prize', 'shop'].includes(ty) ? `<button id="bInfo">${tx(c ? 'infoSt' : 'infoSq')}</button>` : ''}</div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
+      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')} +${money(S.destBonus)}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div>${c || E.isRedX(S, pickTo) || ['heli', 'airport', 'event', 'prize', 'shop'].includes(ty) ? `<button id="bInfo">${tx(c ? 'infoSt' : 'infoSq')}</button>` : ''}</div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
       $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); fitOptions(); renderAct(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo); if ($('bInfo')) $('bInfo').onclick = () => openView((c ? 'st:' : ty === 'shop' ? 'sh:' : 'sq:') + pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
       const hit = !!S.options[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
-      el.innerHTML = (hit ? `<button id="bGoal" class="goalb"><i>⭐</i><span>${tx('goGoal')}</span><b>${tx('goW')} ▶</b></button>` : '') + (canMode && farApart() ? `<div class="farl" role="group" aria-label="${esc(txt('destsL'))}">${Object.keys(S.options).filter((k) => k !== S.dest).map((k) => { const q = wpos(k), o = wpos(p.pos); return [Math.hypot(q[0] - o[0], q[1] - o[1]), k]; }).sort((a, b) => b[0] - a[0]).map(([, k]) => `<button data-far="${k}">${B.nodes[k].type === 'city' ? pic(Art.station(k), '-60 -98 120 122', 34) : sqPic(E.sqType(S, k))}<b>${esc(stripTags(posName(k)))}</b></button>`).join('')}</div>` : hit ? '' : say(canMode ? tx('canQ') : tx('walkQ'), net)) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
-      on('[data-far]', (d) => choosePick(d.far)); if ($('bGoal')) $('bGoal').onclick = () => { canMode = true; choosePick(S.dest); };
+      el.innerHTML = (hit ? `<button id="bGoal" class="goalb"><i>⭐</i><span>${tx('goGoal')}</span><b>${tx('goW')} ▶</b></button>` : '') + (hit ? '' : say(canMode ? tx('canQ') : tx('walkQ'), net)) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      if ($('bGoal')) $('bGoal').onclick = () => { canMode = true; choosePick(S.dest); };
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
@@ -193,8 +196,8 @@ function shopSheet(id) { // a card shop seen from far away: only looking
   return `<div class="sheet" style="padding:0;max-height:none">${shopFront(`${esc(posName(id))} ・ ${tx('farL')} ${d} ${tx('sqs')}`)}<p class="sub" style="margin:8px 2px">${tx('shopLook')}</p><div class="list">${E.shopCards(S, id).map((k) => { const n = p.cards.filter((c) => c === k).length; return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><span class="end"><b>${money(E.cardPrice(S, k))}</b></span></div>`; }).join('')}</div></div>${okBtn()}`;
 }
 function squareSheet(id) { // what a special square does
-  const ty = E.sqType(S, id), d = E.distances(E.board(S), S.dest)[id];
-  return `<div class="hd sqs">${ty === 'heli' ? pic(Art.heli(pcol(S.cur)), '-46 -40 96 66', 92) : sqBig(ty)}<div><h2 style="margin:0">${esc(txt('sq.' + ty))}</h2><div class="sub">${esc(stripTags(posName(id)))}<br>${tx('dest')} ⭐ ${tx('farL')} ${d} ${tx('sqs')}</div></div></div><p style="margin:12px 2px 4px;font-weight:700;line-height:1.7">${tx('sqInfo.' + ty)}</p>${okBtn()}`;
+  const red = E.isRedX(S, id), ty = red ? 'redx' : E.sqType(S, id), d = E.distances(E.board(S), S.dest)[id];
+  return `<div class="hd sqs">${ty === 'heli' ? pic(Art.heli(pcol(S.cur)), '-46 -40 96 66', 92) : sqBig(ty)}<div><h2 style="margin:0">${esc(txt(red ? 'redT' : 'sq.' + ty))}</h2><div class="sub">${esc(stripTags(posName(id)))}<br>${tx('dest')} ⭐ ${tx('farL')} ${d} ${tx('sqs')}</div></div></div><p style="margin:12px 2px 4px;font-weight:700;line-height:1.7">${red ? tx('redInfo', [nameOf(S.cur), E.redLeft(S, id)]) : tx('sqInfo.' + ty)}</p>${okBtn()}`;
 }
 function askSheet(x) { // "buy this card?" — nothing happens before the yes
   const sell = x[0] === 's', k = x.slice(1), p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
@@ -205,7 +208,6 @@ function askCard(k, sell) {
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
 function fitOptions() { fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
-const farApart = () => { const c = camTo ? camTo.to : cam; return !!c && c.z < 0.2; };
 
 // ---------- top panel ----------
 const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
@@ -216,7 +218,7 @@ function renderSide() {
   const left = E.distances(E.board(S), S.dest)[S.players[S.cur].pos];
   $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ ${money(S.destBonus)}</div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
   $('players').style.gridTemplateColumns = `repeat(${n},1fr)`;
-  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? '🐌' : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
+  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? `🐌<b class="sn">${p.slow}</b>` : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
   $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
@@ -250,7 +252,7 @@ function renderSetup() {
   if ($('setup') && !$('setup').hidden) { drawSnd(); tuneNow(); }
   if ($('titleArt').dataset.l !== lang) { $('titleArt').dataset.l = lang; $('titleArt').innerHTML = titleScene(); }
   $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice');  $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); 
-  document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
+  document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lTuyul').forEach((x) => (x.innerHTML = tx('tuyulL'))); document.querySelectorAll('.tuyulD').forEach((x) => (x.innerHTML = tx('tuyulD'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
   box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="prow"><button class="lookbtn" data-look="${i}" style="--c:${COLS[looks[i].c]}" aria-label="${esc(txt('vehicle'))}">${vehPic(looks[i].v, COLS[looks[i].c])}</button><input id="name${i}" maxlength="10" value="${esc(old[i] || (lang === 'id' ? 'Pemain ' : 'プレイヤー') + (i + 1))}"></div>`).join('');
   box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
@@ -262,7 +264,7 @@ $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListe
 function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
 function startNew() { newOpen = false;
-  S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
+  S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', tuyul: $('nTuyul').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();
 }
 function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
@@ -290,6 +292,7 @@ function onUi(u) { // from the acting player
   if (!S || $('game').hidden) return;
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
   if (canAct() || (u.q || 0) < S.seq - 2) return;
+  if (u.k === 'sell') { if (S.phase === 'sell') { sellPick = new Set((u.ids || []).filter((id) => E.PROP[id])); renderAct(); } return; }
   if (u.k === 'cam') return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
   if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } renderAct(); return redraw(); }
   if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); renderAct(); return redraw(); }
@@ -314,8 +317,9 @@ function talk(e, picHtml, a, b, sub) {
 function gate(e) { nowId = e.id || 0; clearTimeout(helpT); if (ctrlMe()) return; if (nowId <= (ON.adv || 0) || ON.late) { e.auto = true; if (!talkLock) autoClose(ON.late > 3 ? 500 : 1400); } else helpT = setTimeout(() => { if (nowId === e.id && ON) { ON.free = e.id; const n = document.querySelector('#modal .nx'); if (n) n.innerHTML = `${tx('nextT')} ▼`; } }, 15000); }
 function talkNext() { if (talkLock || performance.now() - talkAt < 260) return; if (!ctrlMe() && !(ON.free && ON.free === nowId)) return; closeModal(); }
 function showNews() {
-  if (!$('modal').hidden || !S) return;
+  if (!$('modal').hidden || !S || fxHold) return;
   if (!newsQ.length) { setTimeout(planEnd, 0); if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
+  if (newsQ[0].k === 'mRed' && newsQ[0].p.sq && !newsQ[0].ran && !reduced() && !(ON && ON.late > 2)) { newsQ[0].ran = 1; fxHold = true; $('act').style.visibility = 'hidden'; startRedRun(newsQ[0].p.from, newsQ[0].p.sq, () => { fxHold = false; $('act').style.visibility = ''; redraw(); showNews(); }); return; }
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
   if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }
@@ -358,7 +362,7 @@ function logLine(e) { const f = (l) => { const fn = TX[l].log[e.k] || TX[l].news
 function openCards(mir) {
   if (ON && !mir) { myView = 'cards'; uiSend({ k: 'view', v: 'cards' }); }
   const p = S.players[S.cur], ok = !mir && canAct() && S.phase === 'start' && !S.cardUsed;
-  openModal(`<h2>${tx('myCards')} <span class="sub">${p.cards.length}/${E.HAND_MAX}</span></h2><p class="sub" style="margin:0 0 8px">${S.cardUsed ? tx('used') : tx('cardRule')}</p><div class="list">` + (p.cards.length ? p.cards.map((k) => cardItem(k, E.CARDS[k].kind === 'passive' ? `<span class="end sub">${tx('passive')}</span>` : `<button data-card="${k}" ${ok && E.cardOk(S, k) ? '' : 'disabled'}>${t2('use')}</button>`)).join('') : `<span class="sub">${tx('noCards')}</span>`) + `</div>${okBtn()}`, 'bottom');
+  openModal(`<h2>${tx('myCards')} <span class="sub">${p.cards.length}/${E.HAND_MAX}</span></h2><p class="sub" style="margin:0 0 8px">${S.cardUsed ? tx('used') : tx('cardRule')}</p><div class="list">` + (p.cards.length ? p.cards.map((k) => cardItem(k, E.CARDS[k].kind === 'passive' ? `<span class="end sub">${tx('passive')}</span>` : `<button data-card="${k}" ${ok && E.cardOk(S, k) ? '' : 'disabled'}>${E.slowBlocks(S, S.cur, k) ? `<small class="slowno">🐌 ${tx('slowNo')}</small>` : t2('use')}</button>`)).join('') : `<span class="sub">${tx('noCards')}</span>`) + `</div>${okBtn()}`, 'bottom');
   $('modalBody').querySelectorAll('[data-card]').forEach((b) => (b.onclick = () => { $('modal').hidden = true; if (myView) { myView = null; uiSend({ k: 'view', v: null }); } act({ type: 'USE_CARD', card: b.dataset.card }); }));
 }
 function stationSheet(id) {
@@ -371,7 +375,7 @@ function playerSheet(i, full) { // cards are only shown to their owner, and to t
   return `<div class="hd" style="margin-bottom:8px">${vehPic(p.v, pcol(i))}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="sub">📍 ${esc(posName(p.pos))}</div></div></div><div class="names" style="margin-bottom:8px"><div class="item" style="display:block"><span class="sub">${lang === 'id' ? 'Uang' : '持ち金'}</span><br><b>${money(p.cash)}</b></div><div class="item" style="display:block"><span class="sub">${tx('assets')}</span><br><b>${money(E.assets(S, i))}</b></div></div>` +
     `<div class="sec">${tx('cards', [p.cards.length])}</div>${full && p.cards.length ? `<div class="list">${p.cards.map((k) => cardItem(k, '')).join('')}</div>` : `<div class="row" style="margin:4px 0">${see ? p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—' : p.cards.map(() => '<i class="cback"></i>').join('') + (p.cards.length ? `<span class="sub">${tx('secret')}</span>` : '—')}</div>`}<div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
 }
-function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', 'tuyul'].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.cardPrice(S, k))}</span>`)).join('') + '</div>').join('') + okBtn(); }
+function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', ...(S.noTuyul ? [] : ['tuyul'])].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.cardPrice(S, k))}</span>`)).join('') + '</div>').join('') + okBtn(); }
 const noIc = (t) => esc(t.replace(/^[^\p{L}\p{N}]+/u, '')); // a title without its leading symbol
 function regionGrid(r) { return `<div class="names pg">${E.board(S).cities.filter((c) => STATION[c].region === r).map((c) => { const o = E.PROPS[c].map((_, i) => E.owner(S, c + ':' + i)); return `<button data-st="${c}" class="pgb ${c === S.dest ? 'd' : ''}">${pic(Art.station(c), '-60 -98 120 122', 58)}<span>${esc(cityName(c))}<i class="dots">${o.map((x) => `<i style="background:${x >= 0 ? pcol(x) : '#c9d6d0'}"></i>`).join('')}</i></span></button>`; }).join('')}</div>`; }
 function propCatalog() { // regions open one at a time; pictures are drawn when a region is opened
@@ -385,7 +389,7 @@ const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a"
 const shopFront = (sub) => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${SOFT.folk(E.PEOPLE[16].lk, 1, 50, 42, 3, '', '', 'hai')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${sub || money(S.players[S.cur].cash)}</div></div></div>`;
 const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>${sqMark(k)}`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
-function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
+function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => S && S.noTuyul && i === 3 ? '' : `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
   const p = S.players[S.cur], mb = (id, art, box, t, sm = '') => `<button id="${id}">${pimg(art, box, 46, Math.round(46 * box[3] / box[2]), 'display:block', 'mpi')}<span>${noIc(t)}${sm ? `<small>${sm}</small>` : ''}</span></button>`, pb = [-34, -44, 68, 58];
   openModal(`<h2>${tx('cMore')}</h2><div class="menu">${mb('mInfo', Art.vehicle(p.v, pcol(S.cur)), [-46, -52, 92, 70], txt('myInfo')) + mb('mProps', Art.goods.warung(), pb, txt('catProps')) + mb('mCards', Art.prop.cards3(), pb, txt('catCards')) + mb('mBook', Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 92], txt('bookT'), tx('bookN', [S.met[S.cur].filter((g) => E.RARE[g]).length, Object.keys(E.RARE).length])) + mb('mHist', Art.prop.scroll(), pb, txt('hist')) + mb('mRules', Art.goods.books(), pb, txt('rules')) + mb('mNew', Art.train(COLS[0]), [-40, -40, 80, 58], ON ? txt('leave') : txt('newGame')) + (ON || TUT ? '' : mb('mTut', Art.prop.medal(), [-34, -46, 68, 62], txt('tutMenu')))}</div><div class="seg sndrow" style="margin-top:12px">${sndBtns()}</div><div class="seg" id="mLang" style="margin-top:8px"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div><div class="tests" id="tests" style="margin-top:8px"></div><button id="mTest" style="width:100%;margin-top:4px;min-height:36px;font-size:12.5px">${tx('test')}</button>${okBtn()}`, 'bottom');

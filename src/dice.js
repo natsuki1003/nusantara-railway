@@ -1,5 +1,5 @@
 // ===== Solid dice: one rounded block per die, computed for every pixel, so it has no seams =====
-// Thrown from the player's side, it lands, hops, and rolls over its edges until it lies flat. Falls back to a drawn die without WebGL.
+// It whirls in the air at full speed round three axes at once, so all six sides flash by, and then stops dead. Falls back to a drawn die without WebGL.
 const DICE3 = (() => {
   let cv = null, gl = null, pr = null, U = {}, bad = false;
   const VS = 'attribute vec2 a;uniform vec4 q;varying vec2 v;void main(){v=q.xy+a*q.zw;gl_Position=vec4(v,0.,1.);}';
@@ -39,19 +39,19 @@ void main(){vec3 tgt=rt*v.x*half_.x+up*v.y*half_.y,rd=normalize(tgt-eye);
   const rot = ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]; };
   const Q = Math.PI / 2, UP = { 1: rot([1, 0, 0], 0), 6: rot([1, 0, 0], Q * 2), 2: rot([0, 0, 1], Q), 5: rot([0, 0, 1], -Q), 3: rot([1, 0, 0], -Q), 4: rot([1, 0, 0], Q) };
   const sup = (M) => (Math.abs(M[1][0]) + Math.abs(M[1][1]) + Math.abs(M[1][2])) * 0.74 + 0.26;
-  const AIR = 0.36, HOP = 0.24, RL = [0.12, 0.15, 0.24], LEN = AIR + HOP + RL.reduce((a, b) => a + b);
-  function pose(D, t) { // where the block is, t seconds after the throw
-    let s = 0, ang = 0, y = -1, tw = 0, T = t; const R1 = 2 * RL.length, H1 = 2.7, F1 = 8.5;
-    if (T < AIR) { const k = T / AIR; s = -(R1 + H1 + F1 * (1 - k)); ang = -Q * (RL.length + 2 + 5 * (1 - k)); y = 1 + 7 * (1 - k) * (0.35 + k) * 0.9; tw = (1 - k) * D.tw; }
-    else if ((T -= AIR) < HOP) { const k = T / HOP; s = -(R1 + H1 * (1 - k)); ang = -Q * (RL.length + 2 * (1 - k)); y = 1.02 + 4 * k * (1 - k) * 1.35; }
-    else { T -= HOP; let i = 0; while (i < RL.length && T >= RL[i]) T -= RL[i++]; if (i >= RL.length) { const w = Math.exp(-T * 16) * Math.sin(T * 60) * 0.05; ang = Math.max(0, w) * -1; s = 0; } else { const last = i === RL.length - 1, k = T / RL[i], a = Q * (last ? 0.5 * Math.pow(k * 2, k < 0.5 ? 0.8 : 1) * (k < 0.5 ? 1 : 0) + (k < 0.5 ? 0 : 0.5 + 0.5 * Math.pow((k - 0.5) * 2, 1.7)) : k); s = -2 * (RL.length - i) + (1 - Math.cos(a) + Math.sin(a)); ang = -Q * (RL.length - i) + a; } }
-    let M = mul(rot([0, 1, 0], D.yaw), UP[D.n]); const d = [-Math.sin(D.yaw), 0, -Math.cos(D.yaw)], w = [d[2], 0, -d[0]]; M = mul(rot(w, ang), M); if (tw) M = mul(rot([d[0] * 0.8, 0.6, d[2] * 0.8], tw), M);
-    const h = sup(M); return { M, p: [D.x + d[0] * s, Math.max(y, h), D.z + d[2] * s] };
+  const SPIN = 0.96, DROP = 0.085; // the last die may spin a little longer (d.len)
+  function pose(D, t) { // where the block is, t seconds after the throw: full speed until the very end, no slow last turn that gives the number away
+    const T = D.len - t, fin = mul(rot([0, 1, 0], D.yaw), UP[D.n]); if (T <= 0) { const w = Math.exp(t * -22 + D.len * 22); return { M: fin, p: [D.x, 1 - w * 0.06, D.z] }; }
+    let M = fin; D.ax.forEach(([ax, w, f, a]) => { M = mul(rot(ax, w * T + a * (Math.sin(f * T))), M); });
+    const inn = Math.min(1, t / 0.2), k = Math.min(1, T / DROP), y = 1 + (2.1 + Math.sin(t * 9 + D.yaw * 9) * 0.35) * (k < 1 ? k * k : 1) + (1 - inn) * (1 - inn) * 7;
+    return { M, p: [D.x + Math.sin(t * 7 + D.yaw * 20) * 0.22 * k, Math.max(y, sup(M) * (k < 1 ? k : 1) + (k < 1 ? 1 - k : 0)), D.z + Math.cos(t * 6 + D.yaw * 11) * 0.18 * k + (1 - inn) * 5] };
   }
   const EL = 1.0, DIST = 30, eye = [0, Math.sin(EL) * DIST, Math.cos(EL) * DIST], upv = [0, Math.cos(EL), -Math.sin(EL)];
+  const axes = () => { const r = () => (Math.random() < 0.5 ? -1 : 1), q = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); }, m = Math.random; // three slanted axes, different speeds, each swinging to and fro as well
+    return [[q([1, 0.3 * r(), 0.4 * r() * m()]), r() * (15 + m() * 6), 11 + m() * 5, 0.9], [q([0.3 * r(), 1, 0.3 * r() * m()]), r() * (8 + m() * 6), 8 + m() * 6, 1.1], [q([0.2 * r(), 0.3 * r(), 1]), r() * (12 + m() * 7), 13 + m() * 5, 0.7]]; };
   function layout(vals) { // up to three in a row
     const rows = []; for (let i = 0; i < vals.length;) { const left = vals.length - i, k = left === 4 ? 2 : Math.min(3, left); rows.push(vals.slice(i, i + k)); i += k; }
-    const D = []; rows.forEach((r, j) => r.forEach((n, i) => D.push({ n, x: (i - (r.length - 1) / 2) * 3.15 + (Math.random() - 0.5) * 0.3, z: (j - (rows.length - 1) / 2) * 3.4 + (Math.random() - 0.5) * 0.4, yaw: (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.3), tw: (Math.random() - 0.5) * 5, at: D.length * 0.06 })));
+    const D = []; rows.forEach((r, j) => r.forEach((n, i) => D.push({ n, x: (i - (r.length - 1) / 2) * 3.15 + (Math.random() - 0.5) * 0.3, z: (j - (rows.length - 1) / 2) * 3.4 + (Math.random() - 0.5) * 0.4, yaw: (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.3), len: SPIN + D.length * Math.min(0.17, 0.7 / Math.max(1, vals.length - 1)), ax: axes(), at: 0 })));
     return { D, wide: Math.max(...rows.map((r) => r.length)), rows: rows.length };
   }
   function draw(W, H, u, D, t, glow) {
@@ -64,8 +64,8 @@ void main(){vec3 tgt=rt*v.x*half_.x+up*v.y*half_.y,rd=normalize(tgt-eye);
   // roll in the element `el`; returns the time until the dice lie still (ms), or 0 when it cannot draw
   function roll(el, vals) {
     if (!init()) return 0; const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, k = Math.min(2, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; cv.style.width = W + 'px'; cv.style.height = H + 'px'; el.prepend(cv);
-    const { D, wide, rows } = layout(vals), u = Math.min(46, W / (wide * 3.15 + 1.2), H * 0.5 / (rows * 3.4)), end = LEN + (vals.length - 1) * 0.06, t0 = performance.now();
-    SND.play('shake', { v: 0.6 }); D.forEach((d) => { let at = AIR + d.at, v = 1; SND.play('knock', { at, v, gap: 25 }); at += HOP; SND.play('knock', { at, v: 0.75, r: 1.08, gap: 25 }); RL.forEach((x, i) => { at += x; SND.play('knock', { at, v: Math.max(0.18, 0.55 - i * 0.12), r: 1.16 + i * 0.05, gap: 25 }); }); });
+    const { D, wide, rows } = layout(vals), u = Math.min(46, W / (wide * 3.15 + 1.2), H * 0.5 / (rows * 3.4)), end = Math.max(...D.map((d) => d.len)) + 0.05, t0 = performance.now();
+    SND.play('shake', { v: 0.7 }); for (let i = 0; i < 9; i++) SND.play('tick', { at: 0.08 + i * 0.095, v: 0.35, r: 0.9 + (i % 3) * 0.14, gap: 20 }); D.forEach((d, i) => SND.play('knock', { at: d.len, v: 1, r: 0.94 + i * 0.05, gap: 20 }));
     const f = () => { if (!cv.isConnected || el.hidden) return; const t = (performance.now() - t0) / 1000, g = t > end ? Math.min(1, (t - end) * 7) * (0.75 + 0.25 * Math.sin((t - end) * 12)) : 0; draw(W, H, u, D, t, g); if (t < end + 1.6) requestAnimationFrame(f); }; f(); return end * 1000;
   }
   function still(vals, W, H, k = 2, t = 9) { if (!init()) return null; cv.width = W * k; cv.height = H * k; const { D, wide, rows } = layout(vals); D.forEach((d) => { d.at = 0; }); draw(W, H, Math.min(W / (wide * 3.15 + 0.2), H / (rows * 3.6)), D, t, 0); return cv.toDataURL(); }

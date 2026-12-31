@@ -142,7 +142,7 @@ function startG() { const v = [...ptr.values()]; g0 = cam && v.length ? { cam: {
 cv.addEventListener('pointermove', (e) => { if (!ptr.has(e.pointerId) || !g0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const v = [...ptr.values()];
   if (v.length >= 2 && g0.b) { const d0 = Math.hypot(g0.a[0] - g0.b[0], g0.a[1] - g0.b[1]), d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]), z = Math.min(2.2, Math.max(zMin(), g0.cam.z * d / Math.max(20, d0))), mx = (g0.a[0] + g0.b[0]) / 2, my = (g0.a[1] + g0.b[1]) / 2, wx = g0.cam.x + (mx - view.w / 2) / g0.cam.z, wy = g0.cam.y + (my - view.h / 2) / g0.cam.z, nx = (v[0][0] + v[1][0]) / 2, ny = (v[0][1] + v[1][1]) / 2; cam = clampCam({ x: wx - (nx - view.w / 2) / z, y: wy - (ny - view.h / 2) / z, z }); movedPx = 99; return redraw(); }
   const dx = v[0][0] - g0.a[0], dy = v[0][1] - g0.a[1]; movedPx = Math.max(movedPx, Math.hypot(dx, dy)); if (movedPx > 7) { cam = clampCam({ x: g0.cam.x - dx / g0.cam.z, y: g0.cam.y - dy / g0.cam.z, z: g0.cam.z }); redraw(); } });
-const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && flying()) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 1000) / 1000 }); };
+const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && (flying() || redRun)) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 1000) / 1000 }); };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam || noTouch()) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
 function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 30 / Math.max(0.5, cam.z) + 12; for (const [id, p] of Object.entries(world().P)) { const city = E.CITY[id], d = Math.min(Math.hypot(p[0] - x, p[1] - y), city ? Math.hypot(p[0] - x, p[1] - 28 - y) : 1e9); if (d < bd) { bd = d; best = id; } } return best; }
@@ -155,15 +155,16 @@ function frame() {
   const now = performance.now(); // not the frame's own time: after a hidden tab it can be older than the start of a movement
   raf = 0; let more = false;
   if (camTo) { const p = Math.max(0, Math.min(1, (now - camTo.t0) / camTo.ms)), e = 1 - (1 - p) ** 3, a = camTo.from, b = camTo.to; cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; if (p < 1) more = true; else camTo = null; dirty = true; }
-  for (const t of tokens) if (t.cine) { if (stepFlight(t, now)) { Object.assign(t, { x: t.tx, y: t.ty, alt: 0, tilt: 0, fly: null, cine: null, far: 0 }); delete t.t0; } else more = true; dirty = true; } else if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 46 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
+  for (const t of tokens) if (t.cine) { if (stepFlight(t, now)) { Object.assign(t, { x: t.tx, y: t.ty, alt: 0, tilt: 0, spin: 0, fly: null, cine: null, far: 0 }); delete t.t0; } else more = true; dirty = true; } else if (t.t0 !== undefined) { const p = Math.min(1, (now - t.t0) / t.ms); t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = Math.sin(p * Math.PI) * (t.fly ? 46 : t.far ? 26 : 3); if (p >= 1) t.fly = null; if (p < 1) more = true; else delete t.t0; dirty = true; }
   fxList = fxList.filter((f) => now - f.t0 < f.ms); if (fxList.length) { more = true; dirty = true; }
   if (S && !$('game').hidden && !reduced() && document.visibilityState === 'visible') { more = true; dirty = true; } // gentle idle motion (ring, tuyul, boats)
   if (dirty && cam && view.w) { dirty = false; const c0 = performance.now(); draw(now); cost = cost * 0.9 + (performance.now() - c0) * 0.1; }
-  if (more && !raf) { if (camTo || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, !$('modal').hidden ? 160 : cost < 7 ? 34 : cost < 14 ? 50 : 80); }
+  if (more && !raf) { if (camTo || redRun || fxList.length || (typeof bursts !== 'undefined' && bursts.length) || tokens.some((t) => t.t0 !== undefined) || ptr.size) raf = requestAnimationFrame(frame); else setTimeout(() => { if (!raf) raf = requestAnimationFrame(frame); }, !$('modal').hidden ? 160 : cost < 7 ? 34 : cost < 14 ? 50 : 80); }
 }
 let cost = 5; // how long one picture takes (ms): slow phones get fewer pictures while nothing moves
 const PATS = {}; const pat = (k) => (PATS[k] = PATS[k] || cx2.createPattern(PAINT.tile(k), 'repeat'));
 // everything that stands still is drawn once into a picture a little larger than the screen; moving the map only moves that picture
+const sqSprite = (ty) => sprite('sq_' + ty, () => { const f = Art.sh, c = SQ[ty]; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + (SQ_MARK[ty] || ''), -22, -18, 48, 42]; });
 function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture (px)
   const w = world(), z = c.z, far = z < 0.5, sc = seaCol();
   const [ux, uy, uw, uh] = cut || [0, 0, W, H], x0 = c.x + (ux - W / 2) / z, y0 = c.y + (uy - H / 2) / z, x1 = x0 + uw / z, y1 = y0 + uh / z, see = (x, y, m = 90) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m + 60;
@@ -197,10 +198,10 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   // squares
   const nodes = w.B.nodes, vfar = z < 0.1;
   drawAir();
-  if (z > 0.045) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city' || (vfar && n.type !== 'heli' && n.type !== 'airport')) continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : ty === 'airport' ? 1.35 : 1;
+  if (z > 0.045) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city' || (vfar && n.type !== 'heli' && n.type !== 'airport')) continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id) && !(redRun && redRun.ids.has(id)), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : ty === 'airport' ? 1.35 : 1;
     if (n.air) { g.fillStyle = 'rgba(255,255,255,.95)'; const q = far ? 1.3 : 1; for (const [a, b, e] of [[-22, 6, 13], [-8, -4, 16], [10, -3, 15], [23, 6, 12], [0, 9, 18]]) { g.beginPath(); g.ellipse(x + a * q, y + b * q, e * q, e * 0.72 * q, 0, 0, 7); g.fill(); } }
     if (far) { const k2 = ty === 'heli' || ty === 'airport' ? Math.max(1.3, 0.5 / z) : 1; put(g, sprite('sf_' + ty, () => [`<ellipse rx="25" ry="21" fill="#fff"/><ellipse rx="${ty === 'heli' ? 22 : 19}" ry="${ty === 'heli' ? 18 : 15.5}" fill="${ty === 'heli' ? '#1f7a4a' : c}"/>` + (ty === 'heli' ? '<path d="M-7 -9V9M7 -9V9M-7 0H7" stroke="#ffe27a" stroke-width="5" fill="none" stroke-linecap="round"/>' : ['event', 'shop', 'prize', 'airport', 'redx'].includes(ty) ? `<g transform="translate(0 3.4) scale(1.5)">${SQ_MARK[ty]}</g>` : ''), -26, -22, 52, 44]), x, y, k2); continue; }
-    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + (SQ_MARK[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
+    put(g, sqSprite(ty), x, y, big);
   }
   // standing things, back to front
   const items = [];
@@ -229,7 +230,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   if (z < 0.24) ISL_NAMES.forEach(([k, ja, id, dy, lv]) => { if (z < 0.035 ? !lv : lv === 2) return; const L = w.isl.find((q) => q.k === k); if (L) label(g, (L.box[0] + L.box[2]) / 2, dy < 0 ? L.box[1] + 60 - 10 / z : L.box[3] - 60 + 10 / z, lang === 'id' ? id : ja, 'rgba(255,253,248,.92)', '#22413c', 0.82 / z); });
 }
 const still = { c: null, z: 0, x: 0, y: 0, W: 0, H: 0, k: 1, key: '', gen: -1, t: 0 };
-function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), [1, 2, 8, 12].includes(S.month) ? S.month : 0, (S.festNow || []).join(), S.dest, o, Object.keys(S.redSq || {}).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
+function stillKey() { if (!S) return ''; let o = ''; for (const id in S.owners) o += id + S.owners[id]; return [lang, E.isRainy(S.month), [1, 2, 8, 12].includes(S.month) ? S.month : 0, (S.festNow || []).join(), S.dest, o, redRun ? 'run' : Object.keys((E.r2(S) ? (S.redP || [])[S.cur] : S.redSq) || {}).filter((id) => E.isRedX(S, id)).join(), Object.keys(E.goats(S)).join(), S.players.map((p) => p.c).join()].join('|'); }
 function ensureStill(now) {
   const s = still, vw = view.w / cam.z, vh = view.h / cam.z, key = stillKey(), aim = camTo ? camTo.to : cam;
   const covers = s.c && s.k0 === view.dpr && s.x - s.W / 2 / s.z <= cam.x - vw / 2 + 0.5 && s.x + s.W / 2 / s.z >= cam.x + vw / 2 - 0.5 && s.y - s.H / 2 / s.z <= cam.y - vh / 2 + 0.5 && s.y + s.H / 2 / s.z >= cam.y + vh / 2 - 0.5;
@@ -272,8 +273,10 @@ function draw(now) {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
     drawVeh(g, t, o, now, s, cur, far);
-    if (S && S.tuyul.holder === o) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
+    if (S && S.players[o] && S.players[o].slow) put(g, sprite('snail', () => [Art.prop.snail(), -36, -62, 72, 78]), t.x - 36 * s, t.y + 18, 0.62 * s);
+    if (S && S.tuyul.holder === o && !redRun) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
     });
+  if (redRun) drawRedRun(g, now);
   if (!far) lifeOver(g, now, V);
   // names on top
   if (!far || z > 0.24) for (const id of w.B.cities) { const [x, y] = w.P[id], dest = S && id === S.dest; if (!see(x, y)) continue;
@@ -299,7 +302,7 @@ const BIG = new Set(['jakarta', 'bandung', 'semarang', 'yogya', 'surabaya', 'mal
 function floatText(pi, t, c) { const k = tokens[pi]; if (k) { fxList.push({ t, c, x: k.x, y: k.y, t0: performance.now(), ms: 1500 }); redraw(); } }
 // ---------- vehicles on the map: which one (rails, sea, sky) and which way it faces ----------
 const onLand = (x, y) => world().isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && inside(x, y, L.pts));
-const vehKind = (t) => { const w = world(), N = w.B.nodes; if (t.fly) return t.fly; if ((N[t.at] && N[t.at].air)) return 'plane'; if (t.t0 !== undefined && t.from && !t.far) { if (N[t.from] && N[t.from].air && !onLand(t.x, t.y)) return 'plane'; if ((w.seaN.has(t.at) || w.seaN.has(t.from) || t.seaway) && !onLand(t.x, t.y)) return 'ship'; return ''; } return w.seaN.has(t.at) ? 'ship' : ''; };
+const vehKind = (t) => { const w = world(), N = w.B.nodes; if (t.fly) return t.fly; if (t.cine && !t.cine.hold) return ''; if ((N[t.at] && N[t.at].air)) return 'plane'; if (t.t0 !== undefined && t.from && !t.far) { if (N[t.from] && N[t.from].air && !onLand(t.x, t.y)) return 'plane'; if ((w.seaN.has(t.at) || w.seaN.has(t.from) || t.seaway) && !onLand(t.x, t.y)) return 'ship'; return ''; } return w.seaN.has(t.at) ? 'ship' : ''; };
 function vehSprite(kind, v, c, dir) { const k = kind || v, d = dir === 'l' && kind ? 'r' : dir; return sprite('vh_' + k + '_' + d + c, () => Art.view(k, d, c)); }
 // the pictures of ferry, helicopter and all directions are made at the start of the game, one after the other: no gap when they are first needed
 let warmT = 0;
@@ -312,13 +315,14 @@ function drawVeh(g, t, o, now, s, cur, far) {
   const c = pcol(o), v = pveh(o), kind = vehKind(t), dir = t.dir || 'r', moving = t.t0 !== undefined, still = reduced();
   let sp = vehSprite(kind, v, c, dir); if (!sp.c) sp = t.sp && t.sp.c ? t.sp : sp; else t.sp = sp; // until a new picture is ready the old one stays
   const alt = t.alt || 0, bob = still ? 0 : kind === 'ship' ? Math.sin(now / 500 + o) * 1.5 : kind ? Math.sin(now / 420 + o) * 2.5 : moving ? Math.sin(now / 40) : 0, dy = kind === 'ship' ? 4 : kind ? -6 : 9, k = s * (kind === 'plane' || kind === 'heli' ? 1.05 : 1) * (1 + alt / 420) * (!kind && cur && !far && !moving && !still ? 1 + Math.sin(now / 340) * 0.018 : 1);
-  if (kind === 'heli') { g.fillStyle = `rgba(16,50,60,${0.26 - Math.min(0.12, alt / 900)})`; g.beginPath(); g.ellipse(t.x + alt * 0.12 * s, t.y + 12 * s, (26 - Math.min(10, alt / 12)) * s, (9 - Math.min(3, alt / 40)) * s, 0, 0, 7); g.fill(); } // the shadow stays on the ground
+  if (kind === 'heli' || alt) { g.fillStyle = `rgba(16,50,60,${0.26 - Math.min(0.12, alt / 900)})`; g.beginPath(); g.ellipse(t.x + alt * 0.12 * s, t.y + 12 * s, (26 - Math.min(10, alt / 12)) * s, (9 - Math.min(3, alt / 40)) * s, 0, 0, 7); g.fill(); } // the shadow stays on the ground
   const x = t.x, y = t.y + dy - alt * s - (t.hop || 0) + bob, tilt = t.tilt || 0;
   g.save(); g.translate(x, y); if (dir === 'l') g.scale(-1, 1); if (tilt) g.rotate(tilt); if (kind === 'ship' && !still) g.rotate(Math.sin(now / 700 + o) * 0.03);
+  if (t.spin) { g.translate(0, -20 * k); g.rotate(dir === 'l' ? -t.spin : t.spin); g.translate(0, 20 * k); }
   put(g, sp, 0, 0, k);
   if (kind === 'heli') { const side = dir === 'l' || dir === 'r', px = side ? 4 : 0, a = still ? 0.6 : now / 38; g.translate(px * k, -30 * k); const r = 40 * k, w = Math.abs(Math.cos(a)); g.fillStyle = 'rgba(60,74,84,.16)'; g.beginPath(); g.ellipse(0, 0, r, 5.5 * k, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(42,52,60,.85)'; g.lineWidth = 2.6 * k; g.beginPath(); g.moveTo(-r * w, Math.sin(a) * 4 * k); g.lineTo(r * w, -Math.sin(a) * 4 * k); g.stroke(); g.fillStyle = '#33404a'; g.beginPath(); g.arc(0, 0, 3 * k, 0, 7); g.fill(); }
   g.restore();
-  if (moving && !far && !still && (!t.pf || now - t.pf > (kind === 'ship' ? 38 : 55))) { t.pf = now; const bx = dir === 'l' ? 1 : dir === 'r' ? -1 : 0, by = dir === 'u' ? 1 : dir === 'd' ? -1 : 0;
+  if (moving && !t.cine && !far && !still && (!t.pf || now - t.pf > (kind === 'ship' ? 38 : 55))) { t.pf = now; const bx = dir === 'l' ? 1 : dir === 'r' ? -1 : 0, by = dir === 'u' ? 1 : dir === 'd' ? -1 : 0;
     if (kind === 'ship') for (const q of [-1, 1]) puffs.push({ x: x + bx * 30 + (by ? q * 13 : 0), y: t.y + 12 + by * 12 + (bx ? q * 4 : 0), dx: bx * 14 + (by ? q * 12 : 0), r: 4 + Math.random() * 3, t: now, c: '#f2feff' });
     else if (!kind) puffs.push({ x: x + bx * 34 + Math.random() * 8 - 4, y: t.y + 4 + by * 14, dx: bx * 16, r: 6 + Math.random() * 4, t: now, c: v === 'uap' ? '#cfd2d6' : '#fff' }); }
 }
@@ -329,6 +333,7 @@ function flight(i, to) {
   const dx = q[0] - t.x, dy = q[1] - t.y; Object.assign(t, { fly: 'heli', dir: Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd', fx: t.x, fy: t.y, tx: q[0] + off[0], ty: q[1] + off[1], from: t.at, at: to, far: 1, cine: { z0, zf, up: 620, dn: 760, skip: 0 }, t0: performance.now(), ms }); camTo = null; SND.play('heli', { r: 3.4 / Math.max(2, ms / 1000) }); redraw(); return ms;
 }
 function stepFlight(t, now) { // position, height, tilt and camera for this moment
+  if (t.cine.hold) return false; if (t.cine.throw) return stepThrow(t, now);
   const C = t.cine, e = now - t.t0 + C.skip, up = clamp01(e / C.up), dn = clamp01((e - (t.ms - C.dn)) / C.dn), p = ease(clamp01((e - C.up * 0.7) / (t.ms - C.up * 0.7 - C.dn * 0.75)));
   t.x = t.fx + (t.tx - t.fx) * p; t.y = t.fy + (t.ty - t.fy) * p; t.hop = 0; const H = 92; t.alt = H * (1 - (1 - up) ** 3) * (1 - dn * dn * (3 - 2 * dn)); const sp = Math.sin(Math.PI * clamp01(p)); t.tilt = (t.dir === 'l' || t.dir === 'r' ? 0.16 : 0) * sp;
   const zk = Math.min(ease(clamp01(e / 900)), 1 - ease(clamp01((e - (t.ms - 950)) / 950))), z = C.z0 * (C.zf / C.z0) ** zk, look = t.y - 24 - t.alt * 0.5; cam = clampCam({ x: t.x, y: look + offY() / z, z });
@@ -336,7 +341,7 @@ function stepFlight(t, now) { // position, height, tilt and camera for this mome
   return e >= t.ms;
 }
 const flying = () => tokens.some((t) => t.cine);
-const skipFlight = () => tokens.forEach((t) => { if (t.cine) t.cine.skip = Math.max(t.cine.skip, t.ms - 760 - (performance.now() - t.t0)); });
+const skipFlight = () => { if (redRun) redRun.skip = Math.max(redRun.skip, redRun.ms - 500 - (performance.now() - redRun.t0)); tokens.forEach((t) => { if (t.cine && !t.cine.hold) t.cine.skip = Math.max(t.cine.skip, t.ms - 760 - (performance.now() - t.t0)); }); };
 const stepMs = (x, y, X, Y) => Math.round(Math.max(180, Math.min(460, Math.hypot(X - x, Y - y) * 1.25))); // long sea routes take a little longer
 const NEXT_FLY = []; // 'heli' = the next long jump of that player is by helicopter
 function renderMap() { // trains glide to where the rules say they are

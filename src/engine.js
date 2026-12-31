@@ -77,12 +77,13 @@ const AREAS = { all: { start: 'jakarta', of: () => true }, jawa: { start: 'jakar
 // ---------- Cards ----------
 // kind: move (dice n) / fixed (exactly n steps) / fly / target / self
 // price = first-year price (goes up with the years, like every amount in the game)
-// uses: true = can be used several times (wears out with 30% chance each time); noshop = only from squares
+// uses: true = can be used several times (PASS_SAFE times for sure, then it runs out with a 30% chance each time); noshop = only from squares
+// st.r = rule number. Games and rooms begun before rule 2 go on with the rules they began with.
 const CARDS = {
   ojek:   { ja: 'オジェックカード', idn: 'Kartu Ojek', dja: 'サイコロ2個で進む', did: 'Maju dengan 2 dadu', price: 100, kind: 'move', n: 2, w: 6 },
-  langganan: { ja: 'オジェック定期券', idn: 'Kartu Ojek Langganan', dja: 'サイコロ2個で進む。何回か使える', did: 'Maju dengan 2 dadu, bisa dipakai beberapa kali', price: 400, kind: 'move', n: 2, w: 4, uses: true },
+  langganan: { ja: 'オジェック定期券', idn: 'Kartu Ojek Langganan', dja: 'サイコロ2個で進む。3回は必ず使える', did: 'Maju dengan 2 dadu, pasti bisa dipakai 3 kali', price: 400, p2: 500, kind: 'move', n: 2, w: 4, uses: true },
   whoosh: { ja: '高速鉄道カード', idn: 'Kartu Kereta Cepat', dja: 'サイコロ3個で進む', did: 'Maju dengan 3 dadu', price: 250, kind: 'move', n: 3, w: 4 },
-  cepatpass: { ja: '高速鉄道パス', idn: 'Kartu Langganan Kereta Cepat', dja: 'サイコロ3個で進む。何回か使える', did: 'Maju dengan 3 dadu, bisa dipakai beberapa kali', price: 900, kind: 'move', n: 3, w: 2, uses: true },
+  cepatpass: { ja: '高速鉄道パス', idn: 'Kartu Langganan Kereta Cepat', dja: 'サイコロ3個で進む。3回は必ず使える', did: 'Maju dengan 3 dadu, pasti bisa dipakai 3 kali', price: 900, p2: 1200, kind: 'move', n: 3, w: 2, uses: true },
   argo:   { ja: 'アルゴ特急カード', idn: 'Kartu Argo', dja: 'サイコロ5個で進む（ジャワ島の特急列車）', did: 'Maju dengan 5 dadu (kereta eksekutif)', price: 800, kind: 'move', n: 5, w: 2 },
   becak:  { ja: 'ベチャカード', idn: 'Kartu Becak', dja: 'ちょうど1マスだけ進む', did: 'Maju tepat 1 petak', price: 50, kind: 'fixed', n: 1, w: 4 },
   ojol:   { ja: 'オジョルカード', idn: 'Kartu Ojol', dja: '1〜6の好きな数だけ進める（アプリで呼ぶバイクタクシー）', did: 'Maju 1–6 petak sesukamu (ojek online)', price: 400, kind: 'pickN', w: 3 },
@@ -91,7 +92,7 @@ const CARDS = {
   tikus:  { ja: 'ジャラン・ティクス(抜け道)カード', idn: 'Kartu Jalan Tikus', dja: '目的地まで1〜9マスの所へワープする', did: 'Langsung ke petak yang jaraknya 1–9 dari tujuan', price: 700, kind: 'warp', w: 2 },
   mudik:  { ja: 'ムディック(帰省)カード', idn: 'Kartu Mudik', dja: '自分の物件がある駅のどれかへ帰る。家族からおこづかいももらえる', did: 'Pulang ke salah satu kota yang ada propertimu, plus uang saku dari keluarga', price: 150, kind: 'warp', w: 2 },
   macet:  { ja: '大渋滞カード', idn: 'Kartu Macet', dja: '相手1人を1回休みにする', did: 'Satu lawan tidak bisa jalan 1 giliran', price: 200, kind: 'target', w: 4 },
-  siput:  { ja: 'カタツムリカード', idn: 'Kartu Siput', dja: '相手は次の3回、サイコロ1個で出目も半分', did: 'Lawan 3 giliran berikutnya cuma 1 dadu, angkanya dibagi dua', price: 250, kind: 'target', w: 3 },
+  siput:  { ja: 'カタツムリカード', idn: 'Kartu Siput', dja: '相手は次の3回、サイコロ1個で出目も半分。サイコロを増やすカードも使えない', did: 'Lawan 3 giliran berikutnya cuma 1 dadu dan angkanya dibagi dua. Kartu penambah dadu juga tidak bisa dipakai', price: 250, kind: 'target', w: 3 },
   lampu:  { ja: 'マティ・ランプ(停電)カード', idn: 'Kartu Mati Lampu', dja: '町じゅう停電！ 自分以外の全員が1回休み', did: 'Listrik padam! Semua lawan istirahat 1 giliran', price: 800, kind: 'self', w: 1 },
   pindah: { ja: 'ぶっとびカード', idn: 'Kartu Pindah', dja: '相手1人をランダムな駅へ飛ばす', did: 'Lempar satu lawan ke stasiun acak', price: 250, kind: 'target', w: 3 },
   angin:  { ja: 'マスック・アンギン(おなら)カード', idn: 'Kartu Masuk Angin', dja: '相手をおならで、目的地から遠い方へ吹き飛ばす', did: 'Kentut! Satu lawan terpental menjauh dari tujuan', price: 300, kind: 'target', w: 3 },
@@ -118,6 +119,7 @@ const CARDS = {
   satpam: { ja: 'サトパム(警備員)カード', idn: 'Kartu Satpam', dja: '持っているだけで、相手の妨害・強奪カードを1回ふせぐ', did: 'Cukup disimpan: menangkis 1 kartu serangan lawan', price: 250, kind: 'passive', w: 3 },
 };
 const CARD_KEYS = Object.keys(CARDS);
+const PASS_SAFE = 3, RED_X = 10, RED_MONTHS = 6, TUYUL_CARDS = ['jamu', 'menyan', 'ruwat'];
 
 // ---------- Big monthly events ----------
 // type: cityMult (income this year), tagMult, repair (owners pay % of value), cash (everyone +/-)
@@ -192,9 +194,11 @@ const tagOf = (idn) => /kopi/i.test(idn) ? 'coffee' : /warung|toko|rumah makan|r
 const nice = (n) => { const k = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.round(n / k) * k; };
 const realPrice = (p) => nice(100 * (p / 10) ** 1.5);
 const realRate = (p, rate) => Math.min(100, Math.max(2, Math.round(rate * 1.6 * (100 / realPrice(p)) ** 0.22))); // cheap shops earn their price back in a year or two, big buildings take ten
+// farm: 1 = fields, orchards, forests, animals; 2 = fishing and sea farms. Only the places where things grow or are caught, not shops and factories.
+const farmOf = (ja, idn, tag) => { if (tag === 'coffee' ? !/農園|畑/.test(ja) : tag !== 'farm' || /屋$|問屋|工場|工房|市場|精米所|干し(エビ|魚)/.test(ja)) return 0; return /漁|養殖|真珠|海藻|ナマコ/.test(ja) ? 2 : 1; };
 const PROP_LIST = [];
 Object.entries(PROPS).forEach(([city, list]) => list.forEach((p, i) =>
-  PROP_LIST.push({ id: city + ':' + i, city, ja: p[0], idn: p[1], price: realPrice(p[2]), rate: realRate(p[2], p[3]), tag: p[4] || tagOf(p[1]) })));
+  PROP_LIST.push({ id: city + ':' + i, city, ja: p[0], idn: p[1], price: realPrice(p[2]), rate: realRate(p[2], p[3]), tag: p[4] || tagOf(p[1]), farm: farmOf(p[0], p[1], p[4] || tagOf(p[1])) })));
 const PROP = Object.fromEntries(PROP_LIST.map((p) => [p.id, p]));
 
 // ---------- Helpers ----------
@@ -210,7 +214,8 @@ const pick = (st, arr) => arr[rint(st, 0, arr.length - 1)];
 const round10 = (n) => Math.round(n / 10) * 10;
 const YF = [1, 3, 8, 20, 50];
 const yearFactor = (st) => YF[Math.min(st.year, YF.length) - 1]; // everything gets bigger every year
-const cardPrice = (st, k) => CARDS[k].price * yearFactor(st);
+const r2 = (st) => (st.r || 0) >= 2;
+const cardPrice = (st, k) => ((r2(st) && CARDS[k].p2) || CARDS[k].price) * yearFactor(st);
 const buyPrice = (st, id) => Math.round(PROP[id].price * (st.players[st.cur].disc ? 0.1 : 1));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const isRainy = (m) => m >= 11 || m <= 3;
@@ -252,8 +257,11 @@ function waysFor(st, pi, n) {
 
 const heliports = (st) => board(st).helis;
 // what a square does right now (the red tuyul can turn squares red for a while)
-const sqType = (st, id) => (st.redSq && st.redSq[id] > st.monthsPlayed ? 'minus' : board(st).nodes[id].type);
-const isRedX = (st, id) => !!(st.redSq && st.redSq[id] > st.monthsPlayed);
+// They are red only for the player the red tuyul sat on (st.redP: one list per player), so on their turns only.
+const redOf = (st, pi) => (r2(st) ? (st.redP && st.redP[pi]) || {} : st.redSq || {});
+const redLeft = (st, id, pi = st.cur) => Math.max(0, (redOf(st, pi)[id] || 0) - st.monthsPlayed);
+const isRedX = (st, id, pi = st.cur) => redLeft(st, id, pi) > 0;
+const sqType = (st, id) => (isRedX(st, id) ? 'minus' : board(st).nodes[id].type);
 const goats = (st) => { const o = {}; for (const k in st.goats || {}) if (st.goats[k] > st.monthsPlayed) o[k] = 1; return o; };
 const owner = (st, id) => (st.owners[id] === undefined ? -1 : st.owners[id]);
 function isMonopoly(st, city) {
@@ -274,6 +282,8 @@ function assets(st, pi) {
   for (const [id, o] of Object.entries(st.owners)) if (o === pi) v += propValue(st, id);
   return v;
 }
+// Farms, forests and fishing: they earn less but are never sold for a debt (in the original they are safe, too).
+const isFarm = (p) => p.farm;
 function propMult(st, p) {
   let m = (isMonopoly(st, p.city) ? 2 : 1) * (1 + 1.5 * level(st, p.id));
   for (const md of st.mods) if (md.year === st.year && (md.city === p.city || md.tag === p.tag)) m *= md.mult;
@@ -304,7 +314,36 @@ function pickDestination(st) {
   log(st, 'newDest', { city: c, bonus: st.destBonus });
 }
 
-function coverDebt(st, pi) { // in debt: properties go at half price
+// In debt: properties go at half price. The player chooses which ones, right away, even in the middle of somebody else's turn.
+// st.debt = the players who still have to choose; phase 'sell' interrupts whatever was going on (st.back).
+const sellable = (st, pi) => Object.keys(st.owners).filter((id) => st.owners[id] === pi && !isFarm(PROP[id]));
+const actor = (st) => (st.phase === 'sell' ? st.debt[0] : st.cur);
+const mustSell = (st, pi) => st.players[pi].cash < 0 && sellable(st, pi).length > 0;
+function openDebts(st) {
+  if (!st.debt || !st.debt.length) return;
+  while (st.debt.length && !mustSell(st, st.debt[0])) st.debt.shift();
+  if (st.debt.length) { if (st.phase !== 'sell') { st.back = st.phase; st.phase = 'sell'; } } else if (st.phase === 'sell') { st.phase = st.back; st.back = null; }
+}
+// "leave it to the secretary": towns owned completely go last; what is lost (half the price + this year's profit) should be small
+function sellPlan(st, pi) {
+  const need = -st.players[pi].cash, loss = (id) => propValue(st, id) / 2 + PROP[id].price * PROP[id].rate / 100 * propMult(st, PROP[id]), half = (id) => propValue(st, id) / 2, sum = (l) => l.reduce((a, id) => a + half(id), 0);
+  const cover = (ids, want) => { // the cheapest way to raise `want` out of ids: one that is enough, or many small ones
+    if (want <= 0) return []; const one = ids.filter((id) => half(id) >= want).sort((a, b) => loss(a) - loss(b) || (a < b ? -1 : 1))[0], many = []; let got = 0;
+    for (const id of ids.slice().sort((a, b) => loss(a) / half(a) - loss(b) / half(b) || half(a) - half(b) || (a < b ? -1 : 1))) { if (got >= want) break; many.push(id); got += half(id); }
+    if (got < want) return ids.slice();
+    many.slice().sort((a, b) => loss(b) - loss(a)).forEach((id) => { if (got - half(id) >= want) { got -= half(id); many.splice(many.indexOf(id), 1); } });
+    return one && loss(one) <= many.reduce((a, id) => a + loss(id), 0) ? [one] : many;
+  };
+  const all = sellable(st, pi), free = all.filter((id) => !isMonopoly(st, PROP[id].city)), mono = all.filter((id) => !free.includes(id));
+  if (sum(free) >= need) return cover(free, need);
+  return free.concat(cover(mono, need - sum(free)));
+}
+function sellProps(st, pi, ids) {
+  const p = st.players[pi]; let sum = 0; ids.forEach((id) => { sum += propValue(st, id) / 2; delete st.owners[id]; if (st.lv) delete st.lv[id]; }); p.cash += sum;
+  log(st, 'forcedSale', { pl: pi, prop: ids[0], n: ids.length, amt: sum }, true);
+}
+function coverDebt(st, pi) {
+  if (r2(st)) { if (mustSell(st, pi) && !st.debt.includes(pi)) st.debt.push(pi); return; }
   const p = st.players[pi], sold = []; let sum = 0;
   while (p.cash < 0) {
     const mine = Object.keys(st.owners).filter((x) => st.owners[x] === pi).sort((a, b) => propValue(st, a) - propValue(st, b) || (a < b ? -1 : 1)); if (!mine.length) break;
@@ -315,7 +354,7 @@ function coverDebt(st, pi) { // in debt: properties go at half price
 }
 
 function randomCard(st) {
-  const p = st.players[st.cur], W = (k) => CARDS[k].w * (k === 'putih' && p.cash < 0 ? 5 : (k === 'jamu' || k === 'ruwat') && st.tuyul.holder === st.cur ? 2 : 1); // a little help for whoever is in trouble
+  const p = st.players[st.cur], W = (k) => (st.noTuyul && TUYUL_CARDS.includes(k) ? 0 : CARDS[k].w) * (k === 'putih' && p.cash < 0 ? 5 : (k === 'jamu' || k === 'ruwat') && st.tuyul.holder === st.cur ? 2 : 1); // a little help for whoever is in trouble
   let r = rnd(st) * CARD_KEYS.reduce((s, k) => s + W(k), 0);
   for (const k of CARD_KEYS) { r -= W(k); if (r < 0) return k; }
   return CARD_KEYS[0];
@@ -328,7 +367,7 @@ function giveCard(st, pi, card) {
 }
 const shopCards = (st, id) => { // 5 cards per shop square, fixed per square
   let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const out = []; for (let i = 0; out.length < 5 && i < CARD_KEYS.length * 3; i++) { const k = CARD_KEYS[(h + i * 7) % CARD_KEYS.length]; if (!out.includes(k) && !CARDS[k].noshop) out.push(k); }
+  const out = []; for (let i = 0; out.length < 5 && i < CARD_KEYS.length * 3; i++) { const k = CARD_KEYS[(h + i * 7) % CARD_KEYS.length]; if (!out.includes(k) && !CARDS[k].noshop && !(st.noTuyul && TUYUL_CARDS.includes(k))) out.push(k); }
   return out;
 };
 const isShop = (st, id) => !!board(st).nodes[id] && board(st).nodes[id].type === 'shop';
@@ -344,10 +383,13 @@ function targetOk(st, card, ti) {
   if (card === 'akuisisi') return !!acquirable(st, st.cur, ti);
   return true;
 }
+// a snail walks: no extra dice, no motorbike of your choice (flying away is fine)
+const slowBlocks = (st, pi, k) => r2(st) && st.players[pi].slow > 0 && (CARDS[k].kind === 'move' || CARDS[k].kind === 'pickN');
 // can this card be used right now?
 function cardOk(st, k) {
   const pi = st.cur, p = st.players[pi], t = st.tuyul;
   if (CARDS[k].kind === 'passive') return false;
+  if (slowBlocks(st, pi, k)) return false;
   if (k === 'jamu') return t.holder === pi;
   if (k === 'ruwat') return t.holder === pi && t.level >= 2;
   if (k === 'menyan') return t.holder >= 0 && t.holder !== pi && t.level < 2;
@@ -388,7 +430,7 @@ function tuyulAct(st) {
     else if (r === 4) { const c = randomCard(st); if (p.cards.length < HAND_MAX) { p.cards.push(c); log(st, 'bCard', { pl: pi, card: c }, true); } else log(st, 'bCry', { pl: pi }, true); }
     else { const amt = round10(Math.min(Math.max(p.cash, 0), 100 * yf)); p.cash -= amt; log(st, 'bSteal', { pl: pi, amt }, true); }
   } else if (lv === 1) {
-    const mine = ownedBy(st, pi);
+    const mine = ownedBy(st, pi).filter((id) => !r2(st) || !isFarm(PROP[id]));
     if (rnd(st) < (p.cash < 0 ? 0.5 : 0.12)) log(st, 'tSleep', { pl: pi, poor: p.cash < 0 }, true); // nothing to take: it sulks and sleeps
     else if (r === 0 && p.cash > 0) { const amt = round10(p.cash * rint(st, 10, 25) / 100); p.cash -= amt; log(st, 'tSteal', { pl: pi, amt }, true); }
     else if (r === 1 && p.cards.length) { const i = rint(st, 0, p.cards.length - 1); const c = p.cards.splice(i, 1)[0]; log(st, 'tCard', { pl: pi, card: c }, true); }
@@ -417,8 +459,9 @@ function tuyulAct(st) {
     path.slice(1).forEach((id) => { if (B.nodes[id].type === 'city') PROPS[id].forEach((_, i) => { const x = id + ':' + i; if (owner(st, x) >= 0) { lost.push([st.owners[x], x]); delete st.owners[x]; } }); });
     p.pos = path[path.length - 1]; log(st, 'gRoll', { pl: pi, path, lost, dice: dc }, true);
   } else { // red tuyul: paints squares red
-    const d = distances(B, p.pos), near = Object.keys(B.nodes).filter((id) => ['plus', 'card', 'event'].includes(B.nodes[id].type) && !isRedX(st, id)).sort((a, b) => d[a] - d[b] || (a < b ? -1 : 1)).slice(0, 14);
-    st.redSq = st.redSq || {}; near.forEach((id) => (st.redSq[id] = st.monthsPlayed + 9)); log(st, 'mRed', { pl: pi, n: near.length }, true);
+    const d = distances(B, p.pos), near = Object.keys(B.nodes).filter((id) => ['plus', 'card', 'event'].includes(B.nodes[id].type) && !isRedX(st, id, pi)).sort((a, b) => d[a] - d[b] || (a < b ? -1 : 1)).slice(0, 14);
+    if (r2(st)) { const R = (st.redP[pi] = st.redP[pi] || {}); near.forEach((id) => (R[id] = st.monthsPlayed + RED_MONTHS)); } else { st.redSq = st.redSq || {}; near.forEach((id) => (st.redSq[id] = st.monthsPlayed + 9)); }
+    log(st, 'mRed', { pl: pi, n: near.length, sq: near, from: p.pos }, true);
   }
   coverDebt(st, pi);
   st.tuyul.turns++;
@@ -444,7 +487,7 @@ function newGame(opts) {
     years: opts.years || 1, diceCount: opts.dice || 1,
     phase: 'start', dice: null, options: null, last: null, pending: null, cardUsed: false,
     dest: null, destBonus: 0, settlement: null, settleSeq: 0,
-    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.old ? 0 : 1,
+    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.rules !== undefined && opts.rules < 1 ? 0 : 1, r: opts.rules === undefined ? 2 : opts.rules, noTuyul: opts.tuyul === false ? 1 : 0, redP: [], debt: [], back: null, heliM: null,
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
@@ -466,7 +509,7 @@ function startRoll(st, nDice) {
   const p = st.players[st.cur];
   if (p.slow > 0) { nDice = 1; }
   st.dice = Array.from({ length: nDice }, () => rint(st, 1, 6));
-  if (p.slow > 0) { p.slow--; st.dice = [Math.ceil(st.dice[0] / 2)]; log(st, 'slowRoll', { pl: st.cur }); }
+  if (p.slow > 0) { if (!r2(st)) p.slow--; st.dice = [Math.ceil(st.dice[0] / 2)]; log(st, 'slowRoll', { pl: st.cur }); }
   const total = st.dice.reduce((s, x) => s + x, 0);
   st.options = waysFor(st, st.cur, total);
   st.walk = { path: [p.pos], left: total };
@@ -477,6 +520,7 @@ function startRoll(st, nDice) {
 function land(st, how, path) {
   const pi = st.cur, p = st.players[pi], B = board(st), node = B.nodes[p.pos], yf = yearFactor(st);
   const kind = sqType(st, p.pos); st.last = { kind, how }; st.heliTo = null;
+  if (p.gone) { log(st, 'passEnd', { pl: pi, card: p.gone }, true); delete p.gone; }
   // tuyul jumps to whoever the holder passes
   if (path && st.tuyul.holder === pi) {
     for (const sq of path.slice(1)) {
@@ -490,18 +534,20 @@ function land(st, how, path) {
     log(st, 'arrive', { pl: pi, city: p.pos, amt: bonus, debt }, true);
     const poorest = st.players.map((_, i) => i).sort((a, b) => assets(st, a) - assets(st, b))[0];
     if (poorest === pi) { const c = randomCard(st); if (giveCard(st, pi, c)) log(st, 'lastBonus', { pl: pi, card: c }, true); }
+    if (!st.noTuyul) {
     const far = farthestFrom(st, p.pos, pi);
     const fresh = st.tuyul.holder < 0;
     st.tuyul = Object.assign({}, st.tuyul, { holder: far, level: fresh ? 1 : st.tuyul.level, turns: fresh ? 0 : st.tuyul.turns });
     log(st, 'tCome', { pl: far, lv: st.tuyul.level }, true);
+    }
     pickDestination(st);
   }
   if (kind === 'plus') {
     const amt = rint(st, 2, 6) * 100 * yf * (isRainy(st.month) ? 1 : 2) / 2;
     p.cash += amt; st.last.amt = amt; log(st, 'plus', { pl: pi, amt });
   } else if (kind === 'minus') {
-    const x = isRedX(st, p.pos), amt = rint(st, 2, 6) * 100 * yf * (isRainy(st.month) ? 2 : 1) / 2 * (x ? 4 : 1);
-    p.cash -= amt; p.red += amt; st.last.amt = -amt; st.last.x = x; log(st, 'minus', { pl: pi, amt });
+    const x = isRedX(st, p.pos), amt = rint(st, 2, 6) * 100 * yf * (isRainy(st.month) ? 2 : 1) / 2 * (x ? (r2(st) ? RED_X : 4) : 1);
+    p.cash -= amt; p.red += x && r2(st) ? amt / RED_X : amt; st.last.amt = -amt; st.last.x = x; log(st, 'minus', { pl: pi, amt });
   } else if (kind === 'event') {
     const ev = rint(st, 0, EVENTS.length - 1);
     const amt = EVENTS[ev][2] * 4 * yf;
@@ -516,7 +562,7 @@ function land(st, how, path) {
     p.cash += amt; st.last.v = v; st.last.amt = amt; log(st, 'prize', { pl: pi, v, amt }, true);
   } else if (kind === 'heli') {
     if (p.cash < 0 && rnd(st) < 0.5) { p.cash = 0; log(st, 'heliDebt', { pl: pi }, true); }
-    if (how !== 'heli') st.heliTo = heliChoices(st, p.pos);
+    if (how !== 'heli') st.heliTo = heliMonth(st, p.pos);
   } else if (kind === 'shop') log(st, 'shopStop', { pl: pi });
   else {
     log(st, 'stop', { pl: pi, city: p.pos });
@@ -535,8 +581,8 @@ function meet(st, pi) {
   if (mine.includes(G.id)) { if (rnd(st) >= 0.3) return false; const amt = 100 * yf; p.cash += amt; log(st, 'meetAgain', { pl: pi, g, amt }, true); return true; }
   mine.push(G.id); const e = { pl: pi, g, n: mine.length }; let amt = 0;
   if (G.g.t) { if (st.tuyul.holder === pi && st.tuyul.level > 0) { st.tuyul = { holder: pi, level: 0, turns: 0 }; e.calm = 1; } else amt = 500 * yf; }
-  else if (G.g.k) { if (p.cards.length < HAND_MAX) { p.cards.push(G.g.k); e.card = G.g.k; } else amt = 500 * yf; }
-  else amt = G.g.c * yf;
+  else if (G.g.k && !(st.noTuyul && TUYUL_CARDS.includes(G.g.k))) { if (p.cards.length < HAND_MAX) { p.cards.push(G.g.k); e.card = G.g.k; } else amt = 500 * yf; }
+  else amt = (G.g.c || 500) * yf;
   if (amt) { p.cash += amt; e.amt = amt; }
   log(st, 'meet', e, true);
   if (mine.length % 5 === 0) { const b = 1000 * yf * (mine.length / 5); p.cash += b; log(st, 'meetBonus', { pl: pi, n: mine.length, amt: b }, true); }
@@ -544,6 +590,11 @@ function meet(st, pi) {
 }
 // four heliports to choose from, different every month (not at the other end of the country)
 function heliChoices(st, from) { const dd = distances(board(st), st.dest), near = heliports(st).filter((h) => h !== from).sort((a, b) => dd[a] - dd[b] || (a < b ? -1 : 1)), o = near.slice(0, 10), out = []; while (out.length < 4 && o.length) out.push(o.splice(rint(st, 0, o.length - 1), 1)[0]); return out; }
+
+function heliMonth(st, h) { // a heliport offers the same four all month long, to everybody
+  if (!r2(st)) return heliChoices(st, h); if (!st.heliM || st.heliM.m !== st.monthsPlayed) st.heliM = { m: st.monthsPlayed, at: {} };
+  return (st.heliM.at[h] = st.heliM.at[h] || heliChoices(st, h)).slice();
+}
 
 // Every month at most ONE piece of news pops up (and about half of the months are quiet).
 function monthEvent(st) {
@@ -590,6 +641,7 @@ function beginTurn(st) {
 }
 
 function advance(st) {
+  if (r2(st) && st.players[st.cur].slow > 0) st.players[st.cur].slow--; // three turns, however they were spent
   st.cur++;
   if (st.cur >= st.players.length) {
     st.cur = 0; st.monthsPlayed++;
@@ -617,7 +669,9 @@ function apply(state, a) {
       const i = p.cards.indexOf(a.card); if (i < 0) throw new Error('no card');
       const c = CARDS[a.card];
       if (!cardOk(st, a.card)) throw new Error('cannot use now');
-      if (!c.uses || rnd(st) < 0.3) p.cards.splice(i, 1); st.cardUsed = true;
+      if (!c.uses || !r2(st)) { if (!c.uses || rnd(st) < 0.3) p.cards.splice(i, 1); }
+      else { p.wear = p.wear || {}; p.wear[a.card] = (p.wear[a.card] || 0) + 1; if (p.wear[a.card] > PASS_SAFE && rnd(st) < 0.3) { p.cards.splice(i, 1); delete p.wear[a.card]; p.gone = a.card; } }
+      st.cardUsed = true;
       log(st, 'useCard', { pl: pi, card: a.card });
       if (c.kind === 'move') startRoll(st, c.n);
       else if (c.kind === 'fixed') { st.dice = []; st.options = waysFor(st, pi, c.n); st.walk = { path: [p.pos], left: c.n }; st.phase = 'choose'; }
@@ -629,13 +683,13 @@ function apply(state, a) {
         st.players.forEach((q, j) => { if (j !== pi) { q.cash -= amt; p.cash += amt; coverDebt(st, j); } });
         log(st, 'arisan', { pl: pi, amt }, true);
       } else if (a.card === 'kopdar') {
-        st.players.forEach((q, j) => { if (j !== pi) q.pos = p.pos; }); log(st, 'kopdar', { pl: pi, city: p.pos }, true);
+        const fly = st.players.map((q, j) => [j, q.pos, p.pos]).filter((f) => f[1] !== f[2]); st.players.forEach((q, j) => { if (j !== pi) q.pos = p.pos; }); log(st, 'kopdar', { pl: pi, city: p.pos, fly }, true);
       } else if (c.kind === 'heli') { st.heliTo = heliChoices(st, p.pos); st.phase = 'heli'; st.pending = a.card;
       } else if (c.kind === 'warp') {
         const B = board(st); let to;
         if (a.card === 'tikus') { const d = distances(B, st.dest), k = rint(st, 1, 9), at = Object.keys(B.nodes).filter((n) => d[n] === k); to = pick(st, at); }
         else to = pick(st, [...new Set(ownedBy(st, pi).map((id) => PROP[id].city))].filter((x) => x !== p.pos));
-        const e = { pl: pi, card: a.card, city: to }; if (a.card === 'mudik') { e.amt = 500 * yearFactor(st); p.cash += e.amt; } log(st, 'warp', e, true); p.pos = to; land(st, 'warp', null);
+        const e = { pl: pi, card: a.card, city: to, fly: [[pi, p.pos, to]] }; if (a.card === 'mudik') { e.amt = 500 * yearFactor(st); p.cash += e.amt; } log(st, 'warp', e, true); p.pos = to; land(st, 'warp', null);
       } else if (a.card === 'lampu') { st.players.forEach((q, j) => { if (j !== pi) q.skip = Math.max(q.skip, 1); }); log(st, 'lampu', { pl: pi }, true);
       } else if (a.card === 'kambing') { st.goats[p.pos] = st.monthsPlayed + 3; log(st, 'kambing', { pl: pi, city: p.pos }, true);
       } else if (a.card === 'petasan') { let n = 0; st.players.forEach((q, j) => { if (j !== pi) for (let k = rint(st, 1, 3); k > 0 && q.cards.length; k--) { q.cards.splice(rint(st, 0, q.cards.length - 1), 1); n++; } }); log(st, 'petasan', { pl: pi, n }, true);
@@ -669,7 +723,7 @@ function apply(state, a) {
         st.pending = null; st.phase = 'start'; break;
       }
       if (st.pending === 'siput') { q.slow = (q.slow || 0) + 3; log(st, 'siput', { pl: pi, to: a.pl }, true); }
-      if (st.pending === 'tukar') { const t = p.pos; p.pos = q.pos; q.pos = t; log(st, 'tukar', { pl: pi, to: a.pl }, true); }
+      if (st.pending === 'tukar') { const t = p.pos; p.pos = q.pos; q.pos = t; log(st, 'tukar', { pl: pi, to: a.pl, fly: [[pi, t, p.pos], [a.pl, p.pos, t]] }, true); }
       if (st.pending === 'macet') { q.skip++; log(st, 'macet', { pl: pi, to: a.pl }, true); }
       if (st.pending === 'barter') {
         if (!q.cards.length) throw new Error('no cards');
@@ -689,11 +743,11 @@ function apply(state, a) {
       if (st.pending === 'dompet') { const t = p.cash; p.cash = q.cash; q.cash = t; log(st, 'dompet', { pl: pi, to: a.pl, amt: p.cash }, true); coverDebt(st, a.pl); coverDebt(st, pi); }
       if (st.pending === 'angin') { // blown away from the goal
         const B = board(st), dq = distances(B, q.pos), dd = distances(B, st.dest), far = Object.keys(B.nodes).filter((n) => dq[n] <= 15 && dd[n] >= dd[q.pos] + 8), all = Object.keys(B.nodes).filter((n) => dq[n] <= 15).sort((x, y) => dd[y] - dd[x]);
-        q.pos = far.length ? pick(st, far) : all[0]; log(st, 'angin', { pl: pi, to: a.pl, city: q.pos }, true);
+        const was = q.pos; q.pos = far.length ? pick(st, far) : all[0]; log(st, 'angin', { pl: pi, to: a.pl, city: q.pos, fly: [[a.pl, was, q.pos]] }, true);
       }
       if (st.pending === 'pindah') {
         const dd = distances(board(st), st.dest), cs = board(st).cities.filter((c) => c !== st.dest && c !== q.pos && dd[c] >= 8 && dd[c] <= 40);
-        q.pos = pick(st, cs); log(st, 'pindah', { pl: pi, to: a.pl, city: q.pos }, true);
+        const was = q.pos; q.pos = pick(st, cs); log(st, 'pindah', { pl: pi, to: a.pl, city: q.pos, fly: [[a.pl, was, q.pos]] }, true);
       }
       st.pending = null; st.phase = 'start'; break;
     }
@@ -767,10 +821,18 @@ function apply(state, a) {
       advance(st); break;
     case 'NEXT':
       if (st.phase !== 'done') throw new Error('not now'); advance(st); break;
+    case 'SELL': { // in debt: these go (half price); enough to be out of debt, or everything that can go
+      if (st.phase !== 'sell') throw new Error('not now'); const who = actor(st), can = sellable(st, who), ids = [...new Set(a.props || [])];
+      if (!ids.length || ids.some((id) => !can.includes(id))) throw new Error('not yours'); if (ids.length < can.length && ids.reduce((v, id) => v + propValue(st, id) / 2, 0) < -st.players[who].cash) throw new Error('not enough');
+      sellProps(st, who, ids); break;
+    }
+    case 'SELL_AUTO': if (st.phase !== 'sell') throw new Error('not now'); sellProps(st, actor(st), sellPlan(st, actor(st))); break;
     case 'PASS':
       if (st.phase !== 'skipped') throw new Error('not now'); advance(st); break;
     default: throw new Error('unknown action ' + a.type);
   }
+  openDebts(st);
+  st.players.forEach((q) => { for (const k in q.wear || {}) if (!q.cards.includes(k)) delete q.wear[k]; });
   st.seq++;
   return st;
 }
@@ -800,6 +862,7 @@ function randomAction(st, r) {
     case 'done': return { type: 'NEXT' };
     case 'target': { const t = st.players.map((_, i) => i).filter((i) => targetOk(st, st.pending, i)); return t.length ? { type: 'TARGET', pl: t[Math.floor(r() * t.length)] } : { type: 'CANCEL' }; }
     case 'skipped': return { type: 'PASS' };
+    case 'sell': { if (r() < 0.7) return { type: 'SELL_AUTO' }; const w = actor(st), l = sellable(st, w).sort(() => r() - 0.5), o = []; let v = st.players[w].cash; for (const id of l) { if (v >= 0) break; o.push(id); v += propValue(st, id) / 2; } return { type: 'SELL', props: o }; }
     case 'pickN': return { type: 'PICKN', n: 1 + Math.floor(r() * 6) };
     case 'landed': {
       const buy = PROP_LIST.find((x) => x.city === p.pos && owner(st, x.id) < 0 && buyPrice(st, x.id) <= p.cash);
@@ -908,6 +971,21 @@ function selfTest() {
     let s = newGame({ names: ['A', 'B'], seed: 9, adult: true }); s.owners['bogor:0'] = 0; s.owners['bogor:1'] = 1; s.players[0].pos = 'bogor'; s.players[0].cash = 5000; s.phase = 'landed'; s.last = { kind: 'city' };
     const v = assets(s, 0); s = apply(s, { type: 'UPGRADE', prop: 'bogor:0' }); ok(level(s, 'bogor:0') === 1 && assets(s, 0) === v, 'upgrade value'); ok(rentOf(s, 'bogor', 0).length === 1 && rentOf(s, 'bogor', 0)[0][0] === 1, 'rent');
   });
+  t('借金は自分で選んで売る・農業は残る / Pilih properti saat berutang', () => {
+    const farm = PROP_LIST.find((p) => p.farm === 1), oth = PROP_LIST.filter((p) => !p.farm && p.price >= 1000 && p.price < 9000).slice(0, 3);
+    let s = newGame({ names: ['A', 'B', 'C'], seed: 5 }); s.players[0].cards = ['arisan']; s.players[1].cash = 100; s.players[2].cash = 100; s.owners[farm.id] = 1; oth.forEach((p, i) => (s.owners[p.id] = i < 2 ? 1 : 2));
+    s = apply(s, { type: 'USE_CARD', card: 'arisan' }); ok(s.phase === 'sell' && actor(s) === 1 && s.cur === 0, 'B should choose'); let threw = false; try { apply(s, { type: 'SELL', props: [farm.id] }); } catch (e) { threw = true; } ok(threw, 'farm sold');
+    s = apply(s, { type: 'SELL', props: [oth[0].id] }); ok(s.players[1].cash >= 0 && s.owners[farm.id] === 1 && actor(s) === 2, 'then C'); s = apply(s, { type: 'SELL_AUTO' }); ok(s.phase === 'start' && actor(s) === 0 && s.players[2].cash >= 0, 'back to A');
+    s.players[1].cash = -99999; s.debt = [1]; const f = Object.keys(s.owners).filter((k) => s.owners[k] === 1 && !PROP[k].farm); s.players[0].cards = ['celengan']; s.cardUsed = false; s = apply(s, { type: 'USE_CARD', card: 'celengan' }); ok(s.phase === 'sell', 'phase'); s = apply(s, { type: 'SELL_AUTO' }); ok(s.phase === 'start' && s.owners[farm.id] === 1 && f.every((k) => s.owners[k] === undefined), 'all but the farm');
+  });
+  t('カタツムリの間は移動カードが使えない / Siput', () => {
+    let s = newGame({ names: ['A', 'B'], seed: 3 }); s.players[0].slow = 3; s.players[0].cards = ['ojek', 'ojol', 'argo', 'becak', 'heli', 'arisan']; ok(['ojek', 'ojol', 'argo'].every((k) => !cardOk(s, k)) && ['becak', 'heli', 'arisan'].every((k) => cardOk(s, k)), 'cards');
+    for (let i = 3; i > 0; i--) { ok(s.players[0].slow === i, 'left ' + i); let g = 0; do { s = apply(s, s.cur === 0 && s.phase === 'start' ? { type: 'ROLL' } : randomAction(s, r)); s.players[0].cards = []; if (s.phase === 'choose' && s.cur === 0) ok(s.dice.length === 1 && s.dice[0] <= 3, 'dice'); } while (++g < 99 && !(s.cur === 0 && s.phase === 'start' && s.month !== (3 + 3 - i + 1))); }
+  });
+  t('赤いマスは本人だけ / Petak merah cuma untuk yang ketempelan', () => { let s = newGame({ names: ['A', 'B'], seed: 3 }); s.tuyul = { holder: 0, level: 5, turns: 0, stay: 3 }; s.phase = 'landed'; s.last = { kind: 'plus' }; s = apply(s, { type: 'END_TURN' }); const id = Object.keys(s.redP[0])[0]; ok(isRedX(s, id, 0) && !isRedX(s, id, 1) && redLeft(s, id, 0) === RED_MONTHS, 'red'); s.monthsPlayed += RED_MONTHS; ok(!isRedX(s, id, 0), 'should be over'); });
+  t('定期券は3回は必ず使える / Kartu langganan', () => { let gone = 0; for (let k = 0; k < 60; k++) { let s = newGame({ names: ['A', 'B'], seed: 40 + k }), n = 0; s.players[0].cards = ['langganan']; while (s.players[0].cards.includes('langganan') && n < 40) { s = apply(s, { type: 'USE_CARD', card: 'langganan' }); n++; s.phase = 'start'; s.cardUsed = false; } ok(n > PASS_SAFE, 'gone after ' + n); gone += n; } return (gone / 60).toFixed(1) + ' uses'; });
+  t('トゥユルなし / Tanpa tuyul', () => { const [s] = play({ names: ['A', 'B', 'C'], seed: 12, years: 2, tuyul: false }, 20000); ok(s.tuyul.holder < 0 && !s.log.some((e) => /^t[A-Z]|^k[A-Z]/.test(e.k)), 'tuyul came'); });
+  t('ヘリポートの行き先は1か月同じ / Helipad tetap sebulan', () => { const s = newGame({ names: ['A', 'B'], seed: 8 }), h = BOARDS.nusantara.helis[3], a = heliMonth(s, h).join(); ok(a === heliMonth(s, h).join(), 'changed'); const b = []; for (let i = 0; i < 6; i++) { s.monthsPlayed++; b.push(heliMonth(s, h).join()); } ok(b.some((x) => x !== a), 'never changes'); });
   t('不正な操作は拒否 / Aksi ilegal ditolak', () => {
     const s = newGame({ names: ['A', 'B'], seed: 1 }); let threw = false;
     try { apply(s, { type: 'END_TURN' }); } catch (e) { threw = true; } ok(threw, 'END_TURN at start should fail');
@@ -921,6 +999,7 @@ function selfTest() {
 }
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
+  actor, sellable, sellPlan, isFarm, redLeft, slowBlocks, r2, PASS_SAFE, TUYUL_CARDS,
   board, newGame, apply, waysFor, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
   selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;

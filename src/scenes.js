@@ -196,10 +196,10 @@ let film = null;
 function showChange(e) {
   const { from, to, pl } = e.p, T = TX[lang], same = to === from, good = same || to < 2;
   SND.hush(); SND.calm(1); SND.play('change', { sc: 1 }); $('stage').hidden = true; $('stage').innerHTML = ''; chgT.forEach(clearTimeout); chgT = []; if (film) film.stop(); film = null; talkLock = true; const slow = reduced();
-  openModal(`<div id="chg" class="chg">${slow ? `<div id="chgPic">${tuyulPic(to)}</div>` : '<canvas id="chgCv"></canvas>'}<div id="chgTtl"></div><div class="chgbox"><div id="chgTxt"></div><div id="chgSub">${esc(nameOf(pl))}</div></div></div>`, 'change');
-  const reveal = () => { if (!$('chg')) return; SND.hush(); SND.play(good ? 'baby' : to === 2 ? 'king' : 'tuyul', { sc: 1 }); if (to === 2) SND.play('boom', { sc: 1 }); $('chg').className = 'chg done ' + (good ? 'good' : 'bad'); $('chgTtl').innerHTML = LETTER.pop(same ? 'safe' : 'change', same ? 'green' : good ? 'blue' : 'gold', { w: 280, d: slow ? 0 : good ? 0.3 : 1.2, step: 0.12 }); $('chgTxt').innerHTML = esc(same ? T.calm : T.became(TN[lang][to])); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; chgT.push(setTimeout(() => { talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); }, slow ? 0 : 900)); };
+  openModal(`<div id="chg" class="chg">${slow ? `<div id="chgPic">${tuyulPic(to)}</div>` : '<canvas id="chgCv"></canvas>'}<div class="chgbox"><div id="chgTxt"></div><div id="chgSub">${esc(nameOf(pl))}</div></div></div>`, 'change');
+  const reveal = () => { if (!$('chg')) return; SND.hush(); SND.play(good ? 'baby' : to === 2 ? 'king' : 'tuyul', { sc: 1 }); if (to === 2) SND.play('boom', { sc: 1 }); $('chg').className = 'chg done ' + (good ? 'good' : 'bad'); $('chgTxt').innerHTML = esc(TN[lang][to]); $('chgSub').innerHTML = `${esc(T.what[to])}<br><span class="nx">${esc(T.nextT)} ▼</span>`; chgT.push(setTimeout(() => { talkLock = false; talkAt = performance.now(); if (e.auto) autoClose(1500); }, slow ? 0 : 900)); };
   if (slow) return reveal();
-  film = TUFILM.start($('chgCv'), e, (k) => { if (!$('chg')) return; if (k === 'reveal') return reveal(); $('chgTxt').innerHTML = esc(k === 5 ? '……' : k === 6 ? T.became(TN[lang][0]) : T.strange[k - 1]); });
+  film = TUFILM.start($('chgCv'), e, (k) => { if (!$('chg')) return; if (k === 'reveal') return reveal(); });
   $('chg').onclick = () => { if (talkLock && film && ctrlMe()) film.jump(); };
 }
 

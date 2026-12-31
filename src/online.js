@@ -6,7 +6,7 @@
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 12; // rooms only work between devices with the same version
+const GAME_V = 13; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
@@ -99,12 +99,12 @@ const netReady = () => NET_LOCAL || !!NET_CFG;
 // ---------- Room state on this device ----------
 // ON = null when playing on one device.
 let ON = null;
-function canAct() { return !ON || (S && ON.order && ON.order[S.cur] === myCid); }
+function canAct() { return !ON || (S && ON.order && ON.order[E.actor(S)] === myCid); }
 
 function act(a) {
   if (TUT && !tutAllow(a)) return;
   if (!ON) return applyLocal(a);
-  if (!canAct() || ON.sending || !ON.started) return;
+  if ((!canAct() && !(a.type === 'SELL_AUTO' && S.phase === 'sell')) || ON.sending || !ON.started) return;
   try { E.apply(S, a); } catch (e) { console.warn(e.message); return; } // don't send what the engine would reject
   ON.sending = true; renderAct(); lockIfNotMine();
   getNet().then((net) => net.push(ON.code, ON.applied, { a, cid: myCid, t: Date.now() }))
@@ -155,7 +155,7 @@ function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
   const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', old: meta.v < 12 });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', tuyul: meta.tuyul !== false, rules: meta.v < 12 ? 0 : meta.v < 13 ? 1 : 2 });
   shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
@@ -191,7 +191,7 @@ async function createRoom() {
   setOErr('');
   try {
     const net = await getNet();
-    const code = await net.createRoom({ host: myCid, started: false, map: 'nusantara', years: +$('oYears').value, dice: +$('oDice').value, adult: $('oAdult').value === '1', area: $('oArea').value, v: GAME_V, created: Date.now() });
+    const code = await net.createRoom({ host: myCid, started: false, map: 'nusantara', years: +$('oYears').value, dice: +$('oDice').value, adult: $('oAdult').value === '1', tuyul: $('oTuyul').value === '1', area: $('oArea').value, v: GAME_V, created: Date.now() });
     await net.claimSlot(code, 0, meRec(name));
     await enterRoom(code, false);
   } catch (e) { console.warn(e); setOErr(tx(netReady() ? 'netErr' : 'notReady')); }
@@ -206,7 +206,7 @@ async function joinRoom(codeIn, rejoin) {
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
     if (meta.v < 11 || !meta.v) { const b = store.get('online'); if (b && b.code === code) store.set('online', null); renderSetup(); return setOErr(tx('tooOld')); }
-    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 go on with the rules they began with
+    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 and 12 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
@@ -270,7 +270,7 @@ function renderLobby() {
     `<div class="row" style="justify-content:center"><button id="shareBtn">${tx('share')}</button></div>` +
     `<div class="sec">${tx('playersH')} (${ps.length}/4)</div>` +
     ps.map((p) => `<div class="item own" style="--c:${COLS[p.c || 0]};text-align:left"><span class="ic" style="width:66px">${vehPic(p.v || 'kereta', COLS[p.c || 0])}</span><b>${esc(p.name)}${p.cid === myCid ? ` (${tx('you')})` : ''}</b><span class="sub">${esc(txt('look.' + (p.v || 'kereta')))}${ON.meta && ON.meta.host === p.cid ? ` ・ ${tx('host')}` : ''}</span>${p.cid === myCid ? `<button id="lookBtn">${tx('vehicle')}</button>` : ''}</div>`).join('') +
-    (ON.meta ? `<p class="sub">${tx('years')}: ${ON.meta.years} ・ ${tx('dice')}: ${ON.meta.dice} ・ ${tx('adult')}: ${tx(ON.meta.adult ? 'on' : 'off')} ・ ${tx('ar.' + (ON.meta.area || 'all'))}</p>` : '') +
+    (ON.meta ? `<p class="sub">${tx('years')}: ${ON.meta.years} ・ ${tx('dice')}: ${ON.meta.dice} ・ ${tx('adult')}: ${tx(ON.meta.adult ? 'on' : 'off')} ・ ${tx('tuyulL')}: ${tx(ON.meta.tuyul === false ? 'off' : 'on')} ・ ${tx('ar.' + (ON.meta.area || 'all'))}</p>` : '') +
     `<div class="row">${host ? `<button class="main" id="goBtn" ${ps.length < 2 ? 'disabled' : ''}>${tx('startOnline', [ps.length])}</button>` : `<p class="msg">⏳ ${tx('waitingHost')}</p>`}<button id="leaveBtn">${tx('leave')}</button></div>` +
     (host && ps.length < 2 ? `<p class="sub">${tx('needTwo')}</p>` : '');
   $('shareBtn').onclick = shareRoom; if ($('lookBtn')) $('lookBtn').onclick = () => pickLook(ON.players[mySlot()], takenCols(), setLook);

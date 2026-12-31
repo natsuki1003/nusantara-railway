@@ -13,18 +13,9 @@ const SOFT = (() => {
   }
   // a person of the place: body, raised arm, hand and head are separate pieces that turn at the shoulder, the elbow and the neck
   const FB = { body: [-46, -80, 92, 90], arm: [4, -88, 34, 34], fore: [14, -106, 32, 40], head: [-46, -142, 92, 88] };
-  function folk(lk, wo, w, x, y, anim = '', style = '') {
-    const u = w / 92, q = Math.round(Math.min(4, Math.max(1, u * Math.min(2, window.devicePixelRatio || 1))) * 4) / 4, h = html([], [-46, -142, 92, 152], w, x, y, anim || 'wavy 1.1s infinite', style, {}), a = [...reg.values()].pop();
-    const P1 = (k, v) => pic(Art.folk(lk, wo, k, v), FB[k], q); a.pt = { body: P1('body'), arm: P1('arm'), fore: P1('fore'), h0: P1('head'), h1: P1('head', /shake/.test(anim) ? 2 : 1) }; a.p = Object.values(a.pt); a.lkk = 1; return h;
-  }
-  function person(a, bend, sq, rot, up, jx) {
-    const { pt, t, sd, u } = a, g = a.g; if (!a.p.every((p) => p.c)) return; const lively = a.mv.some((m) => m.k === 'wavy' || m.k === 'hop'), sad = a.mv.some((m) => m.k === 'shake'), w = t * 7.4 + sd, on = lively ? 0.5 + 0.5 * min(1, max(0, sin(t * 0.9 + sd) * 2.4 + 1.2)) : 0.12, D = PI / 180;
-    const ar = (sad ? 34 : -4 + 7 * sin(w * 0.5) * on) * D, fr = (sad ? 10 : 24 * sin(w) * on + 4) * D, hr = (sad ? 7 * sin(t * 9) : 5.5 * sin(w * 0.5 - 0.7) * (0.4 + on * 0.6)) * D, hy = abs(sin(w * 0.5)) * 1.3 - (sad ? -2.5 : 0), happy = sad || (lively && sin(t * 0.9 + sd) > -0.3) ? 1 : 0;
-    const X = a.M[0] + a.w / 2, Y = a.M[1] + a.h - a.foot, sy = 1 + sq, sx = 1 - sq * 0.75, off = (yy) => { const k = max(0, -yy) / 152; return (bend * k + (a.lag - bend) * k * k * 1.6 + a.lag * k * k * 0.6) * 152 * 0.75; }, put = (p, b) => g.drawImage(p.c, b[0], b[1], b[2], b[3]);
-    g.translate(X + jx, Y - up); g.rotate(rot); g.scale(u, u);
-    { const c = pt.body.c, b = FB.body, N = 16, dh = b[3] / N, sh = c.height / N; for (let i = 0; i < N; i++) { const yy = b[1] + i * dh, r = min(sh + 1, c.height - i * sh); g.drawImage(c, 0, i * sh, c.width, r, b[0] * sx + off(yy + dh / 2), yy * sy, b[2] * sx, dh * sy * r / sh); } }
-    const at = (px, py, r, f) => { g.save(); g.translate(px * sx + off(py), py * sy); g.rotate(r + a.lag * 0.5); g.translate(-px, -py); f(); g.restore(); };
-    at(0, -66, hr, () => { g.translate(0, hy); put(happy ? pt.h1 : pt.h0, FB.head); }); at(16, -63, ar, () => { put(pt.arm, FB.arm); g.translate(28, -75); g.rotate(fr); g.translate(-28, 75); put(pt.fore, FB.fore); });
+  function folk(lk, wo, w, x, y, anim = '', style = '', act) { // hop = dance, wavy = greet, shake = sorry; anything else is a style animation of the box
+    const css = [], o = { style }; let k = ''; split(anim).forEach((t) => { const m = t.match(/^\s*(hop|wavy|sway|shake|breath)\b/), i = t.match(/^\s*in([LR])\s/); if (m) k = k || m[1]; else if (i) o.in = i[1]; else css.push(t); }); if (css.length) o.anim = css.join(',');
+    const D1 = lk[6] === 'grass' ? 'tarip' : wo ? 'tari' : 'tarim'; return ACTS.actor(FOLK.look(lk, wo), act || { hop: D1, wavy: 'hai', shake: 'stun', sway: 'sing' }[k] || 'stand', x, y, w * 1.26, o);
   }
   function tick(dt) {
     for (const [id, a] of reg) { const cv = document.getElementById(id); if (!cv) { if (performance.now() - a.born > 4000) reg.delete(id); continue; } reg.delete(id); a.d = Math.min(ACTS.low ? 1.5 : 2, window.devicePixelRatio || 1); cv.width = Math.ceil(a.W * a.d); cv.height = Math.ceil(a.H * a.d); a.cv = cv; a.g = cv.getContext('2d'); a.t = 0; a.lag = 0; a.lv = 0; a.sq = 0; a.sv = 0; a.pi = -1; live.push(a); }
@@ -40,10 +31,10 @@ const SOFT = (() => {
       else if (m.k === 'sway') { const w = PI * s / max(0.7, m.T); bend += 0.05 * sin(w - 0.8); rot += 0.05 * sin(w); }
       else if (m.k === 'breath') { const w = 2 * PI * s / m.T; sq += 0.035 * sin(w); bend += 0.02 * sin(w * 0.5); }
       else if (m.k === 'shake') { if (s / m.T > m.n * 1.6) continue; if (a.o.car) { sq += 0.018 * sin(s * 23 + S) + 0.012 * sin(s * 37); up += 0.7 * abs(sin(s * 19 + S)); bend += 0.006 * sin(s * 11); } else { const e = m.n > 99 ? 0.55 + 0.45 * sin(s * 2.1 + S) : 1; bend += e * (0.03 * sin(s * 25 + S) + 0.02 * sin(s * 41)); sq += e * 0.02 * sin(s * 31); } } }
-    const n = a.pt ? 1 : a.p.length; let P = a.p[0]; if (n > 1 && !reduced()) { const D = a.o.dur || 1, k = Math.floor(t / D * n) % n; if (k !== a.pi) { a.pi = k; if (t > 0.1) a.sv -= 1.7; } P = a.p[k].c ? a.p[k] : a.p.find((p) => p.c) || P; }
+    const n = a.p.length; let P = a.p[0]; if (n > 1 && !reduced()) { const D = a.o.dur || 1, k = Math.floor(t / D * n) % n; if (k !== a.pi) { a.pi = k; if (t > 0.1) a.sv -= 1.7; } P = a.p[k].c ? a.p[k] : a.p.find((p) => p.c) || P; }
     a.sv += (-260 * a.sq - 17 * a.sv) * dt; a.sq += a.sv * dt; sq += a.sq; // a small squeeze hides the change of pose
     a.lv += ((bend - a.lag) * 190 - 13 * a.lv) * dt; a.lag += a.lv * dt; const b2 = a.lag;
-    const g = a.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, a.cv.width, a.cv.height); if (a.pt) { g.setTransform(a.d, 0, 0, a.d, 0, 0); return person(a, bend, sq, rot, up, jx); } const c = P.c; if (!c) return; g.setTransform(a.d, 0, 0, a.d, 0, 0); g.imageSmoothingQuality = 'medium';
+    const g = a.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, a.cv.width, a.cv.height); const c = P.c; if (!c) return; g.setTransform(a.d, 0, 0, a.d, 0, 0); g.imageSmoothingQuality = 'medium';
     const x0 = a.M[0] + a.w / 2, y0 = a.M[1] + a.h - a.foot; if (up > 0.5 && !a.o.noshadow) { g.globalAlpha = 0.2; g.beginPath(); g.ellipse(x0, y0 + 2, a.w * 0.26 * (1 - up / 90), 4.5, 0, 0, 7); g.fillStyle = '#16352a'; g.fill(); g.globalAlpha = 1; }
     g.translate(x0 + jx, y0 - up); g.rotate(rot); const sy = 1 + sq, sx = 1 - sq * 0.75, N = a.h > 60 ? 26 : 14, sh = c.height / N, dh = a.h / N, still = abs(b2 - bend) < 0.002 && abs(bend) < 0.004;
     if (still) { g.scale(sx, sy); g.drawImage(c, -a.w / 2, -a.h + a.foot, a.w, a.h); return; }

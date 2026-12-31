@@ -251,10 +251,13 @@ function folkHat(h, w, lk, sk) {
     default: return '';
   }
 }
-function folk(lk, w, part, happy) { // part: nothing = the whole person; 'body' | 'arm' | 'fore' | 'head' = the pieces that move on their own
+function folk(lk, w, happy) { // the small picture for the map; in scenes the same people are actors (folkact.js)
   const [s0, mh, wh, c1, c2, c3, pt, ] = lk, sk = SKN[s0], sd = sh(sk, 0.78), hat = w ? wh : mh, veil = hat === 'scarf' || hat === 'rimpu', papua = pt === 'grass', hair = s0 >= 3 ? '#1c1614' : '#231a17', hi = pt === 'plain' || pt === 'grass' ? null : (sh(c1, 1) === c3 ? c2 : c3);
   const top = w ? c1 : c2 === '#f1efe6' && c1 === '#1b1b1f' ? '#f1efe6' : c2, bare = papua && !w;
   let o = SHD(4, 3, 26, 7) + E(-8, 1, 7, 3.4, sd) + E(9, 1, 7, 3.4, sd) + L('M-7 0V-10M8 0V-10', sk, 7);
+  // arms behind the clothes: one waves, one hangs down
+  const slv = (papua && !w) || (w && papua) ? sk : w ? c1 : c2 === '#f1efe6' && c1 === '#1b1b1f' ? '#f1efe6' : c2, cuff = slv === '#f0b52c' ? '#c8332b' : '#f0b52c';
+  o += L('M-14 -63Q-22 -56 -23 -47', slv, 7.500) + L('M-23 -47L-22 -39', sk, 5.600) + ball(-21.500, -36.500, 4.200, sk) + L('M-23.800 -44H-19.400', cuff, 2) + L('M14 -63Q23 -64 27 -75', slv, 7.500) + L('M26.500 -73L30 -84', sk, 5.600) + ball(30.500, -87, 4.500, sk) + L('M28 -90L27 -94M31 -91V-95M34 -89L36 -92M26.500 -86L23.500 -88', sk, 2.200) + L('M24.500 -73L29.500 -75', cuff, 2);
   // skirt
   if (papua) { o += P('M-17 -40H17L23 -8Q0 -2 -23 -8Z', '#d9b26a') + Array.from({ length: 13 }, (_, i) => L(`M${-15 + i * 2.5} -38L${-21 + i * 3.5} ${-7 + (i % 2) * 2}`, i % 2 ? '#b98a3c' : '#f0d48f', 1.5)).join('') + P('M-17 -42H17V-37H-17Z', c1) + L('M-16 -39.500H16', '#fffaf0', 1.4); }
   else { o += P('M-17 -42H17L20 -6Q0 -1 -20 -6Z', c1) + P('M6 -42H17L20 -6Q14 -4 9 -3.500Q12 -24 6 -42Z', sh(c1, 0.76)) + P('M-19.500 -12L-20 -6Q0 -1 20 -6L19.500 -12Q0 -7 -19.500 -12Z', c2 === c1 ? c3 : c2); if (hi) o += row(5, -16, 16, -34, () => mark(pt, hi, c2)) + row(5, -18, 18, -23, () => mark(pt, hi, c2)) + row(6, -18, 18, -9.500, () => E(0, 0, 1, 1, hi)); }
@@ -262,8 +265,6 @@ function folk(lk, w, part, happy) { // part: nothing = the whole person; 'body' 
   if (bare) { o += P('M-16 -66Q-18 -52 -16 -40H16Q18 -52 16 -66Q0 -74 -16 -66Z', sk) + P('M6 -70Q14 -69 16 -66Q18 -52 16 -40H8Q12 -54 6 -70Z', sd) + L('M-10 -52Q-6 -48 -2 -52M2 -52Q6 -48 10 -52M0 -60V-46', '#fffaf0', 1.4) + P('M-10 -68Q0 -56 10 -68L8 -70Q0 -62 -8 -70Z', '#fffaf0') + [-7, -3.500, 0, 3.500, 7].map((x) => P(`M${x - 1} ${-63 + (7 - Math.abs(x)) * 0.5}l1 5l1 -5z`, '#f4e8cf')).join(''); }
   else { o += P('M-16 -66Q-18 -52 -17 -40H17Q18 -52 16 -66Q0 -74 -16 -66Z', top) + P('M6 -70Q14 -69 16 -66Q18 -52 17 -40H8Q12 -54 6 -70Z', sh(top, 0.76)) + (w ? P('M-9 -69Q0 -60 9 -69Q0 -73 -9 -69Z', veil ? top : sk) : P('M-5 -70L0 -62L5 -70Z', sk) + L('M0 -62V-42', sh(top, 0.6), 1) + [-57, -51, -45].map((y) => E(0, y, 1.100, 1.100, '#f0b52c')).join(''))
     + P(w ? 'M-16 -66L-8 -70L17 -44L15 -38Z' : 'M-18 -47H18V-39H-18Z', w ? c3 : c1) + L(w ? 'M-13 -65L15 -41' : 'M-17 -43H17', w ? sh(c3, 0.8) : hi || c3, 1.3) + (w && !veil ? L('M-7 -67Q0 -58 7 -67', '#f0b52c', 2) + ball(0, -61, 2, '#f0b52c') : ''); }
-  // arms: one waves, one holds the hip
-  const sl = bare || (w && papua) ? sk : top; const armU = L('M15 -63Q24 -64 28 -76', sl, 7.500), armF = L('M27.500 -74L30 -84', sk, 6) + ball(30.500, -87, 4.600, sk) + L('M28 -90L27 -94M31 -91V-95M34 -89L36 -92', sk, 2) + (w || papua ? L('M25 -71L30 -73', '#f0b52c', 2) : ''); o += L('M-15 -63Q-27 -56 -20 -44', sl, 7.500) + L('M-21 -47L-15 -43', sk, 6); if (part === 'body') return o; if (part === 'arm') return armU; if (part === 'fore') return armF; if (part === 'head') o = ''; else o += armU + armF;
   // head
   const hy = -84; if (veil) o += P('M-19 -84Q-20 -106 0 -106Q20 -106 19 -84Q22 -68 14 -62Q0 -56 -14 -62Q-22 -68 -19 -84Z', hat === 'rimpu' ? c2 : c1) + P('M8 -105Q20 -102 19 -84Q22 -68 14 -62Q8 -59.500 4 -59.500Q16 -76 8 -105Z', sh(hat === 'rimpu' ? c2 : c1, 0.78));
   else if (w) o += P('M-18 -82Q-20 -102 0 -102Q20 -102 18 -82Q20 -72 13 -68H-13Q-20 -72 -18 -82Z', hair) + (hat === 'bun' || hat === 'siger' || hat === 'beads' || hat === 'band' ? ball(0, -105, 7.500, hair) + (hat === 'bun' ? L('M-8 -108L9 -103', '#f0b52c', 2) + ball(-9, -108.500, 2, '#e2503f') : '') : '');
@@ -283,7 +284,7 @@ function sape() { return G(0, 0, 1, SHD(3, 2, 14, 4) + P('M-11 0V-38Q-11 -46 -4 
 function ondel() { return G(0, 0, 0.92, SHD(4, 3, 24, 6) + P('M-22 0L-14 -52H14L22 0Q0 7 -22 0Z', '#c8332b') + P('M4 -52H14L22 0Q12 3.500 7 4Z', '#982319') + P('M-14 -40L12 -52L15 -44L-16 -30Z', '#2f8f5a') + ball(0, -66, 15, '#e2503f') + P('M-12 -80Q0 -88 12 -80Q0 -76 -12 -80Z', '#ffd23f') + Array.from({ length: 11 }, (_, i) => { const a = Math.PI + (i / 10) * Math.PI; return L(`M${f1(Math.cos(a) * 12)} ${f1(-76 + Math.sin(a) * 8)}L${f1(Math.cos(a) * 28)} ${f1(-78 + Math.sin(a) * 26)}`, ['#2f8fd0', '#ffd23f', '#e0659a', '#3fb08c'][i % 4], 2.200) + ball(Math.cos(a) * 29, -78 + Math.sin(a) * 27, 2, '#fff'); }).join('') + E(-5.500, -68, 3.400, 4, '#fff') + E(5.500, -68, 3.400, 4, '#fff') + E(-5, -68, 1.600, 2.200, '#1c1410') + E(5, -68, 1.600, 2.200, '#1c1410') + P('M-6 -59Q0 -53 6 -59Q0 -61 -6 -59Z', '#fff') + L('M-8 -74L-3 -73M8 -74L3 -73', '#1c1410', 1.600)); }
 function kolintang() { return SHD(5, 3, 30, 6) + L('M-26 2V-16M26 2V-16', '#6b4a30', 3) + P('M-30 -20L-24 -28H26L32 -18L-28 -12Z', '#8a5f3c') + [-22, -14, -6, 2, 10, 18].map((x, i) => P(`M${x - 3} ${-29 + i * 0.4}h7l${2} ${14 - i}h-7z`, i % 2 ? '#c98a4a' : '#e0a860')).join('') + L('M-8 -40L4 -26M20 -42L12 -26', '#e3c48e', 2) + ball(4, -25, 2.600, '#e2503f') + ball(12, -25, 2.600, '#e2503f'); }
 const propArt = (k) => { const v = PROP_ART[k]; return typeof v === 'function' ? v() : Art0.goods[v] ? G(0, 0, 1.15, Art0.goods[v]()) : ''; };
-Object.assign(Art0, { folk, propArt });
+Object.assign(Art0, { folk, propArt }); Object.assign(Art0._, { mark, folkHat });
 // tiny islets and coral reefs that make the open sea less empty
 const ring = (a, b) => E(0, 2, a + 9, b + 5, '#79d3d3', 0, 0.55) + E(0, 1, a + 4, b + 2, '#a9e6e0', 0, 0.7);
 Object.assign(Art0.decor, {

@@ -82,6 +82,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 @media(max-height:700px){.sheet .town{height:92px}.sheet .town .sp{zoom:.84}}
 .sheet .hd{display:flex;gap:10px;align-items:center}.sheet .hd svg,.sheet .hd .pi{width:74px;height:74px;flex:none;margin:-12px 0 -8px -4px}
 .hd h2{margin:0;font-size:21px;font-weight:900;line-height:1.15}.scroll{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px 3px}
+.goalb{display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:7px 8px 10px 14px;margin-bottom:8px;border-radius:18px;background:linear-gradient(#ffe88f,#ffc93c);box-shadow:0 5px 0 #c98d10,0 9px 16px rgba(60,40,0,.28);color:#7a2a10;font-weight:900;font-size:16.5px;text-align:left}.goalb b{animation:goalb 1.1s ease-in-out infinite}.goalb i{font-style:normal;font-size:20px}.goalb span{flex:1}.goalb b{background:var(--red);color:#fff;border-radius:12px;padding:7px 12px 8px;font-size:15.5px;white-space:nowrap}@keyframes goalb{50%{transform:scale(1.06)}}
+.farl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -4px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.farl button{flex:none;display:flex;align-items:center;gap:6px;min-height:50px;padding:4px 13px 7px 8px;border-radius:15px;font-size:14px;max-width:190px;text-align:left;line-height:1.25}.farl b{font-weight:900}
+#bInfo{margin-left:auto;flex:none;min-height:46px;padding:5px 12px 8px;font-size:14px;border-radius:14px;color:var(--blue)}.sqs>div{min-width:0}#game.can #mini,#game.can #side{opacity:0;pointer-events:none}
 .pickb{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:8px}.pkp{flex:none;width:92px;display:grid;place-items:center}.pkt b{display:block;font-weight:900;font-size:18px;line-height:1.25}.pkt .sub{display:block;font-size:13px}
 .slots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;background:#e8f3ee;border-radius:12px;padding:7px 8px;margin-bottom:7px}.slots b{width:100%;font-size:13px;font-weight:900}.slots i{flex:1;max-width:38px;aspect-ratio:4/5;border-radius:6px;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 rgba(20,60,60,.25)}.slots i.no{background:transparent;border:2px dashed #a9c4ba;box-shadow:none;box-sizing:border-box}.slots i.new{animation:slotn .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes slotn{0%{transform:translateY(60px) scale(2.2);opacity:0}60%{opacity:1}100%{transform:none}}
 .shopi .ic{position:relative}.shopi .ic em{position:absolute;right:-5px;bottom:-4px;background:#e2503f;color:#fff;font-style:normal;font-weight:900;font-size:12px;border-radius:9px;padding:0 6px;border:2px solid #fff}.shopi button{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:86px}.shopi button small{font-size:11.5px;opacity:.85}
@@ -160,6 +163,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 /* looks */
 .lookbtn{display:flex;align-items:center;gap:6px;padding:2px 8px 5px;min-height:46px;border-left:9px solid var(--c)}.lookbtn svg,.lookbtn .pi{width:62px;height:46px;flex:none}.prow{display:grid;grid-template-columns:auto 1fr;gap:6px;margin-bottom:6px}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}.swatches button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);font-size:15px;color:#fff}.swatches button[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:2px}.vehs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.vehs button{padding:4px 2px 8px;font-size:12px;display:flex;flex-direction:column;align-items:center}.vehs svg,.vehs .pi{width:84px;height:62px}.vehs button[aria-pressed=true]{background:#ffe27a;box-shadow:inset 0 -4px 0 var(--gold2)}
+.big2{width:100%;margin-bottom:12px;flex-direction:column;line-height:1.25}.big2 small{display:block;font-size:12.5px;font-weight:700;opacity:.9}
+.wbar{pointer-events:auto;justify-content:space-between;border-left:9px solid var(--c)}.wbar .wt{min-width:0}.wbar .wt b{display:block;font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wbar .wt small{display:block;font-size:12.5px;font-weight:700;color:var(--mute);line-height:1.3}.wbar .wt small b{display:inline}.wbar button{flex:none;min-height:46px;display:flex;align-items:center;gap:6px;padding:4px 13px 7px;border-radius:14px;font-size:13.5px;filter:none!important;opacity:1!important}.wbar svg{width:20px;height:20px}
+#game.watching #side,#game.watching #mini{display:none}#modal.mir button{pointer-events:none;opacity:.55}.cback{display:inline-block;width:26px;height:33px;border-radius:5px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#2f7f8c 0 4px,#3fa9b8 4px 8px);box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .mirror{pointer-events:none}.mirror button{filter:saturate(.6);opacity:.75}.watch{align-self:center;background:var(--green);color:#fff;border-radius:99px;padding:3px 14px 4px;font-weight:800;font-size:13px}
 .dirs button.ul,.dirs button.ur,.dirs button.dl,.dirs button.dr{width:46px;height:42px;border-radius:14px}.dirs button.ul svg,.dirs button.ur svg,.dirs button.dl svg,.dirs button.dr svg{width:22px;height:22px}.dirs .ul{left:4px;top:4px}.dirs .ur{right:4px;top:4px}.dirs .dl{left:4px;bottom:4px}.dirs .dr{right:4px;bottom:4px}
 
@@ -182,19 +188,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div class="seg" id="langs2"><button data-l="ja">日本語</button><button data-l="id">Bahasa Indonesia</button></div>
   <div class="seg sndrow" style="margin-top:8px"></div>
   <div id="tutRow"><button id="tutBtn" style="width:100%"></button><p class="sub" id="tutNote" style="text-align:center;margin:4px 0 10px"></p></div>
+  <button class="main big2" id="rejoinBtn" hidden></button>
   <div class="row tabs"><button id="tabLocal"></button><button id="tabOnline"></button></div>
   <div id="paneLocal">
-    <button class="main" id="resumeBtn" hidden style="width:100%;margin-bottom:12px"></button>
+    <button class="main big2" id="resumeBtn" hidden></button><button id="newBtn" hidden style="width:100%;min-height:54px;margin-bottom:6px"></button><div id="newForm">
     <div class="names"><div class="field"><label for="nPlayers" id="lPlayers"></label><select id="nPlayers"><option>2</option><option>3</option><option>4</option></select></div>
     <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div></div>
     <div class="field"><span id="lNames"></span><div id="names"></div></div>
     <div class="names"><div class="field"><label for="nDice" id="lDice"></label><select id="nDice"><option value="1" selected>1</option><option value="2">2</option></select></div><div class="field"><label for="nAdult" class="lAdult"></label><select id="nAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select></div></div><p class="sub adultD" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="nArea" class="lArea"></label><select id="nArea" class="area"><option value="all" selected></option><option value="jawa"></option><option value="barat"></option><option value="timur"></option></select><span class="sub areaD"></span></div>
-    <button class="main" id="startBtn" style="width:100%"></button>
+    <button class="main" id="startBtn" style="width:100%"></button></div>
   </div>
   <div id="paneOnline" hidden>
     <p class="sub" id="oIntro"></p>
-    <button class="main" id="rejoinBtn" hidden style="margin-bottom:12px;width:100%"></button>
     <div class="field"><label for="oName" id="lOName"></label><input id="oName" maxlength="10" autocomplete="nickname"></div>
     <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
     <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div>
@@ -1145,6 +1151,20 @@ function reachable(B, from, steps, dest, blocked) {
   return out;
 }
 
+// squares you can finish on, with the way there. The one who carries the tuyul walks past a rival when there is such a way.
+function waysFor(st, pi, n) {
+  const B = board(st), from = st.players[pi].pos, g = goats(st), out = reachable(B, from, n, st.dest, g); if (!st.wy || st.tuyul.holder !== pi || n > 40) return out;
+  const riv = {}; st.players.forEach((q, i) => { if (i !== pi) riv[q.pos] = 1; }); const seen = new Set(), best = {};
+  (function go(node, prev, left, path, met) {
+    const key = node + '|' + prev + '|' + left + '|' + met; if (seen.has(key)) return; seen.add(key);
+    if (left === 0) { if (met && !best[node]) best[node] = path; return; }
+    let nb = B.adj[node]; const fr = nb.filter((m) => !g[m]); if (fr.length) nb = fr;
+    for (const m of nb) { if (m === prev && nb.length > 1) continue; go(m, node, left - 1, path.concat(m), met || (riv[m] ? 1 : 0)); }
+  })(from, null, n, [from], 0);
+  for (const k in best) if (out[k]) out[k] = best[k];
+  return out;
+}
+
 const heliports = (st) => board(st).helis;
 // what a square does right now (the red tuyul can turn squares red for a while)
 const sqType = (st, id) => (st.redSq && st.redSq[id] > st.monthsPlayed ? 'minus' : board(st).nodes[id].type);
@@ -1339,7 +1359,7 @@ function newGame(opts) {
     years: opts.years || 1, diceCount: opts.dice || 1,
     phase: 'start', dice: null, options: null, last: null, pending: null, cardUsed: false,
     dest: null, destBonus: 0, settlement: null, settleSeq: 0,
-    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null,
+    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.old ? 0 : 1,
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
@@ -1363,7 +1383,7 @@ function startRoll(st, nDice) {
   st.dice = Array.from({ length: nDice }, () => rint(st, 1, 6));
   if (p.slow > 0) { p.slow--; st.dice = [Math.ceil(st.dice[0] / 2)]; log(st, 'slowRoll', { pl: st.cur }); }
   const total = st.dice.reduce((s, x) => s + x, 0);
-  st.options = reachable(board(st), p.pos, total, st.dest, goats(st));
+  st.options = waysFor(st, st.cur, total);
   st.walk = { path: [p.pos], left: total };
   st.phase = 'choose';
   log(st, 'roll', { pl: st.cur, dice: st.dice });
@@ -1515,7 +1535,7 @@ function apply(state, a) {
       if (!c.uses || rnd(st) < 0.3) p.cards.splice(i, 1); st.cardUsed = true;
       log(st, 'useCard', { pl: pi, card: a.card });
       if (c.kind === 'move') startRoll(st, c.n);
-      else if (c.kind === 'fixed') { st.dice = []; st.options = reachable(board(st), p.pos, c.n, st.dest, goats(st)); st.walk = { path: [p.pos], left: c.n }; st.phase = 'choose'; }
+      else if (c.kind === 'fixed') { st.dice = []; st.options = waysFor(st, pi, c.n); st.walk = { path: [p.pos], left: c.n }; st.phase = 'choose'; }
       else if (c.kind === 'fly') { st.phase = 'fly'; st.pending = a.card; }
       else if (c.kind === 'target') { st.phase = 'target'; st.pending = a.card; }
       else if (c.kind === 'pickN') { st.phase = 'pickN'; st.pending = a.card; }
@@ -1552,7 +1572,7 @@ function apply(state, a) {
     case 'PICKN': {
       if (st.phase !== 'pickN' || !(a.n >= 1 && a.n <= 6)) throw new Error('bad number');
       st.pending = null; st.dice = [a.n];
-      st.options = reachable(board(st), p.pos, a.n, st.dest, goats(st)); st.walk = { path: [p.pos], left: a.n }; st.phase = 'choose';
+      st.options = waysFor(st, pi, a.n); st.walk = { path: [p.pos], left: a.n }; st.phase = 'choose';
       log(st, 'ojol', { pl: pi, n: a.n }); break;
     }
     case 'TARGET': {
@@ -1816,7 +1836,7 @@ function selfTest() {
 }
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
-  board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
+  board, newGame, apply, waysFor, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
   selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);
@@ -2258,6 +2278,27 @@ TX.id.news.airGift = (p) => ['✈', 'Menang undian di bandara!', `${p.pl} dapat 
 
 Object.assign(TX.ja, { shopLook: 'この売り場で買えるカード。止まると買えます。' });
 Object.assign(TX.id, { shopLook: 'Kartu yang dijual di sini. Berhenti di petak ini untuk membeli.' });
+// ===== Text added after the feedback of 31 December 2026 =====
+Object.assign(TX.ja, {
+  goGoal: '目的地にちょうど着ける！', goW: '行く', infoSt: '駅の情報', infoSq: 'くわしく', getW: 'もらえるお金', destsL: '行ける場所',
+  sqInfo: { heli: '止まると、4か所のヘリポートから1つ選んで無料で飛べます。飛ばずに残ってもかまいません。どこへ飛べるかは、止まってからのお楽しみ！', airport: '飛行機の路線の入り口です。海の上を、少ないマスで遠くまで行けます。止まるとカードがもらえることもあります。', event: '止まると何かが起きます。いいことも、こまったこともあります。', prize: '止まると福引きができます。大当たりは大金です！' },
+});
+Object.assign(TX.id, {
+  goGoal: 'Pas sampai di tujuan!', goW: 'Ke sana', infoSt: 'Info stasiun', infoSq: 'Info', getW: 'Hadiah', destsL: 'Bisa ke',
+  sqInfo: { heli: 'Kalau berhenti di sini, kamu bisa terbang gratis ke 1 dari 4 helipad. Boleh juga tidak terbang. Tujuannya baru ketahuan setelah berhenti!', airport: 'Pintu masuk jalur udara. Lewat laut jadi jauh lebih dekat karena petaknya sedikit. Kadang dapat kartu juga.', event: 'Kalau berhenti di sini, sesuatu terjadi. Bisa untung, bisa juga apes.', prize: 'Kalau berhenti di sini, kamu ikut undian. Hadiah utamanya besar!' },
+});
+TX.ja.sq.event = '「？」マス'; TX.id.sq.event = 'Petak "?"';
+TX.ja.lg.event = '「？」マス＝何かが起きる'; TX.id.lg.event = 'Petak ? = kejadian';
+Object.assign(TX.ja, {
+  fresh: 'はじめから', resumeS: (n, y, m) => `${n}人・${y}年目の${m}月`, freshQ: 'はじめから遊びますか？', freshW: '途中のゲームは消えます。', freshY: 'はじめから', keepIt: 'やめる',
+  roomQ: (c) => `新しい部屋を作りますか？`, roomW: (c) => `途中の部屋 ${c} に戻るボタンは消えます。コード「${c}」を覚えておけば、あとで入れます。`, roomY: '新しく作る', backRoom: (c) => `🌐 部屋 ${c} に戻る`, backSub: 'オンラインの続き',
+  watchT: (n) => `${n} の番`, mineB: '自分のカードと物件', secret: 'どんなカードかは、ひみつです', looks: (w) => `${w} を見ています`,
+});
+Object.assign(TX.id, {
+  fresh: 'Mulai baru', resumeS: (n, y, m) => `${n} pemain, tahun ${y} bulan ${m}`, freshQ: 'Mulai dari awal?', freshW: 'Permainan yang belum selesai akan hilang.', freshY: 'Mulai baru', keepIt: 'Batal',
+  roomQ: (c) => 'Buat room baru?', roomW: (c) => `Tombol kembali ke room ${c} akan hilang. Ingat kodenya "${c}" kalau mau masuk lagi.`, roomY: 'Buat baru', backRoom: (c) => `🌐 Kembali ke room ${c}`, backSub: 'Lanjutan online',
+  watchT: (n) => `Giliran ${n}`, mineB: 'Kartu & properti saya', secret: 'Isinya rahasia', looks: (w) => `Melihat ${w}`,
+});
 // ===== Sound: every effect and every tune is made here from simple waves (no sound files, nothing borrowed) =====
 // Each sound is calculated once in the background (OfflineAudioContext) and then only played back, so it costs a phone almost nothing.
 const SND = (() => {
@@ -3608,7 +3649,8 @@ function flowWater(g, W, V, now) { // light running downstream, rings on the lak
 // World units: board x*1.3, y*1.14 (slightly tilted). cam = centre of the view + zoom.
 const WX = 1.3, WY = 1.14;
 const cv = $('map'), cx2 = cv.getContext('2d');
-const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#2a9455', card: '#f0b52c', shop: '#8e5bd0', heli: '#f7f3e8', prize: '#f08ab0', airport: '#4a8fe0', redx: '#b01f1f' };
+const SQ_MARK = { event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', heli: '<ellipse cx="0" cy="-2.400" rx="15.500" ry="10" fill="#1f7a4a"/><path d="M-4.500 -7.500V3M4.500 -7.500V3M-4.500 -2.300H4.500" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>', prize: '<path d="M-6 -5H6V3H-6Z" fill="#fff"/><path d="M-7 -7.500H7V-4.500H-7Z" fill="#fff3c8"/><path d="M0 -7.500V3" stroke="#e2503f" stroke-width="2.200"/><path d="M0 -8Q-5 -12 -5 -9Q-4 -7.500 0 -7.500Q5 -7.500 5 -9.500Q4 -12 0 -8" fill="none" stroke="#e2503f" stroke-width="1.600"/>', redx: '<path d="M-6 -6L6 2.500M6 -6L-6 2.500" stroke="#ffd23f" stroke-width="3.400" stroke-linecap="round"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>', airport: '<g transform="translate(0 -2.500) scale(1.150 .86)"><path d="M-8 1L-1.500 0L-4 -7H-1.500L3.500 -.8L7 -1.500Q9 -1.500 8.800 .2Q8.500 1.300 7 1.500L3.500 2L1 8H-1.500L-.8 2.600L-6.500 3.400Z" fill="#fff"/></g>' }; // the little picture on a square
+const SQ = { plus: '#3f7fe0', minus: '#e2503f', event: '#1fb6dc', card: '#f0b52c', shop: '#8e5bd0', heli: '#f7f3e8', prize: '#f08ab0', airport: '#274a78', redx: '#b01f1f' };
 const COLS = ['#e2503f', '#3f7fe0', '#2f9f5f', '#9a5bd0', '#f0862c', '#e0659a', '#1f9aa0', '#8a6a4c']; // colours players can pick
 const pcol = (i) => COLS[S && S.players[i] ? S.players[i].c : i]; const pveh = (i) => (S && S.players[i] ? S.players[i].v : 'kereta');
 let cam = null, camTo = null, view = { w: 0, h: 0, dpr: 1, top: 120, bottom: 150 }, dirty = true, W3 = null, fxList = [], tokens = [], raf = 0;
@@ -3741,14 +3783,15 @@ new ResizeObserver(resize).observe(cv);
 
 // ---------- gestures: drag, pinch, wheel, tap ----------
 const ptr = new Map(); let g0 = null, movedPx = 0, lastTouch = -1e9;
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); movedPx = 0; camTo = null; lastTouch = performance.now(); startG(); });
+const noTouch = () => typeof watching === 'function' && watching();
+cv.addEventListener('pointerdown', (e) => { if (noTouch()) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); movedPx = 0; camTo = null; lastTouch = performance.now(); startG(); });
 function startG() { const v = [...ptr.values()]; g0 = cam && v.length ? { cam: { ...cam }, a: [...v[0]], b: v[1] && [...v[1]] } : null; }
 cv.addEventListener('pointermove', (e) => { if (!ptr.has(e.pointerId) || !g0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); const v = [...ptr.values()];
   if (v.length >= 2 && g0.b) { const d0 = Math.hypot(g0.a[0] - g0.b[0], g0.a[1] - g0.b[1]), d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]), z = Math.min(2.2, Math.max(zMin(), g0.cam.z * d / Math.max(20, d0))), mx = (g0.a[0] + g0.b[0]) / 2, my = (g0.a[1] + g0.b[1]) / 2, wx = g0.cam.x + (mx - view.w / 2) / g0.cam.z, wy = g0.cam.y + (my - view.h / 2) / g0.cam.z, nx = (v[0][0] + v[1][0]) / 2, ny = (v[0][1] + v[1][1]) / 2; cam = clampCam({ x: wx - (nx - view.w / 2) / z, y: wy - (ny - view.h / 2) / z, z }); movedPx = 99; return redraw(); }
   const dx = v[0][0] - g0.a[0], dy = v[0][1] - g0.a[1]; movedPx = Math.max(movedPx, Math.hypot(dx, dy)); if (movedPx > 7) { cam = clampCam({ x: g0.cam.x - dx / g0.cam.z, y: g0.cam.y - dy / g0.cam.z, z: g0.cam.z }); redraw(); } });
-const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && flying()) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 100) / 100 }); };
+const ptrEnd = (e) => { const had = ptr.delete(e.pointerId); if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam && flying()) skipFlight(); else if (had && !ptr.size && movedPx <= 7 && e.type === 'pointerup' && cam) onTap(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top); startG(); if (movedPx > 7 && !ptr.size && cam && S && typeof uiSend === 'function' && ON && canAct()) uiSend({ k: 'cam', x: Math.round(cam.x), y: Math.round(cam.y), z: Math.round(cam.z * 1000) / 1000 }); };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
-cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!cam || noTouch()) return; camTo = null; const [wx, wy] = toWorld(e.clientX, e.clientY), z = Math.min(2.2, Math.max(zMin(), cam.z * (e.deltaY > 0 ? 1 / 1.13 : 1.13))); cam = clampCam({ x: wx - (e.clientX - view.w / 2) / z, y: wy - (e.clientY - view.h / 2) / z, z }); redraw(); }, { passive: false });
 function nodeAt(px, py) { const [x, y] = toWorld(px, py); let best = null, bd = 30 / Math.max(0.5, cam.z) + 12; for (const [id, p] of Object.entries(world().P)) { const city = E.CITY[id], d = Math.min(Math.hypot(p[0] - x, p[1] - y), city ? Math.hypot(p[0] - x, p[1] - 28 - y) : 1e9); if (d < bd) { bd = d; best = id; } } return best; }
 
 // ---------- drawing ----------
@@ -3801,10 +3844,10 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   // squares
   const nodes = w.B.nodes, vfar = z < 0.1;
   drawAir();
-  if (!vfar) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city') continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : ty === 'airport' ? 1.35 : 1;
+  if (z > 0.045) for (const id in nodes) { const n = nodes[id]; if (n.type === 'city' || (vfar && n.type !== 'heli' && n.type !== 'airport')) continue; const p = w.P[id]; if (!see(p[0], p[1], 30)) continue; const rx = S && E.isRedX(S, id), ty = rx ? 'redx' : n.type, c = SQ[ty], [x, y] = p, big = ty === 'shop' ? 1.2 : ty === 'heli' ? 1.6 : ty === 'prize' ? 1.3 : ty === 'airport' ? 1.35 : 1;
     if (n.air) { g.fillStyle = 'rgba(255,255,255,.95)'; const q = far ? 1.3 : 1; for (const [a, b, e] of [[-22, 6, 13], [-8, -4, 16], [10, -3, 15], [23, 6, 12], [0, 9, 18]]) { g.beginPath(); g.ellipse(x + a * q, y + b * q, e * q, e * 0.72 * q, 0, 0, 7); g.fill(); } }
-    if (far) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, ty === 'heli' ? 27 : 19, ty === 'heli' ? 22 : 15.5, 0, 0, 7); g.fill(); if (ty === 'heli') { g.fillStyle = '#1f7a4a'; g.beginPath(); g.ellipse(x, y, 25, 20, 0, 0, 7); g.fill(); label(g, x, y, 'H', 'rgba(0,0,0,0)', '#ffe27a', 1, 30); } continue; }
-    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + ({ event: '<path d="M-4 -5.500Q-4 -9 0 -9Q4.500 -9 4.500 -5.500Q4.500 -3 1 -2.300V-.8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="1" cy="2.300" rx="1.700" ry="1.400" fill="#fff"/>', heli: '<ellipse cx="0" cy="-2.400" rx="15.500" ry="10" fill="#1f7a4a"/><path d="M-4.500 -7.500V3M4.500 -7.500V3M-4.500 -2.300H4.500" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>', prize: '<path d="M-6 -5H6V3H-6Z" fill="#fff"/><path d="M-7 -7.500H7V-4.500H-7Z" fill="#fff3c8"/><path d="M0 -7.500V3" stroke="#e2503f" stroke-width="2.200"/><path d="M0 -8Q-5 -12 -5 -9Q-4 -7.500 0 -7.500Q5 -7.500 5 -9.500Q4 -12 0 -8" fill="none" stroke="#e2503f" stroke-width="1.600"/>', redx: '<path d="M-6 -6L6 2.500M6 -6L-6 2.500" stroke="#ffd23f" stroke-width="3.400" stroke-linecap="round"/>', card: '<path d="M-5 -8L4 -9L6 2L-3 3Z" fill="#fff"/><path d="M-2 -5.500L2.500 -6" stroke="#c98d10" stroke-width="1.600"/>', shop: '<path d="M-6 -7h12l-2 4h-8zM-5 -2h10v5h-10z" fill="#fff"/>', airport: '<g transform="translate(0 -2.500) scale(1.150 .86)"><path d="M-8 1L-1.500 0L-4 -7H-1.500L3.500 -.8L7 -1.500Q9 -1.500 8.800 .2Q8.500 1.300 7 1.500L3.500 2L1 8H-1.500L-.8 2.600L-6.500 3.400Z" fill="#fff"/></g>' }[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
+    if (far) { const k2 = ty === 'heli' || ty === 'airport' ? Math.max(1.3, 0.5 / z) : 1; put(g, sprite('sf_' + ty, () => [`<ellipse rx="25" ry="21" fill="#fff"/><ellipse rx="${ty === 'heli' ? 22 : 19}" ry="${ty === 'heli' ? 18 : 15.5}" fill="${ty === 'heli' ? '#1f7a4a' : c}"/>` + (ty === 'heli' ? '<path d="M-7 -9V9M7 -9V9M-7 0H7" stroke="#ffe27a" stroke-width="5" fill="none" stroke-linecap="round"/>' : ['event', 'shop', 'prize', 'airport', 'redx'].includes(ty) ? `<g transform="translate(0 3.4) scale(1.5)">${SQ_MARK[ty]}</g>` : ''), -26, -22, 52, 44]), x, y, k2); continue; }
+    put(g, sprite('sq_' + ty, () => { const f = Art.sh; return [`<ellipse cx="5" cy="9" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${f(c, 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${c}"/><ellipse cx="0" cy="-2.6" rx="13" ry="8" fill="none" stroke="${f(c, 1.45)}" stroke-width="2.4"/>` + (SQ_MARK[ty] || ''), -22, -18, 48, 42]; }), x, y, big);
   }
   // standing things, back to front
   const items = [];
@@ -3866,11 +3909,12 @@ function draw(now) {
   const sk = k / still.k; if (q * sk === 1) g.drawImage(still.c, Math.round(dx), Math.round(dy0)); else g.drawImage(still.c, dx, dy0, still.c.width * q * sk, still.c.height * q * sk);
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
-  if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 8; g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
+  if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = Math.max(8, 5 / z); g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
   const V = [x0, y0, x1, y1]; if (!far) { lifeUnder(g, now, V); lifeSeason(g, now, V); }
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
-  for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city'; g.strokeStyle = `rgba(255,${200 + pulse * 40 | 0},60,${0.65 + pulse * 0.35})`; g.lineWidth = far ? 9 : 5; g.beginPath(); g.ellipse(p[0], p[1], (c ? 40 : far ? 32 : 24) + pulse * 4, (c ? (far ? 32 : 22) : far ? 27 : 16) + pulse * 3, 0, 0, 7); g.stroke(); }
-  if (hot.pick) { const p = w.P[hot.pick], b = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 9, u = far ? 1.8 : 1; g.save(); g.translate(p[0], p[1] - (nodes[hot.pick].type === 'city' ? 34 : 24) * u - b); g.scale(u, u); g.fillStyle = 'rgba(20,50,50,.25)'; g.beginPath(); g.moveTo(-13, -21); g.lineTo(17, -21); g.lineTo(2, 3); g.fill(); g.fillStyle = '#e2503f'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-15, -24); g.lineTo(15, -24); g.lineTo(0, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  const rk = Math.max(1, 0.5 / z); // rings keep their size on the screen
+  for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city', q = far ? rk : 1, rx = (c ? 40 : 24) * (far ? 0.86 : 1) * q, ry = (c ? 24 : 16) * (far ? 1.16 : 1) * q; if (z < 0.2) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(p[0], p[1], 15 * q, 12.5 * q, 0, 0, 7); g.fill(); g.fillStyle = c ? (id === S.dest ? '#e2503f' : '#1f6fa8') : SQ[E.isRedX(S, id) ? 'redx' : nodes[id].type]; if (nodes[id].type === 'heli') g.fillStyle = '#1f7a4a'; g.beginPath(); g.ellipse(p[0], p[1], 11.5 * q, 9.4 * q, 0, 0, 7); g.fill(); } g.strokeStyle = 'rgba(90,50,0,.45)'; g.lineWidth = (far ? 7.5 : 7) * q; g.beginPath(); g.ellipse(p[0], p[1], rx + pulse * 4 * q, ry + pulse * 3 * q, 0, 0, 7); g.stroke(); g.strokeStyle = `rgba(255,${206 + pulse * 40 | 0},50,${0.8 + pulse * 0.2})`; g.lineWidth = (far ? 5 : 5) * q; g.stroke(); }
+  if (hot.pick) { const p = w.P[hot.pick], b = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 9, u = far ? Math.max(1.8, 0.9 / z) : 1; g.save(); g.translate(p[0], p[1] - (nodes[hot.pick].type === 'city' ? 34 : 24) * u - b); g.scale(u, u); g.fillStyle = 'rgba(20,50,50,.25)'; g.beginPath(); g.moveTo(-13, -21); g.lineTo(17, -21); g.lineTo(2, 3); g.fill(); g.fillStyle = '#e2503f'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-15, -24); g.lineTo(15, -24); g.lineTo(0, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   tokens.map((_, i) => i).sort((a, b) => tokens[a].y - tokens[b].y).forEach((o) => {
     const t = tokens[o], cur = S && o === S.cur, s = far ? Math.max(2.1, 0.62 / z) : 1;
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
@@ -5332,13 +5376,15 @@ const nameOf = (i) => S.players[i].name;
 
 // ---------- applying actions ----------
 function save() { if (!ON && !TUT) store.set('game', S); }
+const watching = () => !!(ON && ON.started && S && S.phase !== 'over' && !canAct());
+const mySeat = () => (ON && ON.order ? ON.order.indexOf(myCid) : S.cur);
 const queue = []; // several actions in a row (buy everything); waits for the network
 function acts(list) { queue.push(...list); pumpQ(); }
 function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || ON.pumping)) || !canAct()) return setTimeout(pumpQ, 60); const a = queue.shift(); try { E.apply(S, a); } catch (e) { return pumpQ(); } act(a); setTimeout(pumpQ, 40); }
 function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
-  save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
+  save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; $('modal').classList.remove('mir'); } // whoever acted has closed the sheet we were watching
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0; if (cut) { SND.play('whoosh'); SND.play('card', { at: 0.16, v: 0.7 }); } const land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
@@ -5353,6 +5399,7 @@ function applyLocal(a) {
   if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
   if (S.phase === 'over' && pp !== 'over') q.push({ k: '_over' });
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
+  if (mineOpen && (newsQ.length || S.cur !== pc)) closeMine(); // something happens, or it is my turn: my own sheet makes room
   const air = (a.type === 'FLY' || (a.type === 'HELI' && a.to)) && !(ON && (ON.replaying || ON.late > 2)) ? flight(pc, S.players[pc].pos) : 0; // the helicopter flies over the map with the camera
   if (air) { busy = true; const end = () => { if (flying()) return setTimeout(end, 60); busy = false; render(); if (cut && newsQ.length) setTimeout(showNews, cut); else showNews(); }; setTimeout(end, 200); render(); return; }
   render();
@@ -5364,7 +5411,7 @@ function applyLocal(a) {
 // ---------- moving ----------
 let canMode = false, pickTo = null; // "いけるかな": show every square you can finish on; pickTo = the one tapped, waiting for a yes
 const myMove = () => S && S.phase === 'choose' && !busy && canAct() && !(ON && ON.sending) && !queue.length;
-function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() ? Object.keys(S.options) : [] }; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
+function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() || watching() ? Object.keys(S.options) : [] }; if (!myMove()) return { path, ring: canMode && watching() ? Object.keys(S.options) : [] }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
 function go(id) { if (!myMove()) return; if (E.stepBack(S) === id && !E.stepOptions(S).includes(id)) return act({ type: 'UNDO' }); if (E.stepOptions(S).includes(id)) act({ type: 'STEP', to: id }); }
 function jump(to) { // walk there by itself
   if (S.walk.path.length > 1) { acts([{ type: 'RESTART' }]); return setTimeout(function w() { if (queue.length || (ON && ON.sending) || busy) return setTimeout(w, 60); jump(to); }, 60); }
@@ -5379,15 +5426,20 @@ function dirMap() { // direction -> neighbour square, choosing the best overall 
   rec(0, 0); return { m: best, back: back && !fw.includes(back) ? back : null };
 }
 function choosePick(id) { pickTo = id; uiSend({ k: 'pick', id }); fitPick(); renderAct(); redraw(); }
-function fitPick() { const ps = S.options[pickTo].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
+function fitPick() { fitAllOf(S.options[pickTo]); }
+function fitAllOf(ids) { // everything inside the free part of the screen, with room for the rings
+  const ps = ids.map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.max(zMin(), Math.min(1.1, (view.w - 96) / Math.max(1, x1 - x0), (view.h - view.top - view.bottom - 120) / Math.max(1, y1 - y0)));
+  moveCam({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 + offY() / z, z });
+}
 function onTap(x, y) {
-  if (!S) return; const id = nodeAt(x, y); if (!id) return;
+  if (!S) return; if (myMove() && canMode) { let best = null, bd = 27; for (const k in S.options) { const p = wpos(k), q = toScreen(p[0], p[1]), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = k; } } if (best) return choosePick(best); }
+  const id = nodeAt(x, y); if (!id) return;
   if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
-  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id);
+  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id); else if (!TUT && ['heli', 'airport', 'event', 'prize'].includes(E.sqType(S, id))) openView('sq:' + id);
 }
 document.addEventListener('keydown', (e) => {
   if (!S || $('game').hidden || !$('setup').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = e.key;
-  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && /talk|change/.test($('modal').className)) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk')) closeModal(); return; }
+  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && /talk|change/.test($('modal').className)) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk') && !mirror) closeModal(); return; }
   const d = { ArrowUp: 'u', ArrowRight: 'r', ArrowDown: 'd', ArrowLeft: 'l' }[k]; if (d) { const b = document.querySelector('.dirs .' + d); if (b) { e.preventDefault(); if (!b.disabled) b.click(); } }
   if ((k === 'Enter' || k === ' ') && document.activeElement.tagName !== 'BUTTON') { const b = document.querySelector('#act button.main'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
   if (k === 'Backspace' || k === 'Escape') { const b = $('bBack') || $('bCancel'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
@@ -5410,15 +5462,18 @@ let hitSeq = '';
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
-  el.className = '';
+  el.className = ''; $('game').classList.toggle('can', canMode && S.phase === 'choose');
   if (S.phase === 'over') {
+    if (ON) store.set('online', null); // a finished room needs no way back
     el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
   const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
+  $('game').classList.toggle('watching', watching());
+  const wbar = (sub) => `<div class="panel say wbar"><span class="wt"><b>👀 ${tx('watchT', [p.name])}</b><small>${sub || net.replace('<br>', ' ')}</small></span><button id="bMine">${I.card}${tx('mineB')}</button></div>`, bar = watching() ? wbar('') : '', barOn = () => { if ($('bMine')) $('bMine').onclick = openMine; };
   if (!mine && !watch) { // someone else is moving: their map and steps are shown live
     const what = S.phase === 'choose' && S.walk ? `${tx('left')} <b style="font-size:20px;color:var(--red)">${S.walk.left}</b> ${tx('sqs')}` : net;
-    el.className = ''; el.innerHTML = say(tx('waitTurn', [p.name]), what); return;
+    el.className = ''; el.innerHTML = watching() ? wbar(S.phase === 'choose' && pickTo && S.options[pickTo] ? tx('looks', [stripTags(posName(pickTo))]) : what) : say(tx('waitTurn', [p.name]), what); barOn(); return;
   }
   el.className = watch ? 'mirror' : '';
   if (S.phase === 'skipped') {
@@ -5448,12 +5503,13 @@ function renderAct() {
       $('bStop').onclick = () => act({ type: 'STOP' });
     } else if (canMode && pickTo && S.options[pickTo]) { // tapped a square: say what it is, then go or not
       const c = B.nodes[pickTo].type === 'city', ty = E.sqType(S, pickTo), d = E.distances(B, S.dest)[pickTo];
-      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div></div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
-      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
+      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')} +${money(S.destBonus)}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div>${c || ['heli', 'airport', 'event', 'prize', 'shop'].includes(ty) ? `<button id="bInfo">${tx(c ? 'infoSt' : 'infoSq')}</button>` : ''}</div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
+      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); fitOptions(); renderAct(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo); if ($('bInfo')) $('bInfo').onclick = () => openView((c ? 'st:' : ty === 'shop' ? 'sh:' : 'sq:') + pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
-      const hit = S.walk.path.length === 1 ? !!S.options[S.dest] : !!E.reachable(B, p.pos, S.walk.left, S.dest)[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
-      el.innerHTML = say(hit ? `<b style="color:var(--red)">${tx('reachQ')}</b>` : canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      const hit = !!S.options[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
+      el.innerHTML = (hit ? `<button id="bGoal" class="goalb"><i>⭐</i><span>${tx('goGoal')}</span><b>${tx('goW')} ▶</b></button>` : '') + (canMode && farApart() ? `<div class="farl" role="group" aria-label="${esc(txt('destsL'))}">${Object.keys(S.options).filter((k) => k !== S.dest).map((k) => { const q = wpos(k), o = wpos(p.pos); return [Math.hypot(q[0] - o[0], q[1] - o[1]), k]; }).sort((a, b) => b[0] - a[0]).map(([, k]) => `<button data-far="${k}">${B.nodes[k].type === 'city' ? pic(Art.station(k), '-60 -98 120 122', 34) : sqPic(E.sqType(S, k))}<b>${esc(stripTags(posName(k)))}</b></button>`).join('')}</div>` : hit ? '' : say(canMode ? tx('canQ') : tx('walkQ'), net)) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      on('[data-far]', (d) => choosePick(d.far)); if ($('bGoal')) $('bGoal').onclick = () => { canMode = true; choosePick(S.dest); };
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
@@ -5477,7 +5533,7 @@ function renderAct() {
   }
   if ($('bCancel')) $('bCancel').onclick = () => act({ type: 'CANCEL' });
   if ($('bMore')) $('bMore').onclick = openMenu;
-  if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
+  if (watch) { el.insertAdjacentHTML('afterbegin', bar); barOn(); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
 const padVeh = () => { const t = tokens[S.cur], N = world().B.nodes[S.players[S.cur].pos], k = N.air ? 'plane' : world().seaN.has(S.players[S.cur].pos) ? 'ship' : pveh(S.cur), v = Art.view(k, k === pveh(S.cur) ? 'r' : 'r', pcol(S.cur)); return pimg(v[0], v.slice(1), 120, Math.round(120 * v[4] / v[3]), '', 'pi'); };
@@ -5493,6 +5549,10 @@ function shopSheet(id) { // a card shop seen from far away: only looking
   const d = E.distances(E.board(S), id)[S.players[S.cur].pos], p = S.players[S.cur];
   return `<div class="sheet" style="padding:0;max-height:none">${shopFront(`${esc(posName(id))} ・ ${tx('farL')} ${d} ${tx('sqs')}`)}<p class="sub" style="margin:8px 2px">${tx('shopLook')}</p><div class="list">${E.shopCards(S, id).map((k) => { const n = p.cards.filter((c) => c === k).length; return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><span class="end"><b>${money(E.cardPrice(S, k))}</b></span></div>`; }).join('')}</div></div>${okBtn()}`;
 }
+function squareSheet(id) { // what a special square does
+  const ty = E.sqType(S, id), d = E.distances(E.board(S), S.dest)[id];
+  return `<div class="hd sqs">${ty === 'heli' ? pic(Art.heli(pcol(S.cur)), '-46 -40 96 66', 92) : sqBig(ty)}<div><h2 style="margin:0">${esc(txt('sq.' + ty))}</h2><div class="sub">${esc(stripTags(posName(id)))}<br>${tx('dest')} ⭐ ${tx('farL')} ${d} ${tx('sqs')}</div></div></div><p style="margin:12px 2px 4px;font-weight:700;line-height:1.7">${tx('sqInfo.' + ty)}</p>${okBtn()}`;
+}
 function askSheet(x) { // "buy this card?" — nothing happens before the yes
   const sell = x[0] === 's', k = x.slice(1), p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
   return `<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`;
@@ -5501,7 +5561,8 @@ function askCard(k, sell) {
   if (!canAct() || S.phase !== 'landed') return; const n = S.players[S.cur].cards.length; openView('ask:' + (sell ? 's' : 'b') + k);
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
-function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
+function fitOptions() { fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
+const farApart = () => { const c = camTo ? camTo.to : cam; return !!c && c.z < 0.2; };
 
 // ---------- top panel ----------
 const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
@@ -5516,12 +5577,13 @@ function renderSide() {
   $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
-$('dest').onclick = () => { if (S) follow(S.dest); };
+$('dest').onclick = () => { if (S && !watching()) { follow(S.dest); sendCam(); } };
 let wide = 0; // whole-map button: 1) everyone and the destination  2) all of Indonesia  3) back
 $('zAll').onclick = () => { if (!cam || cam.z > 0.62) wide = 0; wide = (wide + 1) % 3; if (!wide) return follow(S.players[S.cur].pos);
   if (wide === 1) { const ps = [...S.players.map((p) => p.pos), S.dest].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]), a = [Math.min(...xs), Math.min(...ys)], b = [Math.max(...xs), Math.max(...ys)]; const z = Math.min(view.w / (b[0] - a[0] + 180), (view.h - view.top - view.bottom) / (b[1] - a[1] + 240)); if (z > zMin() * 1.4) return moveCam({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + offY() / Math.min(z, 0.48), z: Math.min(z, 0.48) }); wide = 2; } fitAll(); };
-$('mini').onclick = () => { wide = 2; fitAll(); };
-$('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); };
+$('mini').onclick = () => { if (watching()) return; wide = 2; fitAll(); sendCam(); };
+$('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); sendCam(); };
+$('zAll').addEventListener('click', () => sendCam());
 function render() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
   if (!S || $('game').hidden) return;
@@ -5538,23 +5600,28 @@ function pickLook(cur, taken, cb) {
     $('modalBody').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { picked = true; l.c = +b.dataset.c; cb({ ...l }); draw(); })); $('modalBody').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { l.v = b.dataset.v; const typ = { angkot: 2, bajaj: 1 }[l.v]; if (!picked && typ !== undefined && !taken.includes(typ)) l.c = typ; cb({ ...l }); draw(); })); };
   draw();
 }
+let newOpen = false; $('newBtn').onclick = () => { newOpen = true; renderSetup(); };
+const savedGame = () => { const v = store.get('game'); return v && v.v === 10 && v.phase !== 'over' && E.BOARDS[v.map] ? v : null; };
+function sure(q, w, y, fn) { openModal(`<h2>${q}</h2><p style="font-weight:700;line-height:1.7;margin:6px 0 4px">${w}</p><div class="cmd" style="grid-template-columns:1fr 1.3fr;margin-top:14px"><button id="mOk">${tx('keepIt')}</button><button class="main" id="sureY">${y}</button></div>`, 'bottom'); $('sureY').onclick = () => { $('modal').hidden = true; fn(); }; }
 function renderSetup() {
   if ($('setup') && !$('setup').hidden) { drawSnd(); tuneNow(); }
   if ($('titleArt').dataset.l !== lang) { $('titleArt').dataset.l = lang; $('titleArt').innerHTML = titleScene(); }
-  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
+  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice');  $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); 
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
   box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="prow"><button class="lookbtn" data-look="${i}" style="--c:${COLS[looks[i].c]}" aria-label="${esc(txt('vehicle'))}">${vehPic(looks[i].v, COLS[looks[i].c])}</button><input id="name${i}" maxlength="10" value="${esc(old[i] || (lang === 'id' ? 'Pemain ' : 'プレイヤー') + (i + 1))}"></div>`).join('');
   box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
-  const sv = store.get('game'); $('resumeBtn').hidden = !(sv && sv.v === 10 && sv.phase !== 'over' && E.BOARDS[sv.map]);
+  const sv = savedGame(); $('resumeBtn').hidden = !sv; $('startBtn').innerHTML = tx('start'); $('newBtn').hidden = !sv || newOpen; $('newBtn').innerHTML = tx('fresh'); $('newForm').hidden = !!sv && !newOpen;
+  if (sv) $('resumeBtn').innerHTML = `${tx('resume')}<small>${tx('resumeS', [sv.players.length, sv.year, sv.month])}</small>`;
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
 }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
 function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
-$('startBtn').addEventListener('click', () => {
+$('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
+function startNew() { newOpen = false;
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();
-});
+}
 function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
 $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
 
@@ -5568,19 +5635,22 @@ const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
 const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
 let nowId = 0, autoT = 0, helpT = 0;
 function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
-function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
+function closeModal() { mineOpen = false; $('modal').classList.remove('mir'); const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
-let myView = null, mirror = null;
-function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : k === 'sh' ? shopSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
+let mirDraw = false, myView = null, mirror = null, mineOpen = false, mirAt = 0;
+function openMine() { if (!S || !$('modal').hidden) return; mineOpen = true; openModal(playerSheet(mySeat(), true), 'bottom'); }
+function closeMine() { mineOpen = false; $('modal').hidden = true; }
+const sendCam = () => { if (cam && canAct()) { const c = camTo ? camTo.to : cam; uiSend({ k: 'cam', x: Math.round(c.x), y: Math.round(c.y), z: Math.round(c.z * 1000) / 1000 }); } };
+function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : k === 'sh' ? shopSheet(x) : k === 'sq' ? squareSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
 function onUi(u) { // from the acting player
   if (!S || $('game').hidden) return;
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
   if (canAct() || (u.q || 0) < S.seq - 2) return;
-  if (u.k === 'cam' && performance.now() - lastTouch > 4000) return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
-  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
-  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
-  if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
+  if (u.k === 'cam') return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
+  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } renderAct(); return redraw(); }
+  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); renderAct(); return redraw(); }
+  if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; $('modal').classList.remove('mir'); } if (u.v && mineOpen) return; if (u.v && $('modal').hidden) { mirDraw = true; if (u.v === 'cards') openCards(true); else openView(u.v); mirDraw = false; mirror = u.v; mirAt = performance.now(); $('modal').classList.add('mir'); $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
 }
 // Blue, red, card and "?" squares: nothing is left to choose, so the turn ends by itself after a moment (a tap ends it at once)
 let endT = 0, endSeq = -1;
@@ -5652,10 +5722,11 @@ function stationSheet(id) {
   const fs = E.FESTIVALS.filter((f) => f.city === id), who = S.players.filter((p) => p.pos === id).map((p) => esc(p.name)).join('・'), d = E.distances(E.board(S), id)[S.players[S.cur].pos];
   return `<div class="sheet" style="padding:0;max-height:none">${cityHead(id, `${cityFeat(id)}${cityFeat(id) ? '<br>' : ''}${id === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b> ・ ` : ''}${tx('farL')} ${d} ${tx('sqs')}${E.AIRPORTS.includes(id) ? ` ・ ✈ ${tx('airport')}` : ''}${who ? ` ・ 🚃 ${who}` : ''}`)}${fs.map((f) => `<div class="sub">🎉 ${lang === 'id' ? `Bulan ${f.m}:` : `${f.m}月`} ${both(f.ja, f.idn)}</div>`).join('')}${E.PEOPLE_AT[id] !== undefined ? `<div class="sub">🤝 ${tx('folkHere')}: <b>${esc(lang === 'id' ? E.PEOPLE[E.PEOPLE_AT[id]].idn : E.PEOPLE[E.PEOPLE_AT[id]].ja)}</b></div>` : ''}<div class="list">${E.PROPS[id].map((_, i) => propRow(id + ':' + i)).join('')}</div></div>${okBtn()}`;
 }
-function playerSheet(i) {
-  const p = S.players[i], own = Object.keys(S.owners).filter((k) => S.owners[k] === i), by = {}; own.forEach((k) => (by[k.split(':')[0]] = by[k.split(':')[0]] || []).push(k)); setTimeout(() => follow(p.pos), 0);
+function playerSheet(i, full) { // cards are only shown to their owner, and to those who watch the owner look at them
+  const see = ON ? i === mySeat() || (i === S.cur && !canAct() && !full && mirDraw) : i === S.cur;
+  const p = S.players[i], own = Object.keys(S.owners).filter((k) => S.owners[k] === i), by = {}; own.forEach((k) => (by[k.split(':')[0]] = by[k.split(':')[0]] || []).push(k)); if (!watching() || mirDraw) setTimeout(() => follow(p.pos), 0);
   return `<div class="hd" style="margin-bottom:8px">${vehPic(p.v, pcol(i))}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="sub">📍 ${esc(posName(p.pos))}</div></div></div><div class="names" style="margin-bottom:8px"><div class="item" style="display:block"><span class="sub">${lang === 'id' ? 'Uang' : '持ち金'}</span><br><b>${money(p.cash)}</b></div><div class="item" style="display:block"><span class="sub">${tx('assets')}</span><br><b>${money(E.assets(S, i))}</b></div></div>` +
-    `<div class="sec">${tx('cards', [p.cards.length])}</div><div class="row" style="margin:4px 0">${p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—'}</div><div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
+    `<div class="sec">${tx('cards', [p.cards.length])}</div>${full && p.cards.length ? `<div class="list">${p.cards.map((k) => cardItem(k, '')).join('')}</div>` : `<div class="row" style="margin:4px 0">${see ? p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—' : p.cards.map(() => '<i class="cback"></i>').join('') + (p.cards.length ? `<span class="sub">${tx('secret')}</span>` : '—')}</div>`}<div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
 }
 function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', 'tuyul'].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.cardPrice(S, k))}</span>`)).join('') + '</div>').join('') + okBtn(); }
 const noIc = (t) => esc(t.replace(/^[^\p{L}\p{N}]+/u, '')); // a title without its leading symbol
@@ -5665,10 +5736,11 @@ function propCatalog() { // regions open one at a time; pictures are drawn when 
   return `<h2>${noIc(txt('catProps'))}</h2>` + Object.entries(R).map(([r, q]) => `<details class="reg" data-r="${esc(r)}" ${r === here.region ? 'open' : ''}><summary><b>${esc(lang === 'id' ? REGION_ID[r] : r)}</b><span>${q[2]} / ${q[1]}</span></summary><div>${r === here.region ? regionGrid(r) : ''}</div></details>`).join('') + okBtn();
 }
 $('modalBody').addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('reg') && d.open && !d.lastElementChild.firstChild) d.lastElementChild.innerHTML = regionGrid(d.dataset.r); }, true);
-const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 78, 68, 'display:block');
+const sqMark = (k) => SQ_MARK[k] || '';
+const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>${sqMark(k)}`, [-22, -17, 46, 40], 78, 68, 'display:block');
 // the front of a card shop: awning, shelves, keeper
 const shopFront = (sub) => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${sub || money(S.players[S.cur].cash)}</div></div></div>`;
-const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 34, 30, 'display:block');
+const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>${sqMark(k)}`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
@@ -5686,6 +5758,7 @@ $('langs2').addEventListener('click', (e) => { const b = e.target.closest('[data
 $('modal').addEventListener('click', (e) => {
   if ($('modal').classList.contains('talk') || $('modal').classList.contains('change')) return talkNext();
   if (nowId && !ctrlMe()) return;
+  if (mirror && performance.now() - mirAt < 20000) return; // it is the other player's sheet: only they close it
   if (e.target.closest('#mOk') || (e.target.id === 'modal' && $('modal').classList.contains('bottom'))) return closeModal();
   const s = e.target.closest('[data-st]'); if (s) { follow(s.dataset.st); openView('st:' + s.dataset.st); }
 });
@@ -5810,7 +5883,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 11; // rooms only work between devices with the same version
+const GAME_V = 12; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
@@ -5959,7 +6032,7 @@ function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
   const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all' });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', old: meta.v < 12 });
   shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
@@ -6009,7 +6082,7 @@ async function joinRoom(codeIn, rejoin) {
     const net = await getNet();
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
-    if (meta.v !== GAME_V) return setOErr(tx('oldVer'));
+    if (![GAME_V, 11].includes(meta.v)) return setOErr(tx('oldVer')); // rooms of version 11 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
@@ -6059,9 +6132,8 @@ function renderOnlineSetup() {
   const inv = !!invite && netReady(); $('paneOnline').classList.toggle('inv', inv); $('ownRoom').hidden = !inv; $('ownRoom').innerHTML = tx('ownRoom'); $('joinBtn').className = inv ? 'main' : '';
   $('oIntro').innerHTML = inv ? tx('invited', [invite]) : netReady() ? tx('onlineIntro', [], true) : tx('notReady');
   $('createBtn').disabled = $('joinBtn').disabled = !netReady();
-  const back = store.get('online');
-  $('rejoinBtn').hidden = !(back && back.code && !ON && netReady());
-  if (back && back.code) $('rejoinBtn').innerHTML = tx('backOnline', [back.code]);
+  const back = store.get('online'), can = !!(back && back.code && !ON && netReady() && !inv);
+  $('rejoinBtn').hidden = !can; if (can) $('rejoinBtn').innerHTML = `${tx('backRoom', [back.code])}<small>${tx('backSub')}</small>`; $('createBtn').className = can ? '' : 'main';
   renderLobby();
 }
 function renderLobby() {
@@ -6102,13 +6174,13 @@ function lockIfNotMine() {
 
 $('tabLocal').onclick = () => setTab('local');
 $('tabOnline').onclick = () => setTab('online');
-$('createBtn').onclick = createRoom;
+$('createBtn').onclick = () => { const b = store.get('online'); if (b && b.code) sure(tx('roomQ', [b.code]), tx('roomW', [b.code]), tx('roomY'), createRoom); else createRoom(); };
 $('joinBtn').onclick = () => joinRoom($('oCode').value, false);
 $('oCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom($('oCode').value, false); });
-$('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) joinRoom(b.code, true); };
+$('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) { tab = 'online'; renderSetup(); joinRoom(b.code, true); } };
 { // invite link: ?room=ABCD opens the online tab with the code filled in
   const m = location.search.match(/[?&]room=([A-Za-z0-9]{4})/);
-  if (m) { tab = 'online'; $('oCode').value = m[1].toUpperCase(); const b = store.get('online'); if (!(b && b.code === m[1].toUpperCase())) invite = m[1].toUpperCase(); }
+  if (m) { tab = 'online'; store.set('tab', 'online'); $('oCode').value = m[1].toUpperCase(); const b = store.get('online'); if (!(b && b.code === m[1].toUpperCase())) invite = m[1].toUpperCase(); }
 }
 window.__nusaState = () => ({ S, ON: ON && { code: ON.code, applied: ON.applied, started: ON.started, adv: ON.adv, ctrl: ON.ctrl }, nowId, q: newsQ.length }); // for tests
 

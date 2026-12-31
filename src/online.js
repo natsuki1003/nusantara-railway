@@ -6,7 +6,7 @@
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 11; // rooms only work between devices with the same version
+const GAME_V = 12; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
@@ -155,7 +155,7 @@ function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
   const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all' });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', old: meta.v < 12 });
   shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
@@ -205,7 +205,7 @@ async function joinRoom(codeIn, rejoin) {
     const net = await getNet();
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
-    if (meta.v !== GAME_V) return setOErr(tx('oldVer'));
+    if (![GAME_V, 11].includes(meta.v)) return setOErr(tx('oldVer')); // rooms of version 11 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
@@ -255,9 +255,8 @@ function renderOnlineSetup() {
   const inv = !!invite && netReady(); $('paneOnline').classList.toggle('inv', inv); $('ownRoom').hidden = !inv; $('ownRoom').innerHTML = tx('ownRoom'); $('joinBtn').className = inv ? 'main' : '';
   $('oIntro').innerHTML = inv ? tx('invited', [invite]) : netReady() ? tx('onlineIntro', [], true) : tx('notReady');
   $('createBtn').disabled = $('joinBtn').disabled = !netReady();
-  const back = store.get('online');
-  $('rejoinBtn').hidden = !(back && back.code && !ON && netReady());
-  if (back && back.code) $('rejoinBtn').innerHTML = tx('backOnline', [back.code]);
+  const back = store.get('online'), can = !!(back && back.code && !ON && netReady() && !inv);
+  $('rejoinBtn').hidden = !can; if (can) $('rejoinBtn').innerHTML = `${tx('backRoom', [back.code])}<small>${tx('backSub')}</small>`; $('createBtn').className = can ? '' : 'main';
   renderLobby();
 }
 function renderLobby() {
@@ -298,12 +297,12 @@ function lockIfNotMine() {
 
 $('tabLocal').onclick = () => setTab('local');
 $('tabOnline').onclick = () => setTab('online');
-$('createBtn').onclick = createRoom;
+$('createBtn').onclick = () => { const b = store.get('online'); if (b && b.code) sure(tx('roomQ', [b.code]), tx('roomW', [b.code]), tx('roomY'), createRoom); else createRoom(); };
 $('joinBtn').onclick = () => joinRoom($('oCode').value, false);
 $('oCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom($('oCode').value, false); });
-$('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) joinRoom(b.code, true); };
+$('rejoinBtn').onclick = () => { const b = store.get('online'); if (b) { tab = 'online'; renderSetup(); joinRoom(b.code, true); } };
 { // invite link: ?room=ABCD opens the online tab with the code filled in
   const m = location.search.match(/[?&]room=([A-Za-z0-9]{4})/);
-  if (m) { tab = 'online'; $('oCode').value = m[1].toUpperCase(); const b = store.get('online'); if (!(b && b.code === m[1].toUpperCase())) invite = m[1].toUpperCase(); }
+  if (m) { tab = 'online'; store.set('tab', 'online'); $('oCode').value = m[1].toUpperCase(); const b = store.get('online'); if (!(b && b.code === m[1].toUpperCase())) invite = m[1].toUpperCase(); }
 }
 window.__nusaState = () => ({ S, ON: ON && { code: ON.code, applied: ON.applied, started: ON.started, adv: ON.adv, ctrl: ON.ctrl }, nowId, q: newsQ.length }); // for tests

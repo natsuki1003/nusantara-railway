@@ -236,6 +236,20 @@ function reachable(B, from, steps, dest, blocked) {
   return out;
 }
 
+// squares you can finish on, with the way there. The one who carries the tuyul walks past a rival when there is such a way.
+function waysFor(st, pi, n) {
+  const B = board(st), from = st.players[pi].pos, g = goats(st), out = reachable(B, from, n, st.dest, g); if (!st.wy || st.tuyul.holder !== pi || n > 40) return out;
+  const riv = {}; st.players.forEach((q, i) => { if (i !== pi) riv[q.pos] = 1; }); const seen = new Set(), best = {};
+  (function go(node, prev, left, path, met) {
+    const key = node + '|' + prev + '|' + left + '|' + met; if (seen.has(key)) return; seen.add(key);
+    if (left === 0) { if (met && !best[node]) best[node] = path; return; }
+    let nb = B.adj[node]; const fr = nb.filter((m) => !g[m]); if (fr.length) nb = fr;
+    for (const m of nb) { if (m === prev && nb.length > 1) continue; go(m, node, left - 1, path.concat(m), met || (riv[m] ? 1 : 0)); }
+  })(from, null, n, [from], 0);
+  for (const k in best) if (out[k]) out[k] = best[k];
+  return out;
+}
+
 const heliports = (st) => board(st).helis;
 // what a square does right now (the red tuyul can turn squares red for a while)
 const sqType = (st, id) => (st.redSq && st.redSq[id] > st.monthsPlayed ? 'minus' : board(st).nodes[id].type);
@@ -430,7 +444,7 @@ function newGame(opts) {
     years: opts.years || 1, diceCount: opts.dice || 1,
     phase: 'start', dice: null, options: null, last: null, pending: null, cardUsed: false,
     dest: null, destBonus: 0, settlement: null, settleSeq: 0,
-    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null,
+    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.old ? 0 : 1,
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
@@ -454,7 +468,7 @@ function startRoll(st, nDice) {
   st.dice = Array.from({ length: nDice }, () => rint(st, 1, 6));
   if (p.slow > 0) { p.slow--; st.dice = [Math.ceil(st.dice[0] / 2)]; log(st, 'slowRoll', { pl: st.cur }); }
   const total = st.dice.reduce((s, x) => s + x, 0);
-  st.options = reachable(board(st), p.pos, total, st.dest, goats(st));
+  st.options = waysFor(st, st.cur, total);
   st.walk = { path: [p.pos], left: total };
   st.phase = 'choose';
   log(st, 'roll', { pl: st.cur, dice: st.dice });
@@ -606,7 +620,7 @@ function apply(state, a) {
       if (!c.uses || rnd(st) < 0.3) p.cards.splice(i, 1); st.cardUsed = true;
       log(st, 'useCard', { pl: pi, card: a.card });
       if (c.kind === 'move') startRoll(st, c.n);
-      else if (c.kind === 'fixed') { st.dice = []; st.options = reachable(board(st), p.pos, c.n, st.dest, goats(st)); st.walk = { path: [p.pos], left: c.n }; st.phase = 'choose'; }
+      else if (c.kind === 'fixed') { st.dice = []; st.options = waysFor(st, pi, c.n); st.walk = { path: [p.pos], left: c.n }; st.phase = 'choose'; }
       else if (c.kind === 'fly') { st.phase = 'fly'; st.pending = a.card; }
       else if (c.kind === 'target') { st.phase = 'target'; st.pending = a.card; }
       else if (c.kind === 'pickN') { st.phase = 'pickN'; st.pending = a.card; }
@@ -643,7 +657,7 @@ function apply(state, a) {
     case 'PICKN': {
       if (st.phase !== 'pickN' || !(a.n >= 1 && a.n <= 6)) throw new Error('bad number');
       st.pending = null; st.dice = [a.n];
-      st.options = reachable(board(st), p.pos, a.n, st.dest, goats(st)); st.walk = { path: [p.pos], left: a.n }; st.phase = 'choose';
+      st.options = waysFor(st, pi, a.n); st.walk = { path: [p.pos], left: a.n }; st.phase = 'choose';
       log(st, 'ojol', { pl: pi, n: a.n }); break;
     }
     case 'TARGET': {
@@ -907,7 +921,7 @@ function selfTest() {
 }
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
-  board, newGame, apply, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
+  board, newGame, apply, waysFor, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
   selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
 })(this);

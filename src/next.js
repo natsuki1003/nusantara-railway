@@ -19,13 +19,15 @@ const nameOf = (i) => S.players[i].name;
 
 // ---------- applying actions ----------
 function save() { if (!ON && !TUT) store.set('game', S); }
+const watching = () => !!(ON && ON.started && S && S.phase !== 'over' && !canAct());
+const mySeat = () => (ON && ON.order ? ON.order.indexOf(myCid) : S.cur);
 const queue = []; // several actions in a row (buy everything); waits for the network
 function acts(list) { queue.push(...list); pumpQ(); }
 function pumpQ() { if (!queue.length) return; if (busy || (ON && (ON.sending || ON.pumping)) || !canAct()) return setTimeout(pumpQ, 60); const a = queue.shift(); try { E.apply(S, a); } catch (e) { return pumpQ(); } act(a); setTimeout(pumpQ, 40); }
 function applyLocal(a) {
   const old = S, pc = S.cur, pp = S.phase, pd = S.dest;
   try { S = E.apply(S, a); } catch (e) { console.warn(e.message); return; }
-  save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; } // whoever acted has closed the sheet we were watching
+  save(); canMode = false; pickTo = null; if (mirror) { mirror = null; $('modal').hidden = true; $('modal').classList.remove('mir'); } // whoever acted has closed the sheet we were watching
   const cut = a.type === 'USE_CARD' ? cutin(a.card, old.players[pc].name, pc) : 0; if (cut) { SND.play('whoosh'); SND.play('card', { at: 0.16, v: 0.7 }); } const land = S.players[pc].pos;
   if (pp !== 'choose' && S.phase === 'choose' && S.dice && S.dice.length) rollFx(cut);
   if (a.type === 'BUY' || a.type === 'UPGRADE') { buyFx(a.prop, pc, a.type === 'UPGRADE'); burst(land, 'coin', 10); if (E.isMonopoly(S, land)) burst(land, 'star', 18); }
@@ -40,6 +42,7 @@ function applyLocal(a) {
   if (S.cur !== pc && S.phase !== 'over') { if (q.length || newsQ.length) q.push({ k: '_turn' }); else turnFx(); }
   if (S.phase === 'over' && pp !== 'over') q.push({ k: '_over' });
   q.forEach((e, i) => { e.id = S.seq * 100 + i; }); newsQ.push(...q);
+  if (mineOpen && (newsQ.length || S.cur !== pc)) closeMine(); // something happens, or it is my turn: my own sheet makes room
   const air = (a.type === 'FLY' || (a.type === 'HELI' && a.to)) && !(ON && (ON.replaying || ON.late > 2)) ? flight(pc, S.players[pc].pos) : 0; // the helicopter flies over the map with the camera
   if (air) { busy = true; const end = () => { if (flying()) return setTimeout(end, 60); busy = false; render(); if (cut && newsQ.length) setTimeout(showNews, cut); else showNews(); }; setTimeout(end, 200); render(); return; }
   render();
@@ -51,7 +54,7 @@ function applyLocal(a) {
 // ---------- moving ----------
 let canMode = false, pickTo = null; // "いけるかな": show every square you can finish on; pickTo = the one tapped, waiting for a yes
 const myMove = () => S && S.phase === 'choose' && !busy && canAct() && !(ON && ON.sending) && !queue.length;
-function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() ? Object.keys(S.options) : [] }; if (!myMove()) return { path }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
+function mapHints() { if (!S || S.phase !== 'choose') return {}; const path = S.walk && S.walk.path; if (pickTo && S.options[pickTo]) return { path: S.options[pickTo], pick: pickTo, ring: myMove() || watching() ? Object.keys(S.options) : [] }; if (!myMove()) return { path, ring: canMode && watching() ? Object.keys(S.options) : [] }; return { path, ring: canMode ? Object.keys(S.options) : E.stepOptions(S) }; }
 function go(id) { if (!myMove()) return; if (E.stepBack(S) === id && !E.stepOptions(S).includes(id)) return act({ type: 'UNDO' }); if (E.stepOptions(S).includes(id)) act({ type: 'STEP', to: id }); }
 function jump(to) { // walk there by itself
   if (S.walk.path.length > 1) { acts([{ type: 'RESTART' }]); return setTimeout(function w() { if (queue.length || (ON && ON.sending) || busy) return setTimeout(w, 60); jump(to); }, 60); }
@@ -66,15 +69,20 @@ function dirMap() { // direction -> neighbour square, choosing the best overall 
   rec(0, 0); return { m: best, back: back && !fw.includes(back) ? back : null };
 }
 function choosePick(id) { pickTo = id; uiSend({ k: 'pick', id }); fitPick(); renderAct(); redraw(); }
-function fitPick() { const ps = S.options[pickTo].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
+function fitPick() { fitAllOf(S.options[pickTo]); }
+function fitAllOf(ids) { // everything inside the free part of the screen, with room for the rings
+  const ps = ids.map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.max(zMin(), Math.min(1.1, (view.w - 96) / Math.max(1, x1 - x0), (view.h - view.top - view.bottom - 120) / Math.max(1, y1 - y0)));
+  moveCam({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 + offY() / z, z });
+}
 function onTap(x, y) {
-  if (!S) return; const id = nodeAt(x, y); if (!id) return;
+  if (!S) return; if (myMove() && canMode) { let best = null, bd = 27; for (const k in S.options) { const p = wpos(k), q = toScreen(p[0], p[1]), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = k; } } if (best) return choosePick(best); }
+  const id = nodeAt(x, y); if (!id) return;
   if (myMove()) { if (canMode) { if (S.options[id]) return choosePick(id); } else if (E.stepOptions(S).includes(id) || E.stepBack(S) === id) return go(id); }
-  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id);
+  if (E.CITY[id] && !TUT) openView('st:' + id); else if (E.isShop(S, id) && !TUT) openView('sh:' + id); else if (!TUT && ['heli', 'airport', 'event', 'prize'].includes(E.sqType(S, id))) openView('sq:' + id);
 }
 document.addEventListener('keydown', (e) => {
   if (!S || $('game').hidden || !$('setup').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = e.key;
-  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && /talk|change/.test($('modal').className)) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk')) closeModal(); return; }
+  if (!$('modal').hidden) { if (['Enter', ' ', 'Escape'].includes(k) && /talk|change/.test($('modal').className)) { e.preventDefault(); talkNext(); } else if (k === 'Escape' && $('mOk') && !mirror) closeModal(); return; }
   const d = { ArrowUp: 'u', ArrowRight: 'r', ArrowDown: 'd', ArrowLeft: 'l' }[k]; if (d) { const b = document.querySelector('.dirs .' + d); if (b) { e.preventDefault(); if (!b.disabled) b.click(); } }
   if ((k === 'Enter' || k === ' ') && document.activeElement.tagName !== 'BUTTON') { const b = document.querySelector('#act button.main'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
   if (k === 'Backspace' || k === 'Escape') { const b = $('bBack') || $('bCancel'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
@@ -97,15 +105,18 @@ let hitSeq = '';
 function renderAct() {
   const p = S.players[S.cur], el = $('act'), on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b.dataset))), B = E.board(S), mine = canAct(), lock = ON && ON.sending;
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
-  el.className = '';
+  el.className = ''; $('game').classList.toggle('can', canMode && S.phase === 'choose');
   if (S.phase === 'over') {
+    if (ON) store.set('online', null); // a finished room needs no way back
     el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
   const watch = !mine && ['landed', 'target', 'fly', 'heli', 'pickN'].includes(S.phase);
+  $('game').classList.toggle('watching', watching());
+  const wbar = (sub) => `<div class="panel say wbar"><span class="wt"><b>👀 ${tx('watchT', [p.name])}</b><small>${sub || net.replace('<br>', ' ')}</small></span><button id="bMine">${I.card}${tx('mineB')}</button></div>`, bar = watching() ? wbar('') : '', barOn = () => { if ($('bMine')) $('bMine').onclick = openMine; };
   if (!mine && !watch) { // someone else is moving: their map and steps are shown live
     const what = S.phase === 'choose' && S.walk ? `${tx('left')} <b style="font-size:20px;color:var(--red)">${S.walk.left}</b> ${tx('sqs')}` : net;
-    el.className = ''; el.innerHTML = say(tx('waitTurn', [p.name]), what); return;
+    el.className = ''; el.innerHTML = watching() ? wbar(S.phase === 'choose' && pickTo && S.options[pickTo] ? tx('looks', [stripTags(posName(pickTo))]) : what) : say(tx('waitTurn', [p.name]), what); barOn(); return;
   }
   el.className = watch ? 'mirror' : '';
   if (S.phase === 'skipped') {
@@ -135,12 +146,13 @@ function renderAct() {
       $('bStop').onclick = () => act({ type: 'STOP' });
     } else if (canMode && pickTo && S.options[pickTo]) { // tapped a square: say what it is, then go or not
       const c = B.nodes[pickTo].type === 'city', ty = E.sqType(S, pickTo), d = E.distances(B, S.dest)[pickTo];
-      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div></div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
-      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); renderAct(); fitOptions(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo);
+      el.innerHTML = `<div class="panel pickb"><div class="pkp">${c ? pimg(Art.station(pickTo), [-62, -88, 124, 112], 92, 83) : sqBig(E.isRedX(S, pickTo) ? 'redx' : ty)}</div><div class="pkt"><b>${esc(stripTags(posName(pickTo)))}</b><span class="sub">${c ? esc(stripTags(cityFeat(pickTo))) : esc(txt('sq.' + ty))}</span><span class="sub">${pickTo === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')} +${money(S.destBonus)}</b>` : `${tx('farL')} ${d} ${tx('sqs')}`}</span></div>${c || ['heli', 'airport', 'event', 'prize', 'shop'].includes(ty) ? `<button id="bInfo">${tx(c ? 'infoSt' : 'infoSq')}</button>` : ''}</div><div class="cmd" style="grid-template-columns:1fr 1.7fr"><button id="bNo">${tx('cancel')}</button><button class="main" id="bGoTo">${tx('goThere')}</button></div>`;
+      $('bNo').onclick = () => { pickTo = null; uiSend({ k: 'can', on: true }); fitOptions(); renderAct(); redraw(); }; $('bGoTo').onclick = () => jump(pickTo); if ($('bInfo')) $('bInfo').onclick = () => openView((c ? 'st:' : ty === 'shop' ? 'sh:' : 'sq:') + pickTo);
     } else {
       const D = dirMap(), names = ['u', 'r', 'd', 'l', ...(D.m.length > 4 ? ['ul', 'ur', 'dr', 'dl'] : [])], rot = [0, 90, 180, 270, -45, 45, 135, 225];
-      const hit = S.walk.path.length === 1 ? !!S.options[S.dest] : !!E.reachable(B, p.pos, S.walk.left, S.dest)[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
-      el.innerHTML = say(hit ? `<b style="color:var(--red)">${tx('reachQ')}</b>` : canMode ? tx('canQ') : tx('walkQ'), net) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      const hit = !!S.options[S.dest]; if (hit && hitSeq !== S.cur + '-' + S.monthsPlayed) { hitSeq = S.cur + '-' + S.monthsPlayed; SND.play('quiz', { r: 1.2 }); }
+      el.innerHTML = (hit ? `<button id="bGoal" class="goalb"><i>⭐</i><span>${tx('goGoal')}</span><b>${tx('goW')} ▶</b></button>` : '') + (canMode && farApart() ? `<div class="farl" role="group" aria-label="${esc(txt('destsL'))}">${Object.keys(S.options).filter((k) => k !== S.dest).map((k) => { const q = wpos(k), o = wpos(p.pos); return [Math.hypot(q[0] - o[0], q[1] - o[1]), k]; }).sort((a, b) => b[0] - a[0]).map(([, k]) => `<button data-far="${k}">${B.nodes[k].type === 'city' ? pic(Art.station(k), '-60 -98 120 122', 34) : sqPic(E.sqType(S, k))}<b>${esc(stripTags(posName(k)))}</b></button>`).join('')}</div>` : hit ? '' : say(canMode ? tx('canQ') : tx('walkQ'), net)) + `<div class="pad"><div class="left"><span>${esc(txt('left'))}</span><b>${S.walk.left}</b><span>${esc(txt('sqs'))}</span></div><div class="dirs">` + names.map((n, i) => (i > 3 && !D.m[i] ? '' : `<button class="${n} ${D.m[i] && D.m[i] === D.back ? 'back' : ''} ${D.m[i] === S.dest ? 'goal' : ''}" data-go="${D.m[i] || ''}" ${D.m[i] ? '' : 'disabled'} aria-label="${n}">${I.up(rot[i])}</button>`)).join('') + `<div class="mid">${padVeh()}</div></div><div class="padr"><button id="bCan" aria-pressed="${canMode}">${t2('can')}</button><button id="bBack" ${E.stepBack(S) ? '' : 'disabled'}>${t2('bk')}</button></div></div>`;
+      on('[data-far]', (d) => choosePick(d.far)); if ($('bGoal')) $('bGoal').onclick = () => { canMode = true; choosePick(S.dest); };
       on('[data-go]', (d) => d.go && go(d.go)); $('bCan').onclick = () => { canMode = !canMode; pickTo = null; uiSend({ k: 'can', on: canMode }); if (canMode) fitOptions(); else follow(p.pos); renderAct(); redraw(); };
     }
     if ($('bBack')) $('bBack').onclick = () => act({ type: 'UNDO' });
@@ -164,7 +176,7 @@ function renderAct() {
   }
   if ($('bCancel')) $('bCancel').onclick = () => act({ type: 'CANCEL' });
   if ($('bMore')) $('bMore').onclick = openMenu;
-  if (watch) { el.insertAdjacentHTML('afterbegin', `<div class="watch">${tx('watching', [p.name])}</div>`); return; }
+  if (watch) { el.insertAdjacentHTML('afterbegin', bar); barOn(); return; }
   if (lock) el.querySelectorAll('button').forEach((b) => { if (!['bMore'].includes(b.id)) b.disabled = true; });
 }
 const padVeh = () => { const t = tokens[S.cur], N = world().B.nodes[S.players[S.cur].pos], k = N.air ? 'plane' : world().seaN.has(S.players[S.cur].pos) ? 'ship' : pveh(S.cur), v = Art.view(k, k === pveh(S.cur) ? 'r' : 'r', pcol(S.cur)); return pimg(v[0], v.slice(1), 120, Math.round(120 * v[4] / v[3]), '', 'pi'); };
@@ -180,6 +192,10 @@ function shopSheet(id) { // a card shop seen from far away: only looking
   const d = E.distances(E.board(S), id)[S.players[S.cur].pos], p = S.players[S.cur];
   return `<div class="sheet" style="padding:0;max-height:none">${shopFront(`${esc(posName(id))} ・ ${tx('farL')} ${d} ${tx('sqs')}`)}<p class="sub" style="margin:8px 2px">${tx('shopLook')}</p><div class="list">${E.shopCards(S, id).map((k) => { const n = p.cards.filter((c) => c === k).length; return `<div class="item shopi"><span class="ic" style="width:auto">${cIcon(k)}${n ? `<em>×${n}</em>` : ''}</span><b>${esc(cardName(k))}</b><span class="sub">${cardDesc(k)}</span><span class="end"><b>${money(E.cardPrice(S, k))}</b></span></div>`; }).join('')}</div></div>${okBtn()}`;
 }
+function squareSheet(id) { // what a special square does
+  const ty = E.sqType(S, id), d = E.distances(E.board(S), S.dest)[id];
+  return `<div class="hd sqs">${ty === 'heli' ? pic(Art.heli(pcol(S.cur)), '-46 -40 96 66', 92) : sqBig(ty)}<div><h2 style="margin:0">${esc(txt('sq.' + ty))}</h2><div class="sub">${esc(stripTags(posName(id)))}<br>${tx('dest')} ⭐ ${tx('farL')} ${d} ${tx('sqs')}</div></div></div><p style="margin:12px 2px 4px;font-weight:700;line-height:1.7">${tx('sqInfo.' + ty)}</p>${okBtn()}`;
+}
 function askSheet(x) { // "buy this card?" — nothing happens before the yes
   const sell = x[0] === 's', k = x.slice(1), p = S.players[S.cur], pr = sell ? E.cardPrice(S, k) / 2 : E.cardPrice(S, k), after = p.cash + (sell ? pr : -pr), n = p.cards.length;
   return `<div class="askc"><div class="askp g-${CARD_GROUP[k]}">${cardPic(k, 104, 130)}</div><h2>${esc(cardName(k))}</h2><p class="sub">${cardDesc(k)}</p><div class="askr"><span>${tx(sell ? 'sellFor' : 'priceL')}</span><b>${money(pr)}</b></div><div class="askr"><span>${tx('cashL')}</span><b>${money(p.cash)} → <u>${money(after)}</u></b></div><div class="askr"><span>${tx('handL')}</span><b>${n} → <u>${n + (sell ? -1 : 1)}</u> / ${E.HAND_MAX}</b></div><div class="cmd" style="grid-template-columns:1fr 1.7fr;margin-top:12px"><button id="aNo">${tx('cancel')}</button><button class="main" id="aYes">${tx(sell ? 'sellYes' : 'buyYes')}</button></div></div>`;
@@ -188,7 +204,8 @@ function askCard(k, sell) {
   if (!canAct() || S.phase !== 'landed') return; const n = S.players[S.cur].cards.length; openView('ask:' + (sell ? 's' : 'b') + k);
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
-function fitOptions() { const ps = [S.players[S.cur].pos, ...Object.keys(S.options)].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]); fitTwo([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 0.42); }
+function fitOptions() { fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
+const farApart = () => { const c = camTo ? camTo.to : cam; return !!c && c.z < 0.2; };
 
 // ---------- top panel ----------
 const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
@@ -203,12 +220,13 @@ function renderSide() {
   $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
-$('dest').onclick = () => { if (S) follow(S.dest); };
+$('dest').onclick = () => { if (S && !watching()) { follow(S.dest); sendCam(); } };
 let wide = 0; // whole-map button: 1) everyone and the destination  2) all of Indonesia  3) back
 $('zAll').onclick = () => { if (!cam || cam.z > 0.62) wide = 0; wide = (wide + 1) % 3; if (!wide) return follow(S.players[S.cur].pos);
   if (wide === 1) { const ps = [...S.players.map((p) => p.pos), S.dest].map(wpos), xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]), a = [Math.min(...xs), Math.min(...ys)], b = [Math.max(...xs), Math.max(...ys)]; const z = Math.min(view.w / (b[0] - a[0] + 180), (view.h - view.top - view.bottom) / (b[1] - a[1] + 240)); if (z > zMin() * 1.4) return moveCam({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + offY() / Math.min(z, 0.48), z: Math.min(z, 0.48) }); wide = 2; } fitAll(); };
-$('mini').onclick = () => { wide = 2; fitAll(); };
-$('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); };
+$('mini').onclick = () => { if (watching()) return; wide = 2; fitAll(); sendCam(); };
+$('zMe').onclick = () => { wide = 0; follow(S.players[S.cur].pos); sendCam(); };
+$('zAll').addEventListener('click', () => sendCam());
 function render() {
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
   if (!S || $('game').hidden) return;
@@ -225,23 +243,28 @@ function pickLook(cur, taken, cb) {
     $('modalBody').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { picked = true; l.c = +b.dataset.c; cb({ ...l }); draw(); })); $('modalBody').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { l.v = b.dataset.v; const typ = { angkot: 2, bajaj: 1 }[l.v]; if (!picked && typ !== undefined && !taken.includes(typ)) l.c = typ; cb({ ...l }); draw(); })); };
   draw();
 }
+let newOpen = false; $('newBtn').onclick = () => { newOpen = true; renderSetup(); };
+const savedGame = () => { const v = store.get('game'); return v && v.v === 10 && v.phase !== 'over' && E.BOARDS[v.map] ? v : null; };
+function sure(q, w, y, fn) { openModal(`<h2>${q}</h2><p style="font-weight:700;line-height:1.7;margin:6px 0 4px">${w}</p><div class="cmd" style="grid-template-columns:1fr 1.3fr;margin-top:14px"><button id="mOk">${tx('keepIt')}</button><button class="main" id="sureY">${y}</button></div>`, 'bottom'); $('sureY').onclick = () => { $('modal').hidden = true; fn(); }; }
 function renderSetup() {
   if ($('setup') && !$('setup').hidden) { drawSnd(); tuneNow(); }
   if ($('titleArt').dataset.l !== lang) { $('titleArt').dataset.l = lang; $('titleArt').innerHTML = titleScene(); }
-  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice'); $('startBtn').innerHTML = tx('start'); $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); $('resumeBtn').innerHTML = tx('resume');
+  $('lPlayers').innerHTML = tx('players'); $('lNames').innerHTML = tx('names'); $('lYears').innerHTML = lang === 'id' ? 'Tahun' : '年数'; $('lDice').innerHTML = tx('dice');  $('tutBtn').innerHTML = tx('tutBtn'); $('tutNote').innerHTML = tx('tutSkip'); 
   document.querySelectorAll('.lAdult').forEach((x) => (x.innerHTML = tx('adult'))); document.querySelectorAll('.lArea').forEach((x) => (x.innerHTML = tx('area'))); document.querySelectorAll('.areaD').forEach((x) => (x.innerHTML = tx('areaD'))); document.querySelectorAll('.area').forEach((x) => [...x.options].forEach((o) => (o.text = txt('ar.' + o.value)))); document.querySelectorAll('.adultD').forEach((x) => (x.innerHTML = tx('adultD'))); document.querySelectorAll('.onoff').forEach((x) => { x.options[0].text = txt('on'); x.options[1].text = txt('off'); });
   const n = +$('nPlayers').value, box = $('names'), old = [...box.querySelectorAll('input')].map((i) => (/^(プレイヤー|Pemain )\d$/.test(i.value) ? '' : i.value));
   box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="prow"><button class="lookbtn" data-look="${i}" style="--c:${COLS[looks[i].c]}" aria-label="${esc(txt('vehicle'))}">${vehPic(looks[i].v, COLS[looks[i].c])}</button><input id="name${i}" maxlength="10" value="${esc(old[i] || (lang === 'id' ? 'Pemain ' : 'プレイヤー') + (i + 1))}"></div>`).join('');
   box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
-  const sv = store.get('game'); $('resumeBtn').hidden = !(sv && sv.v === 10 && sv.phase !== 'over' && E.BOARDS[sv.map]);
+  const sv = savedGame(); $('resumeBtn').hidden = !sv; $('startBtn').innerHTML = tx('start'); $('newBtn').hidden = !sv || newOpen; $('newBtn').innerHTML = tx('fresh'); $('newForm').hidden = !!sv && !newOpen;
+  if (sv) $('resumeBtn').innerHTML = `${tx('resume')}<small>${tx('resumeS', [sv.players.length, sv.year, sv.month])}</small>`;
   document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
 }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
 function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
-$('startBtn').addEventListener('click', () => {
+$('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
+function startNew() { newOpen = false;
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   shownSettle = 0; save(); begin(); intro();
-});
+}
 function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
 $('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
 
@@ -255,19 +278,22 @@ const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
 const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
 let nowId = 0, autoT = 0, helpT = 0;
 function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
-function closeModal() { const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
+function closeModal() { mineOpen = false; $('modal').classList.remove('mir'); const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
-let myView = null, mirror = null;
-function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : k === 'sh' ? shopSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
+let mirDraw = false, myView = null, mirror = null, mineOpen = false, mirAt = 0;
+function openMine() { if (!S || !$('modal').hidden) return; mineOpen = true; openModal(playerSheet(mySeat(), true), 'bottom'); }
+function closeMine() { mineOpen = false; $('modal').hidden = true; }
+const sendCam = () => { if (cam && canAct()) { const c = camTo ? camTo.to : cam; uiSend({ k: 'cam', x: Math.round(c.x), y: Math.round(c.y), z: Math.round(c.z * 1000) / 1000 }); } };
+function openView(v) { const [k, x] = v.split(':'), h = k === 'st' ? stationSheet(x) : k === 'pl' ? playerSheet(+x) : k === 'ask' ? askSheet(x) : k === 'sh' ? shopSheet(x) : k === 'sq' ? squareSheet(x) : null; if (!h) return; openModal(h, 'bottom'); if (canAct() && ON) { myView = v; uiSend({ k: 'view', v }); } }
 function onUi(u) { // from the acting player
   if (!S || $('game').hidden) return;
   if (u.k === 'adv') { ON.adv = Math.max(ON.adv || 0, u.id); if (nowId && nowId <= ON.adv && !ctrlMe()) { if (talkLock) return; closeModal(); } return; }
   if (canAct() || (u.q || 0) < S.seq - 2) return;
-  if (u.k === 'cam' && performance.now() - lastTouch > 4000) return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
-  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } return redraw(); }
-  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); return redraw(); }
-  if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; } if (u.v && $('modal').hidden) { if (u.v === 'cards') openCards(true); else openView(u.v); mirror = u.v; $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
+  if (u.k === 'cam') return moveCam({ x: u.x, y: u.y, z: Math.min(2.2, u.z) }, 300);
+  if (u.k === 'pick') { pickTo = S.phase === 'choose' && S.options[u.id] ? u.id : null; if (pickTo) { canMode = true; fitPick(); } renderAct(); return redraw(); }
+  if (u.k === 'can') { pickTo = null; canMode = !!u.on; if (canMode) fitOptions(); else follow(S.players[S.cur].pos); renderAct(); return redraw(); }
+  if (u.k === 'view') { if (mirror) { mirror = null; $('modal').hidden = true; $('modal').classList.remove('mir'); } if (u.v && mineOpen) return; if (u.v && $('modal').hidden) { mirDraw = true; if (u.v === 'cards') openCards(true); else openView(u.v); mirDraw = false; mirror = u.v; mirAt = performance.now(); $('modal').classList.add('mir'); $('modalBody').insertAdjacentHTML('afterbegin', `<div class="watch" style="display:inline-block;margin-bottom:8px">${tx('watching', [nameOf(S.cur)])}</div>`); } }
 }
 // Blue, red, card and "?" squares: nothing is left to choose, so the turn ends by itself after a moment (a tap ends it at once)
 let endT = 0, endSeq = -1;
@@ -339,10 +365,11 @@ function stationSheet(id) {
   const fs = E.FESTIVALS.filter((f) => f.city === id), who = S.players.filter((p) => p.pos === id).map((p) => esc(p.name)).join('・'), d = E.distances(E.board(S), id)[S.players[S.cur].pos];
   return `<div class="sheet" style="padding:0;max-height:none">${cityHead(id, `${cityFeat(id)}${cityFeat(id) ? '<br>' : ''}${id === S.dest ? `<b style="color:var(--red)">⭐ ${tx('dest')}</b> ・ ` : ''}${tx('farL')} ${d} ${tx('sqs')}${E.AIRPORTS.includes(id) ? ` ・ ✈ ${tx('airport')}` : ''}${who ? ` ・ 🚃 ${who}` : ''}`)}${fs.map((f) => `<div class="sub">🎉 ${lang === 'id' ? `Bulan ${f.m}:` : `${f.m}月`} ${both(f.ja, f.idn)}</div>`).join('')}${E.PEOPLE_AT[id] !== undefined ? `<div class="sub">🤝 ${tx('folkHere')}: <b>${esc(lang === 'id' ? E.PEOPLE[E.PEOPLE_AT[id]].idn : E.PEOPLE[E.PEOPLE_AT[id]].ja)}</b></div>` : ''}<div class="list">${E.PROPS[id].map((_, i) => propRow(id + ':' + i)).join('')}</div></div>${okBtn()}`;
 }
-function playerSheet(i) {
-  const p = S.players[i], own = Object.keys(S.owners).filter((k) => S.owners[k] === i), by = {}; own.forEach((k) => (by[k.split(':')[0]] = by[k.split(':')[0]] || []).push(k)); setTimeout(() => follow(p.pos), 0);
+function playerSheet(i, full) { // cards are only shown to their owner, and to those who watch the owner look at them
+  const see = ON ? i === mySeat() || (i === S.cur && !canAct() && !full && mirDraw) : i === S.cur;
+  const p = S.players[i], own = Object.keys(S.owners).filter((k) => S.owners[k] === i), by = {}; own.forEach((k) => (by[k.split(':')[0]] = by[k.split(':')[0]] || []).push(k)); if (!watching() || mirDraw) setTimeout(() => follow(p.pos), 0);
   return `<div class="hd" style="margin-bottom:8px">${vehPic(p.v, pcol(i))}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="sub">📍 ${esc(posName(p.pos))}</div></div></div><div class="names" style="margin-bottom:8px"><div class="item" style="display:block"><span class="sub">${lang === 'id' ? 'Uang' : '持ち金'}</span><br><b>${money(p.cash)}</b></div><div class="item" style="display:block"><span class="sub">${tx('assets')}</span><br><b>${money(E.assets(S, i))}</b></div></div>` +
-    `<div class="sec">${tx('cards', [p.cards.length])}</div><div class="row" style="margin:4px 0">${p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—'}</div><div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
+    `<div class="sec">${tx('cards', [p.cards.length])}</div>${full && p.cards.length ? `<div class="list">${p.cards.map((k) => cardItem(k, '')).join('')}</div>` : `<div class="row" style="margin:4px 0">${see ? p.cards.map((k) => `<span title="${esc(cardName(k))}">${cIcon(k)}</span>`).join('') || '—' : p.cards.map(() => '<i class="cback"></i>').join('') + (p.cards.length ? `<span class="sub">${tx('secret')}</span>` : '—')}</div>`}<div class="sec">${tx('props', [own.length])}</div><div class="list">${Object.keys(by).map((c) => `<div class="sec">${esc(cityName(c))}${E.isMonopoly(S, c) ? ' 🏆' : ''}</div>` + by[c].map((k) => propRow(k)).join('')).join('') || '—'}</div>${okBtn()}`;
 }
 function cardCatalog() { return `<h2>${tx('catCards')}</h2><p class="sub" style="margin:0">${tx('catHint')}</p>` + ['move', 'attack', 'money', 'tuyul'].map((g) => `<div class="sec">${tx('grp.' + g)}</div><div class="list">` + E.CARD_KEYS.filter((k) => CARD_GROUP[k] === g).map((k) => cardItem(k, `<span class="end sub">${money(E.cardPrice(S, k))}</span>`)).join('') + '</div>').join('') + okBtn(); }
 const noIc = (t) => esc(t.replace(/^[^\p{L}\p{N}]+/u, '')); // a title without its leading symbol
@@ -352,10 +379,11 @@ function propCatalog() { // regions open one at a time; pictures are drawn when 
   return `<h2>${noIc(txt('catProps'))}</h2>` + Object.entries(R).map(([r, q]) => `<details class="reg" data-r="${esc(r)}" ${r === here.region ? 'open' : ''}><summary><b>${esc(lang === 'id' ? REGION_ID[r] : r)}</b><span>${q[2]} / ${q[1]}</span></summary><div>${r === here.region ? regionGrid(r) : ''}</div></details>`).join('') + okBtn();
 }
 $('modalBody').addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('reg') && d.open && !d.lastElementChild.firstChild) d.lastElementChild.innerHTML = regionGrid(d.dataset.r); }, true);
-const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 78, 68, 'display:block');
+const sqMark = (k) => SQ_MARK[k] || '';
+const sqBig = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>${sqMark(k)}`, [-22, -17, 46, 40], 78, 68, 'display:block');
 // the front of a card shop: awning, shelves, keeper
 const shopFront = (sub) => `<div class="hd town shopf">${placeBg('city')}${spr(Art.goods.warung(), '-40 -58 80 72', 118, 25, 2, 'none')}${spr(Art.folk(E.PEOPLE[16].lk, 1), '-46 -142 92 152', 50, 50, 4, 'wavy 1.7s infinite')}<div class="nm"><h2>${tx('shop')}</h2><div class="sub">${sub || money(S.players[S.cur].cash)}</div></div></div>`;
-const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>`, [-22, -17, 46, 40], 34, 30, 'display:block');
+const sqPic = (k) => pimg(`<ellipse cx="4" cy="8" rx="19" ry="12" fill="#1f4d3a" opacity=".22"/><path d="M-18 -2v7a18 12 0 0 0 36 0v-7z" fill="${Art.sh(SQ[k], 0.68)}"/><ellipse cx="0" cy="-2" rx="18" ry="12" fill="${SQ[k]}"/><ellipse cx="0" cy="-2.600" rx="13" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.200"/>${sqMark(k)}`, [-22, -17, 46, 40], 34, 30, 'display:block');
 const RULE_PIC = [() => pimg(Art.vehicle('kereta', COLS[0]), [-46, -52, 92, 70], 66, 50), () => pimg(Art.goods.warung(), [-36, -50, 72, 64], 60, 53), () => pimg(Art.prop.bag(), [-32, -46, 64, 56], 58, 51), () => tuyulPic(1), () => pimg(Art.heli(), [-46, -40, 96, 66], 66, 45), () => pimg(Art.prop.cards3(), [-34, -42, 68, 56], 60, 49), () => pimg(Art.goods.rice(), [-36, -50, 72, 64], 58, 51), () => pimg(Art.folk(E.PEOPLE[2].lk, 0), [-46, -142, 92, 152], 36, 60)];
 function rulesHtml() { return `<h2>${noIc(txt('rules'))}</h2><div class="rl2">${TX[L1()].rulesBody.map((x, i) => `<div><span class="rp">${(RULE_PIC[i] || RULE_PIC[0])()}</span><p>${esc(x)}</p></div>`).join('')}</div><div id="lgd"><div class="sec">${tx('legend')}</div><div class="lgg">${['plus', 'minus', 'card', 'event', 'shop', 'heli', 'airport', 'prize'].map((k) => `<div>${sqPic(k)}<span>${tx('lg.' + k)}</span></div>`).join('')}</div><div style="font-size:14px;margin-top:6px">━ ${tx('isl.land')} ・ ⋯ ${tx('isl.sea')} ・ ☁ ${tx('isl.air')}</div></div>${okBtn()}`; }
 function openMenu() {
@@ -373,6 +401,7 @@ $('langs2').addEventListener('click', (e) => { const b = e.target.closest('[data
 $('modal').addEventListener('click', (e) => {
   if ($('modal').classList.contains('talk') || $('modal').classList.contains('change')) return talkNext();
   if (nowId && !ctrlMe()) return;
+  if (mirror && performance.now() - mirAt < 20000) return; // it is the other player's sheet: only they close it
   if (e.target.closest('#mOk') || (e.target.id === 'modal' && $('modal').classList.contains('bottom'))) return closeModal();
   const s = e.target.closest('[data-st]'); if (s) { follow(s.dataset.st); openView('st:' + s.dataset.st); }
 });

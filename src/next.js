@@ -18,7 +18,7 @@ const I = { // small line icons
 const nameOf = (i) => S.players[i].name;
 
 // ---------- applying actions ----------
-function save() { if (!ON && !TUT) store.set('game', S); }
+function save() { if (TUT) return; if (ON) keepRoom(); else store.set('game', S); }
 const watching = () => !!(ON && ON.started && S && S.phase !== 'over' && !canAct());
 const mySeat = () => (ON && ON.order ? ON.order.indexOf(myCid) : S.cur);
 const queue = []; // several actions in a row (buy everything); waits for the network
@@ -109,7 +109,7 @@ function renderAct() {
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
   el.className = ''; $('game').classList.toggle('can', canMode && S.phase === 'choose');
   if (S.phase === 'over') {
-    if (ON) store.set('online', null); // a finished room needs no way back
+    if (ON) { store.set('online', null); store.set('room', null); } // a finished room needs no way back
     el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
@@ -207,7 +207,7 @@ function askCard(k, sell) {
   if (!canAct() || S.phase !== 'landed') return; const n = S.players[S.cur].cards.length; openView('ask:' + (sell ? 's' : 'b') + k);
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
-function fitOptions() { fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
+function fitOptions() { if (!S || !S.options) return; fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
 
 // ---------- top panel ----------
 const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
@@ -216,9 +216,9 @@ function renderSide() {
   $('when').innerHTML = `<b>${S.month}${lang === 'id' ? '<span> bln</span>' : '月'}</b><span>${lang === 'id' ? `Tahun ${S.year}/${S.years}` : `${S.year}年目/${S.years}年`} ${rainy ? '🌧' : '☀'}</span>`;
   flipMonth();
   const left = E.distances(E.board(S), S.dest)[S.players[S.cur].pos];
-  $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ ${money(S.destBonus)}</div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
+  $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ <span>${money(S.destBonus)}</span></div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
   $('players').style.gridTemplateColumns = `repeat(${n},1fr)`;
-  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? `🐌<b class="sn">${p.slow}</b>` : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
+  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? `🐌<b class="sn">${p.slow}</b>` : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? moneyS(p.cash).replace('Rp ', '') : n > 2 ? moneyS(p.cash) : money(p.cash)}</span></button>`).join('');
   $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
@@ -258,17 +258,20 @@ function renderSetup() {
   box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
   const sv = savedGame(); $('resumeBtn').hidden = !sv; $('startBtn').innerHTML = tx('start'); $('newBtn').hidden = !sv || newOpen; $('newBtn').innerHTML = tx('fresh'); $('newForm').hidden = !!sv && !newOpen;
   if (sv) $('resumeBtn').innerHTML = `${tx('resume')}<small>${tx('resumeS', [sv.players.length, sv.year, sv.month])}</small>`;
-  document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
+  document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); yearTime(); renderOnlineSetup();
 }
+// 1 to 100 years, with the time it takes (30 seconds a turn, as the original counts it)
+['nYears', 'oYears'].forEach((id) => { const el = $(id); el.innerHTML = Array.from({ length: E.YEARS_MAX }, (_, i) => `<option${i === 1 ? ' selected' : ''}>${i + 1}</option>`).join(''); el.addEventListener('change', yearTime); });
+function yearTime() { const t = (n, y) => tx('hm', [n * y * 6]), n = +$('nPlayers').value, a = +$('nYears').value, b = +$('oYears').value; const [x, y] = document.querySelectorAll('.yrT'); x.innerHTML = tx('yrT', [t(n, a)]) + (a > 5 ? '<br>' + tx('yrKeep') : ''); y.innerHTML = tx('yrTo', [t(2, b), t(4, b)]) + (b > 5 ? '<br>' + tx('yrKeepO') : ''); }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
 function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
 function startNew() { newOpen = false;
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', tuyul: $('nTuyul').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
-  shownSettle = 0; save(); begin(); intro();
+  shownSettle = 0; save(); if (S.years > 5) try { navigator.storage.persist().catch(() => {}); } catch (e) { /* old browser */ } begin(); intro();
 }
 function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
-$('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
+$('resumeBtn').addEventListener('click', () => { S = store.get('game'); if (S.r === 2) S.r = 3; /* the same rules, only the years from 6 on go on growing */ shownSettle = S.settleSeq; newsQ = []; begin(); });
 
 // ---------- effects ----------
 let turnT = 0;

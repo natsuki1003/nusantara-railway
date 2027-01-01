@@ -6,7 +6,7 @@
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 13; // rooms only work between devices with the same version
+const GAME_V = 14; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
@@ -50,11 +50,12 @@ async function firebaseNet() {
       return r.committed;
     },
     ui(code, rec) { ref(`rooms/${code}/actions/u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`).set(rec).catch(() => {}); }, // small "screen" messages next to the moves
-    watch(code, h) {
-      const m = ref(`rooms/${code}/meta`), p = ref(`rooms/${code}/players`), a = ref(`rooms/${code}/actions`), c = ref('.info/connected');
+    watch(code, h, from) { // from: only the moves from number n on, and the screen messages since then
+      const m = ref(`rooms/${code}/meta`), p = ref(`rooms/${code}/players`), all = ref(`rooms/${code}/actions`), c = ref('.info/connected');
+      const as = from ? [all.orderByKey().startAt(akey(from.n)).endAt('n~'), all.orderByKey().startAt('u' + (from.t - 6e5).toString(36))] : [all];
       const fm = (s) => h.meta(s.val()), fp = (s) => h.players(s.val() || {}), fa = (s) => (s.key[0] === 'u' ? h.ui(s.val()) : h.action(+s.key.slice(1), s.val())), fc = (s) => h.conn(!!s.val());
-      m.on('value', fm); p.on('value', fp); a.on('child_added', fa); c.on('value', fc);
-      return () => { m.off('value', fm); p.off('value', fp); a.off('child_added', fa); c.off('value', fc); };
+      m.on('value', fm); p.on('value', fp); as.forEach((a) => a.on('child_added', fa)); c.on('value', fc);
+      return () => { m.off('value', fm); p.off('value', fp); as.forEach((a) => a.off('child_added', fa)); c.off('value', fc); };
     },
   };
 }
@@ -77,14 +78,14 @@ function localNet() {
     async setMeta(code, patch) { await wait(); const d = load(), r = room(d, code); r.meta = Object.assign({}, r.meta, patch); saveDb(d); },
     async push(code, n, rec) { await wait(); const d = load(), r = room(d, code); if (r.actions[akey(n)]) return false; r.actions[akey(n)] = rec; saveDb(d); return true; },
     ui(code, rec) { const d = load(), r = room(d, code); r.actions['u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = rec; saveDb(d); },
-    watch(code, h) {
+    watch(code, h, from) {
       const seen = new Set(); let lastM = '', lastP = '';
       const f = () => {
         const r = load().rooms[code] || { players: {}, actions: {} };
         const m = JSON.stringify(r.meta || null), p = JSON.stringify(r.players || {});
         if (m !== lastM) { lastM = m; h.meta(r.meta || null); }
         if (p !== lastP) { lastP = p; h.players(r.players || {}); }
-        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); if (k[0] === 'u') h.ui(r.actions[k]); else h.action(+k.slice(1), r.actions[k]); } });
+        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); if (from && (k[0] === 'u' ? k < 'u' + (from.t - 6e5).toString(36) : k < akey(from.n))) return; if (k[0] === 'u') h.ui(r.actions[k]); else h.action(+k.slice(1), r.actions[k]); } });
       };
       listeners.add(f); setTimeout(() => { h.conn(true); f(); }, 0);
       return () => listeners.delete(f);
@@ -122,9 +123,10 @@ function onAction(n, rec) {
   if (ON.replaying) { clearTimeout(ON.catchT); ON.catchT = setTimeout(endCatchUp, 400); }
   pump();
 }
-function endCatchUp() { if (!ON) return; ON.replaying = false; newsQ = []; shownSettle = S.settleSeq; render(); follow(S.players[S.cur].pos); }
+function endCatchUp() { if (!ON) return; ON.replaying = false; keepRoom(); newsQ = []; shownSettle = S.settleSeq; render(); follow(S.players[S.cur].pos); }
 function pump() {
   if (!ON || ON.pumping || !S) return;
+  if (ON.replaying) { for (let r; (r = ON.buf[ON.applied]);) { delete ON.buf[ON.applied]; try { S = E.apply(S, r.a); } catch (e) {} ON.applied++; ON.ctrl = r.cid; } ON.late = 0; return; }
   const rec = ON.buf[ON.applied];
   ON.late = rec ? Object.keys(ON.buf).length : 0;
   if (!rec) return;
@@ -134,7 +136,7 @@ function pump() {
   const done = () => {
     ON.applied++; ON.pumping = false; ON.sending = false;
     ON.ctrl = rec.cid;
-    if (ON.replaying) { try { S = E.apply(S, rec.a); } catch (e) {} } else applyLocal(rec.a);
+    applyLocal(rec.a);
     pump();
   };
   // someone else's jump move: show the train running along the path first
@@ -155,18 +157,23 @@ function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
   const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', tuyul: meta.tuyul !== false, rules: meta.v < 12 ? 0 : meta.v < 13 ? 1 : 2 });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', tuyul: meta.tuyul !== false, rules: meta.v < 12 ? 0 : meta.v < 13 ? 1 : meta.v < 14 ? 2 : 3 });
   shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
+  if (ON.kept) { S = ON.kept.S; ON.applied = ON.kept.n; ON.ctrl = ON.kept.ctrl; ON.kept = null; } // go on from where this device was
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
   if (ON.replaying) ON.catchT = setTimeout(endCatchUp, 1200); else setTimeout(() => (typeof intro === 'function' ? intro() : openModal(rulesHtml())), 50);
   pump();
 }
 
-async function enterRoom(code, rejoin) {
+// A long game has tens of thousands of moves. Each device keeps the newest state of its room, so coming back only needs the moves after it.
+function keepRoom() { if (ON && ON.started && !ON.replaying && ON.meta) store.set('room', { code: ON.code, seed: ON.meta.seed, n: ON.applied, ctrl: ON.ctrl, t: Date.now(), S }); }
+function keptRoom(code, meta) { const k = store.get('room'); return k && k.code === code && k.seed === meta.seed && k.n > 0 && k.S && k.S.v === 10 ? k : null; }
+
+async function enterRoom(code, rejoin, kept) {
   const net = await getNet();
   if (ON && ON.unwatch) ON.unwatch();
-  ON = { code, applied: 0, buf: {}, players: {}, meta: null, started: false, rejoin, conn: true };
+  ON = { code, applied: 0, buf: {}, players: {}, meta: null, started: false, rejoin, kept: kept || null, conn: true };
   store.set('online', { code });
   ON.unwatch = net.watch(code, {
     meta: (m) => { if (!ON) return; ON.meta = m; if (m && m.started && !ON.started && Object.keys(ON.players).length) startFromMeta(m, ON.players); renderLobby(); },
@@ -174,7 +181,7 @@ async function enterRoom(code, rejoin) {
     players: (p) => { if (!ON) return; ON.players = p; fixColour(); if (ON.meta && ON.meta.started && !ON.started) startFromMeta(ON.meta, p); renderLobby(); },
     action: onAction,
     conn: (c) => { if (!ON) return; ON.conn = c; if (S && !$('game').hidden) render(); },
-  });
+  }, kept ? { n: kept.n, t: kept.t } : null);
   renderLobby();
 }
 
@@ -206,13 +213,13 @@ async function joinRoom(codeIn, rejoin) {
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
     if (meta.v < 11 || !meta.v) { const b = store.get('online'); if (b && b.code === code) store.set('online', null); renderSetup(); return setOErr(tx('tooOld')); }
-    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 and 12 go on with the rules they began with
+    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 to 13 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
     if (meta.started) { // only people already in the game can come back
       if (!meta.order.includes(myCid)) return setOErr(tx('full'));
-      return enterRoom(code, true);
+      return enterRoom(code, true, keptRoom(code, meta));
     }
     if (mine) { await net.claimSlot(code, +mine[0], meRec(name)); return enterRoom(code, rejoin); }
     for (let s = 0; s < 4; s++) if (!players[s] && await net.claimSlot(code, s, meRec(name))) return enterRoom(code, rejoin);
@@ -223,7 +230,7 @@ async function leaveRoom() {
   if (!ON) return;
   const { code, started } = ON;
   if (ON.unwatch) ON.unwatch();
-  ON = null; store.set('online', null);
+  ON = null; store.set('online', null); store.set('room', null);
   if (!started) { try { const net = await getNet(), ps = await net.getPlayers(code); const mine = Object.entries(ps).find(([, p]) => p && p.cid === myCid); if (mine) await net.freeSlot(code, +mine[0]); } catch (e) {} }
   S = null; $('game').hidden = true; $('setup').hidden = false; setTab('online');
 }

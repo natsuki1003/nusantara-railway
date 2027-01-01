@@ -78,7 +78,7 @@ const AREAS = { all: { start: 'jakarta', of: () => true }, jawa: { start: 'jakar
 // kind: move (dice n) / fixed (exactly n steps) / fly / target / self
 // price = first-year price (goes up with the years, like every amount in the game)
 // uses: true = can be used several times (PASS_SAFE times for sure, then it runs out with a 30% chance each time); noshop = only from squares
-// st.r = rule number. Games and rooms begun before rule 2 go on with the rules they began with.
+// st.r = rule number. Games and rooms begun before rule 2 go on with the rules they began with. Rule 3 = rule 2, and the amounts go on growing after year 5.
 const CARDS = {
   ojek:   { ja: 'オジェックカード', idn: 'Kartu Ojek', dja: 'サイコロ2個で進む', did: 'Maju dengan 2 dadu', price: 100, kind: 'move', n: 2, w: 6 },
   langganan: { ja: 'オジェック定期券', idn: 'Kartu Ojek Langganan', dja: 'サイコロ2個で進む。3回は必ず使える', did: 'Maju dengan 2 dadu, pasti bisa dipakai 3 kali', price: 400, p2: 500, kind: 'move', n: 2, w: 4, uses: true },
@@ -212,8 +212,8 @@ function rnd(st) { // mulberry32 kept inside state
 const rint = (st, lo, hi) => lo + Math.floor(rnd(st) * (hi - lo + 1));
 const pick = (st, arr) => arr[rint(st, 0, arr.length - 1)];
 const round10 = (n) => Math.round(n / 10) * 10;
-const YF = [1, 3, 8, 20, 50];
-const yearFactor = (st) => YF[Math.min(st.year, YF.length) - 1]; // everything gets bigger every year
+const YF = [1, 3, 8, 20, 50]; const YEARS_MAX = 100; // as in the original
+const yearFactor = (st) => ((st.r || 0) >= 3 && st.year > YF.length ? st.year * 10 : YF[Math.min(st.year, YF.length) - 1]); // everything gets bigger every year; from year 6 on ten times the year (year 10: 100, year 100: 1000)
 const r2 = (st) => (st.r || 0) >= 2;
 const cardPrice = (st, k) => ((r2(st) && CARDS[k].p2) || CARDS[k].price) * yearFactor(st);
 const buyPrice = (st, id) => Math.round(PROP[id].price * (st.players[st.cur].disc ? 0.1 : 1));
@@ -484,10 +484,10 @@ function newGame(opts) {
     players: opts.names.map((name, i) => ({ name: name || 'P' + (i + 1), c: (opts.looks && opts.looks[i] ? opts.looks[i].c : i), v: (opts.looks && opts.looks[i] ? opts.looks[i].v : 'kereta'), pos: AREAS[area].start, cash: START_CASH, cards: ['langganan', 'pindah'], skip: 0, slow: 0, red: 0, save: 0, disc: 0 })),
     festNow: [],
     owners: {}, cur: 0, month: 4, year: 1, monthsPlayed: 0,
-    years: opts.years || 1, diceCount: opts.dice || 1,
+    years: Math.min(YEARS_MAX, Math.max(1, opts.years || 1)), diceCount: opts.dice || 1,
     phase: 'start', dice: null, options: null, last: null, pending: null, cardUsed: false,
     dest: null, destBonus: 0, settlement: null, settleSeq: 0,
-    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.rules !== undefined && opts.rules < 1 ? 0 : 1, r: opts.rules === undefined ? 2 : opts.rules, noTuyul: opts.tuyul === false ? 1 : 0, redP: [], debt: [], back: null, heliM: null,
+    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.rules !== undefined && opts.rules < 1 ? 0 : 1, r: opts.rules === undefined ? 3 : opts.rules, noTuyul: opts.tuyul === false ? 1 : 0, redP: [], debt: [], back: null, heliM: null,
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
@@ -984,6 +984,7 @@ function selfTest() {
   });
   t('赤いマスは本人だけ / Petak merah cuma untuk yang ketempelan', () => { let s = newGame({ names: ['A', 'B'], seed: 3 }); s.tuyul = { holder: 0, level: 5, turns: 0, stay: 3 }; s.phase = 'landed'; s.last = { kind: 'plus' }; s = apply(s, { type: 'END_TURN' }); const id = Object.keys(s.redP[0])[0]; ok(isRedX(s, id, 0) && !isRedX(s, id, 1) && redLeft(s, id, 0) === RED_MONTHS, 'red'); s.monthsPlayed += RED_MONTHS; ok(!isRedX(s, id, 0), 'should be over'); });
   t('定期券は3回は必ず使える / Kartu langganan', () => { let gone = 0; for (let k = 0; k < 60; k++) { let s = newGame({ names: ['A', 'B'], seed: 40 + k }), n = 0; s.players[0].cards = ['langganan']; while (s.players[0].cards.includes('langganan') && n < 40) { s = apply(s, { type: 'USE_CARD', card: 'langganan' }); n++; s.phase = 'start'; s.cardUsed = false; } ok(n > PASS_SAFE, 'gone after ' + n); gone += n; } return (gone / 60).toFixed(1) + ' uses'; });
+  t('100年目まで増える / Naik sampai tahun 100', () => { const s = newGame({ names: ['A', 'B'], seed: 1, years: 100 }), f = (y, r) => yearFactor({ year: y, r }); ok(s.years === 100 && s.r === 3, 'years'); for (let y = 2; y <= 100; y++) ok(f(y, 3) > f(y - 1, 3), 'year ' + y); ok(f(5, 3) === 50 && f(10, 3) === 100 && f(100, 3) === 1000, 'curve'); ok(f(50, 2) === 50, 'old rooms'); const l = clone(s); l.year = 100; l.month = 3; l.monthsPlayed = 1199; l.cur = 1; l.phase = 'landed'; l.last = { kind: 'plus' }; l.tuyulDone = true; const z = apply(l, { type: 'END_TURN' }); ok(z.phase === 'over', 'end'); });
   t('トゥユルなし / Tanpa tuyul', () => { const [s] = play({ names: ['A', 'B', 'C'], seed: 12, years: 2, tuyul: false }, 20000); ok(s.tuyul.holder < 0 && !s.log.some((e) => /^t[A-Z]|^k[A-Z]/.test(e.k)), 'tuyul came'); });
   t('ヘリポートの行き先は1か月同じ / Helipad tetap sebulan', () => { const s = newGame({ names: ['A', 'B'], seed: 8 }), h = BOARDS.nusantara.helis[3], a = heliMonth(s, h).join(); ok(a === heliMonth(s, h).join(), 'changed'); const b = []; for (let i = 0; i < 6; i++) { s.monthsPlayed++; b.push(heliMonth(s, h).join()); } ok(b.some((x) => x !== a), 'never changes'); });
   t('不正な操作は拒否 / Aksi ilegal ditolak', () => {
@@ -999,7 +1000,7 @@ function selfTest() {
 }
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
-  actor, sellable, sellPlan, isFarm, redLeft, slowBlocks, r2, PASS_SAFE, TUYUL_CARDS,
+  YEARS_MAX, actor, sellable, sellPlan, isFarm, redLeft, slowBlocks, r2, PASS_SAFE, TUYUL_CARDS,
   board, newGame, apply, waysFor, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
   selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;

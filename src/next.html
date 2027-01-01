@@ -43,7 +43,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #when b{font-size:21px;font-weight:900}#when span{font-size:11.5px;opacity:.92}
 #dest{flex:1;display:flex;align-items:center;gap:4px;padding:3px 10px 5px 6px;text-align:left;min-height:0}
 #dest svg,#dest .pi{width:46px;height:46px;flex:none;margin:-4px 0}
-#dest .nm{font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dest .lb{font-size:11px;font-weight:800;color:var(--red);line-height:1.2}
+#dest .nm{font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dest .lb{white-space:nowrap;letter-spacing:-.02em;font-size:11px;font-weight:800;color:var(--red);line-height:1.2}
 #dest .far{margin-left:auto;text-align:right;font-weight:800;font-size:11px;white-space:nowrap;line-height:1}#dest .far b{font-size:24px;font-weight:900;color:var(--red)}
 #players{display:grid;gap:5px}
 .pl{display:block;text-align:left;padding:3px 7px 5px;min-height:0;border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--edge);border-left:6px solid var(--c);line-height:1.15;position:relative;overflow:hidden}
@@ -194,7 +194,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="paneLocal">
     <button class="main big2" id="resumeBtn" hidden></button><button id="newBtn" hidden style="width:100%;min-height:54px;margin-bottom:6px"></button><div id="newForm">
     <div class="names"><div class="field"><label for="nPlayers" id="lPlayers"></label><select id="nPlayers"><option>2</option><option>3</option><option>4</option></select></div>
-    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div></div>
+    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"></select></div></div><p class="sub yrT" style="margin:-6px 0 10px"></p>
     <div class="field"><span id="lNames"></span><div id="names"></div></div>
     <div class="names"><div class="field"><label for="nDice" id="lDice"></label><select id="nDice"><option value="1" selected>1</option><option value="2">2</option></select></div><div class="field"><label for="nAdult" class="lAdult"></label><select id="nAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select></div></div><p class="sub adultD" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="nTuyul" class="lTuyul"></label><select id="nTuyul" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub tuyulD"></span></div>
@@ -204,8 +204,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="paneOnline" hidden>
     <p class="sub" id="oIntro"></p>
     <div class="field"><label for="oName" id="lOName"></label><input id="oName" maxlength="10" autocomplete="nickname"></div>
-    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
-    <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div>
+    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"></select></div>
+    <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div><p class="sub yrT" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="oAdult" class="lAdult"></label><select id="oAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub adultD"></span></div>
     <div class="field"><label for="oTuyul" class="lTuyul"></label><select id="oTuyul" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub tuyulD"></span></div>
     <div class="field"><label for="oArea" class="lArea"></label><select id="oArea" class="area"><option value="all" selected></option><option value="jawa"></option><option value="barat"></option><option value="timur"></option></select><span class="sub areaD"></span></div>

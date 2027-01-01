@@ -43,7 +43,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #when b{font-size:21px;font-weight:900}#when span{font-size:11.5px;opacity:.92}
 #dest{flex:1;display:flex;align-items:center;gap:4px;padding:3px 10px 5px 6px;text-align:left;min-height:0}
 #dest svg,#dest .pi{width:46px;height:46px;flex:none;margin:-4px 0}
-#dest .nm{font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dest .lb{font-size:11px;font-weight:800;color:var(--red);line-height:1.2}
+#dest .nm{font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dest .lb{white-space:nowrap;letter-spacing:-.02em;font-size:11px;font-weight:800;color:var(--red);line-height:1.2}
 #dest .far{margin-left:auto;text-align:right;font-weight:800;font-size:11px;white-space:nowrap;line-height:1}#dest .far b{font-size:24px;font-weight:900;color:var(--red)}
 #players{display:grid;gap:5px}
 .pl{display:block;text-align:left;padding:3px 7px 5px;min-height:0;border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--edge);border-left:6px solid var(--c);line-height:1.15;position:relative;overflow:hidden}
@@ -195,7 +195,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="paneLocal">
     <button class="main big2" id="resumeBtn" hidden></button><button id="newBtn" hidden style="width:100%;min-height:54px;margin-bottom:6px"></button><div id="newForm">
     <div class="names"><div class="field"><label for="nPlayers" id="lPlayers"></label><select id="nPlayers"><option>2</option><option>3</option><option>4</option></select></div>
-    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div></div>
+    <div class="field"><label for="nYears" id="lYears"></label><select id="nYears"></select></div></div><p class="sub yrT" style="margin:-6px 0 10px"></p>
     <div class="field"><span id="lNames"></span><div id="names"></div></div>
     <div class="names"><div class="field"><label for="nDice" id="lDice"></label><select id="nDice"><option value="1" selected>1</option><option value="2">2</option></select></div><div class="field"><label for="nAdult" class="lAdult"></label><select id="nAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select></div></div><p class="sub adultD" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="nTuyul" class="lTuyul"></label><select id="nTuyul" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub tuyulD"></span></div>
@@ -205,8 +205,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div id="paneOnline" hidden>
     <p class="sub" id="oIntro"></p>
     <div class="field"><label for="oName" id="lOName"></label><input id="oName" maxlength="10" autocomplete="nickname"></div>
-    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
-    <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div>
+    <div class="names"><div class="field"><label for="oYears" id="lOYears"></label><select id="oYears"></select></div>
+    <div class="field"><label for="oDice" id="lODice"></label><select id="oDice"><option value="1" selected>1</option><option value="2">2</option></select></div></div><p class="sub yrT" style="margin:-6px 0 10px"></p>
     <div class="field"><label for="oAdult" class="lAdult"></label><select id="oAdult" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub adultD"></span></div>
     <div class="field"><label for="oTuyul" class="lTuyul"></label><select id="oTuyul" class="onoff"><option value="1" selected></option><option value="0"></option></select><span class="sub tuyulD"></span></div>
     <div class="field"><label for="oArea" class="lArea"></label><select id="oArea" class="area"><option value="all" selected></option><option value="jawa"></option><option value="barat"></option><option value="timur"></option></select><span class="sub areaD"></span></div>
@@ -997,7 +997,7 @@ const AREAS = { all: { start: 'jakarta', of: () => true }, jawa: { start: 'jakar
 // kind: move (dice n) / fixed (exactly n steps) / fly / target / self
 // price = first-year price (goes up with the years, like every amount in the game)
 // uses: true = can be used several times (PASS_SAFE times for sure, then it runs out with a 30% chance each time); noshop = only from squares
-// st.r = rule number. Games and rooms begun before rule 2 go on with the rules they began with.
+// st.r = rule number. Games and rooms begun before rule 2 go on with the rules they began with. Rule 3 = rule 2, and the amounts go on growing after year 5.
 const CARDS = {
   ojek:   { ja: 'オジェックカード', idn: 'Kartu Ojek', dja: 'サイコロ2個で進む', did: 'Maju dengan 2 dadu', price: 100, kind: 'move', n: 2, w: 6 },
   langganan: { ja: 'オジェック定期券', idn: 'Kartu Ojek Langganan', dja: 'サイコロ2個で進む。3回は必ず使える', did: 'Maju dengan 2 dadu, pasti bisa dipakai 3 kali', price: 400, p2: 500, kind: 'move', n: 2, w: 4, uses: true },
@@ -1131,8 +1131,8 @@ function rnd(st) { // mulberry32 kept inside state
 const rint = (st, lo, hi) => lo + Math.floor(rnd(st) * (hi - lo + 1));
 const pick = (st, arr) => arr[rint(st, 0, arr.length - 1)];
 const round10 = (n) => Math.round(n / 10) * 10;
-const YF = [1, 3, 8, 20, 50];
-const yearFactor = (st) => YF[Math.min(st.year, YF.length) - 1]; // everything gets bigger every year
+const YF = [1, 3, 8, 20, 50]; const YEARS_MAX = 100; // as in the original
+const yearFactor = (st) => ((st.r || 0) >= 3 && st.year > YF.length ? st.year * 10 : YF[Math.min(st.year, YF.length) - 1]); // everything gets bigger every year; from year 6 on ten times the year (year 10: 100, year 100: 1000)
 const r2 = (st) => (st.r || 0) >= 2;
 const cardPrice = (st, k) => ((r2(st) && CARDS[k].p2) || CARDS[k].price) * yearFactor(st);
 const buyPrice = (st, id) => Math.round(PROP[id].price * (st.players[st.cur].disc ? 0.1 : 1));
@@ -1403,10 +1403,10 @@ function newGame(opts) {
     players: opts.names.map((name, i) => ({ name: name || 'P' + (i + 1), c: (opts.looks && opts.looks[i] ? opts.looks[i].c : i), v: (opts.looks && opts.looks[i] ? opts.looks[i].v : 'kereta'), pos: AREAS[area].start, cash: START_CASH, cards: ['langganan', 'pindah'], skip: 0, slow: 0, red: 0, save: 0, disc: 0 })),
     festNow: [],
     owners: {}, cur: 0, month: 4, year: 1, monthsPlayed: 0,
-    years: opts.years || 1, diceCount: opts.dice || 1,
+    years: Math.min(YEARS_MAX, Math.max(1, opts.years || 1)), diceCount: opts.dice || 1,
     phase: 'start', dice: null, options: null, last: null, pending: null, cardUsed: false,
     dest: null, destBonus: 0, settlement: null, settleSeq: 0,
-    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.rules !== undefined && opts.rules < 1 ? 0 : 1, r: opts.rules === undefined ? 2 : opts.rules, noTuyul: opts.tuyul === false ? 1 : 0, redP: [], debt: [], back: null, heliM: null,
+    tuyul: { holder: -1, level: 1, turns: 0 }, goats: {}, redSq: {}, heliTo: null, mods: [], nyepi: null, walk: null, wy: opts.rules !== undefined && opts.rules < 1 ? 0 : 1, r: opts.rules === undefined ? 3 : opts.rules, noTuyul: opts.tuyul === false ? 1 : 0, redP: [], debt: [], back: null, heliM: null,
     history: [{ year: 0, assets: opts.names.map(() => START_CASH), income: opts.names.map(() => 0) }],
     log: [], news: [], rng: (opts.seed >>> 0) || 1,
   };
@@ -1903,6 +1903,7 @@ function selfTest() {
   });
   t('赤いマスは本人だけ / Petak merah cuma untuk yang ketempelan', () => { let s = newGame({ names: ['A', 'B'], seed: 3 }); s.tuyul = { holder: 0, level: 5, turns: 0, stay: 3 }; s.phase = 'landed'; s.last = { kind: 'plus' }; s = apply(s, { type: 'END_TURN' }); const id = Object.keys(s.redP[0])[0]; ok(isRedX(s, id, 0) && !isRedX(s, id, 1) && redLeft(s, id, 0) === RED_MONTHS, 'red'); s.monthsPlayed += RED_MONTHS; ok(!isRedX(s, id, 0), 'should be over'); });
   t('定期券は3回は必ず使える / Kartu langganan', () => { let gone = 0; for (let k = 0; k < 60; k++) { let s = newGame({ names: ['A', 'B'], seed: 40 + k }), n = 0; s.players[0].cards = ['langganan']; while (s.players[0].cards.includes('langganan') && n < 40) { s = apply(s, { type: 'USE_CARD', card: 'langganan' }); n++; s.phase = 'start'; s.cardUsed = false; } ok(n > PASS_SAFE, 'gone after ' + n); gone += n; } return (gone / 60).toFixed(1) + ' uses'; });
+  t('100年目まで増える / Naik sampai tahun 100', () => { const s = newGame({ names: ['A', 'B'], seed: 1, years: 100 }), f = (y, r) => yearFactor({ year: y, r }); ok(s.years === 100 && s.r === 3, 'years'); for (let y = 2; y <= 100; y++) ok(f(y, 3) > f(y - 1, 3), 'year ' + y); ok(f(5, 3) === 50 && f(10, 3) === 100 && f(100, 3) === 1000, 'curve'); ok(f(50, 2) === 50, 'old rooms'); const l = clone(s); l.year = 100; l.month = 3; l.monthsPlayed = 1199; l.cur = 1; l.phase = 'landed'; l.last = { kind: 'plus' }; l.tuyulDone = true; const z = apply(l, { type: 'END_TURN' }); ok(z.phase === 'over', 'end'); });
   t('トゥユルなし / Tanpa tuyul', () => { const [s] = play({ names: ['A', 'B', 'C'], seed: 12, years: 2, tuyul: false }, 20000); ok(s.tuyul.holder < 0 && !s.log.some((e) => /^t[A-Z]|^k[A-Z]/.test(e.k)), 'tuyul came'); });
   t('ヘリポートの行き先は1か月同じ / Helipad tetap sebulan', () => { const s = newGame({ names: ['A', 'B'], seed: 8 }), h = BOARDS.nusantara.helis[3], a = heliMonth(s, h).join(); ok(a === heliMonth(s, h).join(), 'changed'); const b = []; for (let i = 0; i < 6; i++) { s.monthsPlayed++; b.push(heliMonth(s, h).join()); } ok(b.some((x) => x !== a), 'never changes'); });
   t('不正な操作は拒否 / Aksi ilegal ditolak', () => {
@@ -1918,7 +1919,7 @@ function selfTest() {
 }
 
 const Engine = { CITIES, PROPS, EVENTS, CARDS, CARD_KEYS, MONTH_EVENTS, MAPS, BOARDS, CITY, PROP, PROP_LIST, START_CASH, HAND_MAX,
-  actor, sellable, sellPlan, isFarm, redLeft, slowBlocks, r2, PASS_SAFE, TUYUL_CARDS,
+  YEARS_MAX, actor, sellable, sellPlan, isFarm, redLeft, slowBlocks, r2, PASS_SAFE, TUYUL_CARDS,
   board, newGame, apply, waysFor, reachable, heliports, sqType, isRedX, goats, cardOk, cardPrice, buyPrice, yearFactor, AIRPORTS, level, propValue, rentOf, UP_MAX, owner, isMonopoly, assets, yearlyIncome, propMult, ranking, randomAction,
   selfTest, distances, mustStop, LOCAL, FESTIVALS, SEASONS, ISLANDS, PEOPLE, PEOPLE_AT, RARE, MEET_AT, AREAS, REG_AREA, NEW_ST: NEW.NEW_ST, stepBack, isShop, shopCards, isRainy, stepOptions, targetOk, acquirable, TUYUL_SHOP_N, KING };
 if (typeof module !== 'undefined') module.exports = Engine; else global.Engine = Engine;
@@ -2110,6 +2111,8 @@ const money = (n, l) => {
   const f = (x) => (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString('id-ID');
   return `${s}Rp ${v >= 1e6 ? f(v / 1e6) + ' T' : v >= 1000 ? f(v / 1000) + ' M' : v + ' jt'}`;
 };
+// narrow places: 103.1兆 instead of 103兆823億
+const moneyS = (n) => { const v = Math.abs(Math.round(n)); return lang === 'id' || v < 1e6 ? money(n) : `${n < 0 ? '−' : ''}Rp ${Math.round(v / 1e5) / 10}兆`; };
 const TN = { ja: ['トゥユル・ベイビー', 'トゥユル', 'トゥユル王', 'たつまきトゥユル', 'ローラートゥユル', 'まっかトゥユル'], id: ['Bayi Tuyul', 'Tuyul', 'Raja Tuyul', 'Tuyul Puting Beliung', 'Tuyul Setum', 'Tuyul Merah'] };
 Object.assign(CARD_IC, { langganan: '🎫', cepatpass: '🎟️', argo: '🚂', heli: '🚁', tikus: '🐭', mudik: '🏡', lampu: '💡', angin: '💨', kambing: '🐐', petasan: '🧨', dompet: '👛', gotong: '🙌', nekat: '🎲', celengan: '🐷', warisan: '📜', diskon: '🏷️', fotokopi: '🖨️', ganti: '🎯', putih: '🕊️', menyan: '🕯️', ruwat: '🙏' });
 Object.assign(CARD_GROUP, { langganan: 'move', cepatpass: 'move', argo: 'move', heli: 'move', tikus: 'move', mudik: 'move', lampu: 'attack', angin: 'attack', kambing: 'attack', kopdar: 'attack', petasan: 'attack', dompet: 'attack', gotong: 'money', nekat: 'money', celengan: 'money', warisan: 'money', diskon: 'money', fotokopi: 'move', ganti: 'move', putih: 'money', menyan: 'tuyul', ruwat: 'tuyul' });
@@ -2412,10 +2415,14 @@ Object.assign(TX.id.news, {
   passEnd: (p) => ['', `Masa berlaku ${p.card} habis…`, 'Sudah sering dipakai. Terima kasih!'],
   mRed: (p) => ['', 'Petak di sekitar jadi merah semua!', `Khusus ${p.pl}: bayar 10x lipat selama 6 bulan`],
 });
+// how long a game takes
+const hm = (ja) => (m) => { const r = m < 60 ? m : Math.round(m / 10) * 10, h = Math.floor(r / 60), q = r % 60; return ja ? (h >= 10 ? `${Math.round(m / 60)}時間` : (h ? `${h}時間` : '') + (q ? `${q}分` : '')) : h >= 10 ? `${Math.round(m / 60)} jam` : [h && `${h} jam`, q && `${q} menit`].filter(Boolean).join(' '); };
+Object.assign(TX.ja, { hm: hm(true), yrT: (t) => `およその時間：${t}`, yrTo: (a, b) => `およその時間：2人で${a}、4人で${b}`, yrKeep: '途中でやめても「続きから」で再開できます', yrKeepO: '途中でやめても、同じ部屋にもどれます' });
+Object.assign(TX.id, { hm: hm(false), yrT: (t) => `Kira-kira ${t}`, yrTo: (a, b) => `Kira-kira ${a} (2 pemain), ${b} (4 pemain)`, yrKeep: 'Boleh berhenti kapan saja, lalu tekan "Lanjutkan"', yrKeepO: 'Boleh berhenti kapan saja, lalu kembali ke room yang sama' });
 { // the rules in the book
   const J = TX.ja.rulesBody, I = TX.id.rulesBody;
-  J[2] = '金額は毎年どんどん大きくなる（2年目は3倍、3年目は8倍）。お金がマイナスになると、手放す物件を自分で選んで、半額で売る。🌾農業と🎣漁業の物件は売られない。';
-  I[2] = 'Semua angka makin besar tiap tahun (tahun ke-2 3x, tahun ke-3 8x). Kalau uangmu minus, pilih sendiri properti yang dilepas dengan setengah harga. Properti 🌾 tani dan 🎣 laut tidak dijual.';
+  J[2] = '金額は毎年どんどん大きくなる（2年目は3倍、3年目は8倍、5年目は50倍。10年目は100倍、100年目は1000倍）。お金がマイナスになると、手放す物件を自分で選んで、半額で売る。🌾農業と🎣漁業の物件は売られない。';
+  I[2] = 'Semua angka makin besar tiap tahun (tahun ke-2 3x, ke-3 8x, ke-5 50x, ke-10 100x, ke-100 1000x). Kalau uangmu minus, pilih sendiri properti yang dilepas dengan setengah harga. Properti 🌾 tani dan 🎣 laut tidak dijual.';
 }
 // ===== Sound: every effect and every tune is made here from simple waves (no sound files, nothing borrowed) =====
 // Each sound is calculated once in the background (OfflineAudioContext) and then only played back, so it costs a phone almost nothing.
@@ -5757,8 +5764,8 @@ function drawBursts(g, now) {
 const RT = { ja: { best: '稼ぎ頭', none: 'まだ物件がない', chart: '資産のうつりかわり', props: (n) => `物件${n}件`, meets: (n) => `であい${n}組`, start: 'はじめ', yr: (y) => `${y}年目` }, id: { best: 'Penghasil terbesar', none: 'Belum punya properti', chart: 'Perjalanan aset', props: (n) => `${n} properti`, meets: (n) => `${n} suku`, start: 'Awal', yr: (y) => `Thn ${y}` } };
 const rt = (k, n) => { const v = RT[lang === 'id' ? 'id' : 'ja'][k]; return typeof v === 'function' ? v(n) : v; };
 function countUp() { // every [data-num] runs from 0 to its number
-  document.querySelectorAll('[data-num]').forEach((el) => { const to = +el.dataset.num, sg = el.dataset.sg || '', d = +el.dataset.d || 0, ms = 1100; el.removeAttribute('data-num'); if (reduced()) { el.textContent = sg + money(to); return; } const t0 = performance.now() + d; el.textContent = sg + money(0);
-    const f = (t) => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - k) ** 3; const m = Math.abs(to) > 20 ? 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(to) * Math.max(e, 0.01))) - 1) : 1; el.textContent = sg + money(k >= 1 ? to : Math.round(to * e / m) * m); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  document.querySelectorAll('[data-num]').forEach((el) => { const to = +el.dataset.num, fm = el.dataset.sh ? moneyS : money, sg = el.dataset.sg || '', d = +el.dataset.d || 0, ms = 1100; el.removeAttribute('data-num'); if (reduced()) { el.textContent = sg + fm(to); return; } const t0 = performance.now() + d; el.textContent = sg + fm(0);
+    const f = (t) => { if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - k) ** 3; const m = Math.abs(to) > 20 ? 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(to) * Math.max(e, 0.01))) - 1) : 1; el.textContent = sg + fm(k >= 1 ? to : Math.round(to * e / m) * m); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 }
 const MED = ['#f6c93f', '#c9d2d8', '#d9925a', '#8fa3a8'];
 // the president on top of his column: glad, or in tears when last
@@ -5766,15 +5773,16 @@ const bossOn = (i, mood, w, crown) => `<div style="position:relative;width:${w}p
 function columns(vals, order) { // order = players from first to last; the last one rises first
   const max = Math.max(1, ...vals), n = order.length, seat = n < 3 ? order : [order[1], order[0], ...order.slice(2)];
   return `<div class="cols">${seat.map((i) => { const k = order.indexOf(i), h = Math.max(34, Math.max(0, vals[i]) / max * 100), d = (n - 1 - k) * 260;
-    return `<div class="rcol" style="--c:${pcol(i)};--d:${d}ms"><div class="rnum" data-num="${vals[i]}" data-d="${d}"></div><div class="rarea"><div class="rin"><div class="rv" style="bottom:calc(${h}% - 13px)"><div>${bossOn(i, k === 0 ? 'joy' : k === n - 1 && n > 2 ? 'cry' : 'glad', 66, k === 0)}</div></div><div class="rbar" style="height:${h}%"><b style="background:${MED[k]}">${k + 1}</b></div></div></div><div class="rname">${esc(S.players[i].name)}</div></div>`; }).join('')}</div>`;
+    return `<div class="rcol" style="--c:${pcol(i)};--d:${d}ms"><div class="rnum" data-sh="1" data-num="${vals[i]}" data-d="${d}"></div><div class="rarea"><div class="rin"><div class="rv" style="bottom:calc(${h}% - 13px)"><div>${bossOn(i, k === 0 ? 'joy' : k === n - 1 && n > 2 ? 'cry' : 'glad', 66, k === 0)}</div></div><div class="rbar" style="height:${h}%"><b style="background:${MED[k]}">${k + 1}</b></div></div></div><div class="rname">${esc(S.players[i].name)}</div></div>`; }).join('')}</div>`;
 }
 function lineChart(H) {
   if (H.length < 2) return ''; const W = 320, h = 104, all = H.flatMap((x) => x.assets), max = Math.max(1, ...all), min = Math.min(0, ...all), X = (i) => 14 + i * (W - 28) / (H.length - 1), Y = (v) => 10 + (1 - (v - min) / (max - min)) * (h - 34);
-  let o = [0, 0.5, 1].map((k) => `<path d="M8 ${10 + k * (h - 34)}H${W - 8}" stroke="#dfe6df" stroke-width="1.200"/>`).join('') + H.map((x, i) => `<text x="${X(i)}" y="${h - 6}" font-size="11" font-weight="700" fill="#66807a" text-anchor="${i === 0 ? 'start' : i === H.length - 1 ? 'end' : 'middle'}">${i ? rt('yr', x.year) : rt('start')}</text>`).join('');
-  S.players.forEach((_, p) => { const d = H.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x.assets[p]).toFixed(1)}`).join(''); o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="6.500" stroke-linejoin="round" stroke-linecap="round"/><path class="ln" pathLength="1" d="${d}" fill="none" stroke="${pcol(p)}" stroke-width="3.800" stroke-linejoin="round" stroke-linecap="round"/>` + H.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.assets[p]).toFixed(1)}" r="4" fill="#fff" stroke="${pcol(p)}" stroke-width="2.600"/>`).join(''); });
+  const step = H.length < 7 ? 1 : Math.ceil(H.length / 5 / 5) * 5; // long games: only some years get a label and no dots
+  let o = [0, 0.5, 1].map((k) => `<path d="M8 ${10 + k * (h - 34)}H${W - 8}" stroke="#dfe6df" stroke-width="1.200"/>`).join('') + H.map((x, i) => (i && i !== H.length - 1 && (i % step || H.length - 1 - i < step * 0.6) ? '' : `<text x="${X(i)}" y="${h - 6}" font-size="11" font-weight="700" fill="#66807a" text-anchor="${i === 0 ? 'start' : i === H.length - 1 ? 'end' : 'middle'}">${i ? rt('yr', x.year) : rt('start')}</text>`)).join('');
+  S.players.forEach((_, p) => { const d = H.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x.assets[p]).toFixed(1)}`).join(''); o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="6.500" stroke-linejoin="round" stroke-linecap="round"/><path class="ln" pathLength="1" d="${d}" fill="none" stroke="${pcol(p)}" stroke-width="3.800" stroke-linejoin="round" stroke-linecap="round"/>` + (H.length > 16 ? [] : H).map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.assets[p]).toFixed(1)}" r="4" fill="#fff" stroke="${pcol(p)}" stroke-width="2.600"/>`).join(''); });
   return `<div class="sec">${rt('chart')}</div><svg class="lc" viewBox="0 0 ${W} ${h}" width="100%" role="img" aria-label="${rt('chart')}">${o}</svg>`;
 }
-const partyTop = (title) => `<div class="cut c-fest rtop">${backdrop('fest') || ''}${confetti(26)}${coinRain(14)}<div class="rtitle"><span>${esc(title)}</span></div></div>`;
+const partyTop = (title) => `<div class="cut c-fest rtop">${backdrop('fest') || ''}${confetti(26)}${coinRain(14)}<div class="rtitle"><span${title.length > 14 ? ' style="font-size:20px;padding:7px 18px 9px"' : ''}>${esc(title)}</span></div></div>`;
 function showSettlement() {
   SND.calm(1); SND.play('settle'); SND.play('cheer', { at: 1.3, v: 0.7 });
   const H = S.history, now = H[H.length - 1], prev = H[H.length - 2] || H[0], order = S.players.map((_, i) => i).sort((a, b) => now.assets[b] - now.assets[a]);
@@ -5806,7 +5814,7 @@ const I = { // small line icons
 const nameOf = (i) => S.players[i].name;
 
 // ---------- applying actions ----------
-function save() { if (!ON && !TUT) store.set('game', S); }
+function save() { if (TUT) return; if (ON) keepRoom(); else store.set('game', S); }
 const watching = () => !!(ON && ON.started && S && S.phase !== 'over' && !canAct());
 const mySeat = () => (ON && ON.order ? ON.order.indexOf(myCid) : S.cur);
 const queue = []; // several actions in a row (buy everything); waits for the network
@@ -5897,7 +5905,7 @@ function renderAct() {
   const net = ON ? `🌐 <b>${esc(ON.code)}</b>${ON.conn ? '' : `<br><b style="color:var(--red)">${tx('offline')}</b>`}` : '';
   el.className = ''; $('game').classList.toggle('can', canMode && S.phase === 'choose');
   if (S.phase === 'over') {
-    if (ON) store.set('online', null); // a finished room needs no way back
+    if (ON) { store.set('online', null); store.set('room', null); } // a finished room needs no way back
     el.innerHTML = overPanel(); countUp();
     $('bNew').onclick = () => { if (ON) return leaveRoom(); $('setup').hidden = false; $('game').hidden = true; S = null; renderSetup(); }; return;
   }
@@ -5995,7 +6003,7 @@ function askCard(k, sell) {
   if (!canAct() || S.phase !== 'landed') return; const n = S.players[S.cur].cards.length; openView('ask:' + (sell ? 's' : 'b') + k);
   $('aNo').onclick = closeModal; $('aYes').onclick = () => { closeModal(); newCard = sell ? -1 : n; act({ type: sell ? 'SELL_CARD' : 'BUY_CARD', card: k }); };
 }
-function fitOptions() { fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
+function fitOptions() { if (!S || !S.options) return; fitAllOf([S.players[S.cur].pos, ...Object.keys(S.options)]); } // every square you can reach is on the screen
 
 // ---------- top panel ----------
 const STATION = Object.fromEntries(NUSA_MAP.stations.map((s) => [s.id, s]));
@@ -6004,9 +6012,9 @@ function renderSide() {
   $('when').innerHTML = `<b>${S.month}${lang === 'id' ? '<span> bln</span>' : '月'}</b><span>${lang === 'id' ? `Tahun ${S.year}/${S.years}` : `${S.year}年目/${S.years}年`} ${rainy ? '🌧' : '☀'}</span>`;
   flipMonth();
   const left = E.distances(E.board(S), S.dest)[S.players[S.cur].pos];
-  $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ ${money(S.destBonus)}</div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
+  $('dest').innerHTML = `${pic(Art.station(S.dest))}<div><div class="lb">${esc(txt('dest'))} ・ <span>${money(S.destBonus)}</span></div><div class="nm">${esc(cityName(S.dest))}</div></div><div class="far">${esc(txt('farL'))}<br><b>${left}</b> ${esc(txt('sqs'))}</div>`;
   $('players').style.gridTemplateColumns = `repeat(${n},1fr)`;
-  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? `🐌<b class="sn">${p.slow}</b>` : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? money(p.cash).replace('Rp ', '') : money(p.cash)}</span></button>`).join('');
+  $('players').innerHTML = S.players.map((p, i) => `<button class="pl ${i === S.cur && S.phase !== 'over' ? 'cur' : ''}" data-pi="${i}" style="--c:${pcol(i)}"><span class="n">${S.tuyul.holder === i ? tuyulPic(S.tuyul.level) : ''}<i>${esc(p.name)}</i>${p.skip ? '🚗' : ''}${p.slow ? `🐌<b class="sn">${p.slow}</b>` : ''}</span><span class="m ${p.cash < 0 ? 'neg' : ''}" style="${n > 3 ? 'font-size:12.5px' : ''}">${n > 3 ? moneyS(p.cash).replace('Rp ', '') : n > 2 ? moneyS(p.cash) : money(p.cash)}</span></button>`).join('');
   $('players').querySelectorAll('[data-pi]').forEach((d) => (d.onclick = () => openView('pl:' + d.dataset.pi)));
   $('zAll').innerHTML = I.map + tx('all'); $('zMe').innerHTML = I.me + tx('here');
 }
@@ -6046,17 +6054,20 @@ function renderSetup() {
   box.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { const i = +b.dataset.look; pickLook(looks[i], looks.slice(0, n).filter((_, j) => j !== i).map((x) => x.c), (l) => { looks[i] = l; store.set('looks', looks); renderSetup(); }); }));
   const sv = savedGame(); $('resumeBtn').hidden = !sv; $('startBtn').innerHTML = tx('start'); $('newBtn').hidden = !sv || newOpen; $('newBtn').innerHTML = tx('fresh'); $('newForm').hidden = !!sv && !newOpen;
   if (sv) $('resumeBtn').innerHTML = `${tx('resume')}<small>${tx('resumeS', [sv.players.length, sv.year, sv.month])}</small>`;
-  document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); renderOnlineSetup();
+  document.querySelectorAll('#langs2 button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang)); yearTime(); renderOnlineSetup();
 }
+// 1 to 100 years, with the time it takes (30 seconds a turn, as the original counts it)
+['nYears', 'oYears'].forEach((id) => { const el = $(id); el.innerHTML = Array.from({ length: E.YEARS_MAX }, (_, i) => `<option${i === 1 ? ' selected' : ''}>${i + 1}</option>`).join(''); el.addEventListener('change', yearTime); });
+function yearTime() { const t = (n, y) => tx('hm', [n * y * 6]), n = +$('nPlayers').value, a = +$('nYears').value, b = +$('oYears').value; const [x, y] = document.querySelectorAll('.yrT'); x.innerHTML = tx('yrT', [t(n, a)]) + (a > 5 ? '<br>' + tx('yrKeep') : ''); y.innerHTML = tx('yrTo', [t(2, b), t(4, b)]) + (b > 5 ? '<br>' + tx('yrKeepO') : ''); }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
 function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
 function startNew() { newOpen = false;
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', tuyul: $('nTuyul').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
-  shownSettle = 0; save(); begin(); intro();
+  shownSettle = 0; save(); if (S.years > 5) try { navigator.storage.persist().catch(() => {}); } catch (e) { /* old browser */ } begin(); intro();
 }
 function intro() { newsQ = [{ k: '_dest', city: S.dest, id: 1 }, { k: '_turn', id: 2 }]; if (ON) ON.ctrl = ON.order[0]; setTimeout(showNews, 30); }
-$('resumeBtn').addEventListener('click', () => { S = store.get('game'); shownSettle = S.settleSeq; newsQ = []; begin(); });
+$('resumeBtn').addEventListener('click', () => { S = store.get('game'); if (S.r === 2) S.r = 3; /* the same rules, only the years from 6 on go on growing */ shownSettle = S.settleSeq; newsQ = []; begin(); });
 
 // ---------- effects ----------
 let turnT = 0;
@@ -6342,7 +6353,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 const NET_CFG = window.NUSA_FIREBASE || null;           // filled in at build time from firebase_config.json
 const NET_LOCAL = /[?&]net=local\b/.test(location.search); // test mode: no server, tabs share localStorage
-const GAME_V = 13; // rooms only work between devices with the same version
+const GAME_V = 14; // rooms only work between devices with the same version
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // no 0/O/1/I to avoid typos
 const akey = (n) => 'n' + String(n).padStart(6, '0');
 const myCid = NET_LOCAL || /[?&]as=2\b/.test(location.search) ? // as=2: a second player in the same browser, for tests
@@ -6386,11 +6397,12 @@ async function firebaseNet() {
       return r.committed;
     },
     ui(code, rec) { ref(`rooms/${code}/actions/u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`).set(rec).catch(() => {}); }, // small "screen" messages next to the moves
-    watch(code, h) {
-      const m = ref(`rooms/${code}/meta`), p = ref(`rooms/${code}/players`), a = ref(`rooms/${code}/actions`), c = ref('.info/connected');
+    watch(code, h, from) { // from: only the moves from number n on, and the screen messages since then
+      const m = ref(`rooms/${code}/meta`), p = ref(`rooms/${code}/players`), all = ref(`rooms/${code}/actions`), c = ref('.info/connected');
+      const as = from ? [all.orderByKey().startAt(akey(from.n)).endAt('n~'), all.orderByKey().startAt('u' + (from.t - 6e5).toString(36))] : [all];
       const fm = (s) => h.meta(s.val()), fp = (s) => h.players(s.val() || {}), fa = (s) => (s.key[0] === 'u' ? h.ui(s.val()) : h.action(+s.key.slice(1), s.val())), fc = (s) => h.conn(!!s.val());
-      m.on('value', fm); p.on('value', fp); a.on('child_added', fa); c.on('value', fc);
-      return () => { m.off('value', fm); p.off('value', fp); a.off('child_added', fa); c.off('value', fc); };
+      m.on('value', fm); p.on('value', fp); as.forEach((a) => a.on('child_added', fa)); c.on('value', fc);
+      return () => { m.off('value', fm); p.off('value', fp); as.forEach((a) => a.off('child_added', fa)); c.off('value', fc); };
     },
   };
 }
@@ -6413,14 +6425,14 @@ function localNet() {
     async setMeta(code, patch) { await wait(); const d = load(), r = room(d, code); r.meta = Object.assign({}, r.meta, patch); saveDb(d); },
     async push(code, n, rec) { await wait(); const d = load(), r = room(d, code); if (r.actions[akey(n)]) return false; r.actions[akey(n)] = rec; saveDb(d); return true; },
     ui(code, rec) { const d = load(), r = room(d, code); r.actions['u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = rec; saveDb(d); },
-    watch(code, h) {
+    watch(code, h, from) {
       const seen = new Set(); let lastM = '', lastP = '';
       const f = () => {
         const r = load().rooms[code] || { players: {}, actions: {} };
         const m = JSON.stringify(r.meta || null), p = JSON.stringify(r.players || {});
         if (m !== lastM) { lastM = m; h.meta(r.meta || null); }
         if (p !== lastP) { lastP = p; h.players(r.players || {}); }
-        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); if (k[0] === 'u') h.ui(r.actions[k]); else h.action(+k.slice(1), r.actions[k]); } });
+        Object.keys(r.actions || {}).sort().forEach((k) => { if (!seen.has(k)) { seen.add(k); if (from && (k[0] === 'u' ? k < 'u' + (from.t - 6e5).toString(36) : k < akey(from.n))) return; if (k[0] === 'u') h.ui(r.actions[k]); else h.action(+k.slice(1), r.actions[k]); } });
       };
       listeners.add(f); setTimeout(() => { h.conn(true); f(); }, 0);
       return () => listeners.delete(f);
@@ -6458,9 +6470,10 @@ function onAction(n, rec) {
   if (ON.replaying) { clearTimeout(ON.catchT); ON.catchT = setTimeout(endCatchUp, 400); }
   pump();
 }
-function endCatchUp() { if (!ON) return; ON.replaying = false; newsQ = []; shownSettle = S.settleSeq; render(); follow(S.players[S.cur].pos); }
+function endCatchUp() { if (!ON) return; ON.replaying = false; keepRoom(); newsQ = []; shownSettle = S.settleSeq; render(); follow(S.players[S.cur].pos); }
 function pump() {
   if (!ON || ON.pumping || !S) return;
+  if (ON.replaying) { for (let r; (r = ON.buf[ON.applied]);) { delete ON.buf[ON.applied]; try { S = E.apply(S, r.a); } catch (e) {} ON.applied++; ON.ctrl = r.cid; } ON.late = 0; return; }
   const rec = ON.buf[ON.applied];
   ON.late = rec ? Object.keys(ON.buf).length : 0;
   if (!rec) return;
@@ -6470,7 +6483,7 @@ function pump() {
   const done = () => {
     ON.applied++; ON.pumping = false; ON.sending = false;
     ON.ctrl = rec.cid;
-    if (ON.replaying) { try { S = E.apply(S, rec.a); } catch (e) {} } else applyLocal(rec.a);
+    applyLocal(rec.a);
     pump();
   };
   // someone else's jump move: show the train running along the path first
@@ -6491,18 +6504,23 @@ function startFromMeta(meta, players) {
   ON.started = true; ON.order = meta.order;
   const names = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid); return p ? p.name : '?'; });
   const used = []; const lk = meta.order.map((cid) => { const p = Object.values(players).find((q) => q && q.cid === cid) || {}; let c = +p.c || 0; if (used.includes(c)) c = COLS.findIndex((_, i) => !used.includes(i)); used.push(c); return { c, v: p.v || 'kereta' }; });
-  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', tuyul: meta.tuyul !== false, rules: meta.v < 12 ? 0 : meta.v < 13 ? 1 : 2 });
+  S = E.newGame({ map: meta.map, names, years: meta.years, dice: meta.dice, seed: meta.seed, looks: lk, adult: !!meta.adult, area: meta.area || 'all', tuyul: meta.tuyul !== false, rules: meta.v < 12 ? 0 : meta.v < 13 ? 1 : meta.v < 14 ? 2 : 3 });
   shownSettle = 0; newsQ = []; ON.applied = 0; ON.adv = 0;
+  if (ON.kept) { S = ON.kept.S; ON.applied = ON.kept.n; ON.ctrl = ON.kept.ctrl; ON.kept = null; } // go on from where this device was
   ON.replaying = !!ON.rejoin; // catching up after a reload: no animations, no popups
   begin();
   if (ON.replaying) ON.catchT = setTimeout(endCatchUp, 1200); else setTimeout(() => (typeof intro === 'function' ? intro() : openModal(rulesHtml())), 50);
   pump();
 }
 
-async function enterRoom(code, rejoin) {
+// A long game has tens of thousands of moves. Each device keeps the newest state of its room, so coming back only needs the moves after it.
+function keepRoom() { if (ON && ON.started && !ON.replaying && ON.meta) store.set('room', { code: ON.code, seed: ON.meta.seed, n: ON.applied, ctrl: ON.ctrl, t: Date.now(), S }); }
+function keptRoom(code, meta) { const k = store.get('room'); return k && k.code === code && k.seed === meta.seed && k.n > 0 && k.S && k.S.v === 10 ? k : null; }
+
+async function enterRoom(code, rejoin, kept) {
   const net = await getNet();
   if (ON && ON.unwatch) ON.unwatch();
-  ON = { code, applied: 0, buf: {}, players: {}, meta: null, started: false, rejoin, conn: true };
+  ON = { code, applied: 0, buf: {}, players: {}, meta: null, started: false, rejoin, kept: kept || null, conn: true };
   store.set('online', { code });
   ON.unwatch = net.watch(code, {
     meta: (m) => { if (!ON) return; ON.meta = m; if (m && m.started && !ON.started && Object.keys(ON.players).length) startFromMeta(m, ON.players); renderLobby(); },
@@ -6510,7 +6528,7 @@ async function enterRoom(code, rejoin) {
     players: (p) => { if (!ON) return; ON.players = p; fixColour(); if (ON.meta && ON.meta.started && !ON.started) startFromMeta(ON.meta, p); renderLobby(); },
     action: onAction,
     conn: (c) => { if (!ON) return; ON.conn = c; if (S && !$('game').hidden) render(); },
-  });
+  }, kept ? { n: kept.n, t: kept.t } : null);
   renderLobby();
 }
 
@@ -6542,13 +6560,13 @@ async function joinRoom(codeIn, rejoin) {
     const meta = await net.getMeta(code);
     if (!meta) { store.set('online', null); return setOErr(tx('noRoom')); }
     if (meta.v < 11 || !meta.v) { const b = store.get('online'); if (b && b.code === code) store.set('online', null); renderSetup(); return setOErr(tx('tooOld')); }
-    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 and 12 go on with the rules they began with
+    if (meta.v > GAME_V) return setOErr(tx('oldVer')); // rooms of version 11 to 13 go on with the rules they began with
     const players = await net.getPlayers(code);
     const free = COLS.findIndex((_, i) => !Object.values(players).some((p) => p && p.cid !== myCid && p.c === i)); if (Object.values(players).some((p) => p && p.cid !== myCid && p.c === myLook.c)) myLook = { ...myLook, c: free };
     const mine = Object.entries(players).find(([, p]) => p && p.cid === myCid);
     if (meta.started) { // only people already in the game can come back
       if (!meta.order.includes(myCid)) return setOErr(tx('full'));
-      return enterRoom(code, true);
+      return enterRoom(code, true, keptRoom(code, meta));
     }
     if (mine) { await net.claimSlot(code, +mine[0], meRec(name)); return enterRoom(code, rejoin); }
     for (let s = 0; s < 4; s++) if (!players[s] && await net.claimSlot(code, s, meRec(name))) return enterRoom(code, rejoin);
@@ -6559,7 +6577,7 @@ async function leaveRoom() {
   if (!ON) return;
   const { code, started } = ON;
   if (ON.unwatch) ON.unwatch();
-  ON = null; store.set('online', null);
+  ON = null; store.set('online', null); store.set('room', null);
   if (!started) { try { const net = await getNet(), ps = await net.getPlayers(code); const mine = Object.entries(ps).find(([, p]) => p && p.cid === myCid); if (mine) await net.freeSlot(code, +mine[0]); } catch (e) {} }
   S = null; $('game').hidden = true; $('setup').hidden = false; setTab('online');
 }

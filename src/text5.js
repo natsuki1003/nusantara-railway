@@ -25,8 +25,12 @@ Object.assign(TX.id.news, {
   passEnd: (p) => ['', `Masa berlaku ${p.card} habis…`, 'Sudah sering dipakai. Terima kasih!'],
   mRed: (p) => ['', 'Petak di sekitar jadi merah semua!', `Khusus ${p.pl}: bayar 10x lipat selama 6 bulan`],
 });
+// how long a game takes
+const hm = (ja) => (m) => { const r = m < 60 ? m : Math.round(m / 10) * 10, h = Math.floor(r / 60), q = r % 60; return ja ? (h >= 10 ? `${Math.round(m / 60)}時間` : (h ? `${h}時間` : '') + (q ? `${q}分` : '')) : h >= 10 ? `${Math.round(m / 60)} jam` : [h && `${h} jam`, q && `${q} menit`].filter(Boolean).join(' '); };
+Object.assign(TX.ja, { hm: hm(true), yrT: (t) => `およその時間：${t}`, yrTo: (a, b) => `およその時間：2人で${a}、4人で${b}`, yrKeep: '途中でやめても「続きから」で再開できます', yrKeepO: '途中でやめても、同じ部屋にもどれます' });
+Object.assign(TX.id, { hm: hm(false), yrT: (t) => `Kira-kira ${t}`, yrTo: (a, b) => `Kira-kira ${a} (2 pemain), ${b} (4 pemain)`, yrKeep: 'Boleh berhenti kapan saja, lalu tekan "Lanjutkan"', yrKeepO: 'Boleh berhenti kapan saja, lalu kembali ke room yang sama' });
 { // the rules in the book
   const J = TX.ja.rulesBody, I = TX.id.rulesBody;
-  J[2] = '金額は毎年どんどん大きくなる（2年目は3倍、3年目は8倍）。お金がマイナスになると、手放す物件を自分で選んで、半額で売る。🌾農業と🎣漁業の物件は売られない。';
-  I[2] = 'Semua angka makin besar tiap tahun (tahun ke-2 3x, tahun ke-3 8x). Kalau uangmu minus, pilih sendiri properti yang dilepas dengan setengah harga. Properti 🌾 tani dan 🎣 laut tidak dijual.';
+  J[2] = '金額は毎年どんどん大きくなる（2年目は3倍、3年目は8倍、5年目は50倍。10年目は100倍、100年目は1000倍）。お金がマイナスになると、手放す物件を自分で選んで、半額で売る。🌾農業と🎣漁業の物件は売られない。';
+  I[2] = 'Semua angka makin besar tiap tahun (tahun ke-2 3x, ke-3 8x, ke-5 50x, ke-10 100x, ke-100 1000x). Kalau uangmu minus, pilih sendiri properti yang dilepas dengan setengah harga. Properti 🌾 tani dan 🎣 laut tidak dijual.';
 }

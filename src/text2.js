@@ -12,6 +12,8 @@ const money = (n, l) => {
   const f = (x) => (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString('id-ID');
   return `${s}Rp ${v >= 1e6 ? f(v / 1e6) + ' T' : v >= 1000 ? f(v / 1000) + ' M' : v + ' jt'}`;
 };
+// narrow places: 103.1兆 instead of 103兆823億
+const moneyS = (n) => { const v = Math.abs(Math.round(n)); return lang === 'id' || v < 1e6 ? money(n) : `${n < 0 ? '−' : ''}Rp ${Math.round(v / 1e5) / 10}兆`; };
 const TN = { ja: ['トゥユル・ベイビー', 'トゥユル', 'トゥユル王', 'たつまきトゥユル', 'ローラートゥユル', 'まっかトゥユル'], id: ['Bayi Tuyul', 'Tuyul', 'Raja Tuyul', 'Tuyul Puting Beliung', 'Tuyul Setum', 'Tuyul Merah'] };
 Object.assign(CARD_IC, { langganan: '🎫', cepatpass: '🎟️', argo: '🚂', heli: '🚁', tikus: '🐭', mudik: '🏡', lampu: '💡', angin: '💨', kambing: '🐐', petasan: '🧨', dompet: '👛', gotong: '🙌', nekat: '🎲', celengan: '🐷', warisan: '📜', diskon: '🏷️', fotokopi: '🖨️', ganti: '🎯', putih: '🕊️', menyan: '🕯️', ruwat: '🙏' });
 Object.assign(CARD_GROUP, { langganan: 'move', cepatpass: 'move', argo: 'move', heli: 'move', tikus: 'move', mudik: 'move', lampu: 'attack', angin: 'attack', kambing: 'attack', kopdar: 'attack', petasan: 'attack', dompet: 'attack', gotong: 'money', nekat: 'money', celengan: 'money', warisan: 'money', diskon: 'money', fotokopi: 'move', ganti: 'move', putih: 'money', menyan: 'tuyul', ruwat: 'tuyul' });

@@ -67,7 +67,7 @@ const SHOW = (() => {
   }
   // ---------- drawing straight onto the scene ----------
   const line = (g, pts, w, c) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
-  const curve = (g, pts) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } const e = pts[pts.length - 1]; g.lineTo(e[0], e[1]); };
+  const curve = (g, pts, w, c) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } const e = pts[pts.length - 1]; g.lineTo(e[0], e[1]); if (w) { g.lineWidth = w; g.strokeStyle = c; g.lineCap = g.lineJoin = 'round'; g.stroke(); } };
   const limb = (g, pts, w, c, dk = 0.76) => { g.lineCap = g.lineJoin = 'round'; line(g, pts, w + 2.3, DK); line(g, pts, w, sh(c, dk)); g.save(); g.translate(-w * 0.09, -w * 0.07); line(g, pts, w * 0.74, c); g.translate(-w * 0.14, -w * 0.1); line(g, pts, w * 0.2, sh(c, 1.18)); g.restore(); };
   const ell = (g, x, y, rx, ry, c, r = 0) => { g.beginPath(); g.ellipse(x, y, max(0.01, rx), max(0.01, ry), r, 0, TAU); g.fillStyle = c; g.fill(); };
   const poly = (g, pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };

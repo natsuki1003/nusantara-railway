@@ -25,7 +25,7 @@ const KIT = (() => {
   // people seen from behind at the lower edge
   const backs = (n, y, k, c = '#3a2a3a', seed = 0) => N(n, (i) => { const x = -280 + (i + 0.5) * 560 / n + (rnd(i * 3 + seed) - 0.5) * 12, h = rnd(i * 5 + seed) * 8; return [P(`M${f(x - 17 * k)} 262V${f(y + 10 * k - h)}Q${f(x - 15 * k)} ${f(y - h)} ${f(x)} ${f(y - 2 * k - h)}Q${f(x + 15 * k)} ${f(y - h)} ${f(x + 17 * k)} ${f(y + 10 * k - h)}V262Z`, c, { ne: 1 }), E(x, y - 11 * k - h, 9.5 * k, 10.5 * k, c)]; });
   // ---- moving things, drawn directly ----
-  const glow = (g, x, y, r, c, a = 1) => { const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(${c},${a})`); k.addColorStop(0.4, `rgba(${c},${a * 0.4})`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  const glow = (g, x, y, r, c, a = 1) => { r = Math.max(0.1, r); const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(${c},${a})`); k.addColorStop(0.4, `rgba(${c},${a * 0.4})`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); };
   const light = (g, f2) => { g.save(); g.globalCompositeOperation = 'lighter'; f2(); g.restore(); };
   // a soft ball of dust / smoke / spray: u = its age 0..1
   const puff = (g, x, y, r, c, u, a = 0.6) => { const k = a * (1 - u) * min(1, u * 6); if (k <= 0) return; const R1 = r * (0.5 + u * 1.1); g.globalAlpha = k; ell(g, x, y, R1, R1 * 0.82, c); g.globalAlpha = k * 0.5; ell(g, x - R1 * 0.5, y + R1 * 0.2, R1 * 0.62, R1 * 0.52, c); ell(g, x + R1 * 0.5, y + R1 * 0.14, R1 * 0.66, R1 * 0.54, c); g.globalAlpha = k * 0.6; ell(g, x - R1 * 0.25, y - R1 * 0.28, R1 * 0.5, R1 * 0.38, 'rgba(255,255,255,.55)'); g.globalAlpha = 1; };
@@ -85,3 +85,8 @@ Object.assign(KIT, (() => {
   const rays = (c, n = 18, x = 0, y = 116) => N(n, (i) => { const a = i / n * TAU, b = a + PI / n, q = (v) => v.toFixed(1); return P(`M${x} ${y}L${q(x + cos(a) * 460)} ${q(y + sin(a) * 460)}L${q(x + cos(b) * 460)} ${q(y + sin(b) * 460)}Z`, { c }); });
   const fig2 = { sh1, sk1 }; return { ink, note, coin, txt, cardOf, cardP, backP, sweat, sh1, sk1, four, rays };
 })());
+// borrow the people of other scenes: ids = ['paceh', …] gives figures q0, q1 … in their own clothes
+KIT.borrow = (ids) => ({
+  pics: (s) => { const r = {}; ids.forEach((id, i) => { const p = SHOW.DEF[id].pics(s); for (const k in p) r['q' + i + k] = p[k]; }); return r; },
+  figs: (s) => { const r = {}; ids.forEach((id, i) => { const F = SHOW.DEF[id].figs(s), ks = Object.keys(F).filter((q) => !/^(h\d?|o)$/.test(q)), k = ks[i % 2 && ids[i - 1] === id && ks[1] ? 1 : 0] || ks[0], f = { ...F[k], head: 'q' + i + F[k].head, body: 'q' + i + F[k].body }; if (f.hb) f.hb = 'q' + i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['q' + i] = f; }); return r; },
+});

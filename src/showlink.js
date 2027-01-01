@@ -32,3 +32,13 @@ SHOW.propSvg = (id) => { try { return propKey(id) === 'bhouse' ? housePic(id) : 
   T('kDice', 0, (e) => dice3(e.p.dice)); T('kMul', 0, (e) => dice3(e.p.dice)); T('kTown', (e) => ({ city: e.p.city })); T('kCards'); T('kRed'); T('aWind'); T('gRoll'); T('mRed'); T('tBack', (e) => ({ from: e.p.from || 2 })); T('ruwat', (e) => ({ from: e.p.from || 2 }));
   T('kOmi', 0, (e) => `<div class="omiR v${e.p.v}">${OMIPIC.show(e.p.v)}</div>`);
 }
+
+// the cards, property and the towns
+{ const al = () => S.players.map((_, i) => i), lvl = () => (S.tuyul ? S.tuyul.level : 1), T = (k, o, post, id) => { const old = SC[k]; SC[k] = (e) => { const i = id || k; if (!SHOW.has(i)) return old(e); const r = SHOW.html(i, { boss: bossOf(e), ...(o ? o(e) : {}) }); return ['show', r + (post ? post(e) : '')]; }; }, to = (e) => ({ to: e.p.to }), card = (e) => ({ card: e.p.card });
+  T('airGift', card); T('warp'); T('lampu'); T('kambing'); T('petasan'); T('macet', to); T('siput', to); T('pindah', to); T('angin', to); T('tukar', to); T('dompet', to); T('kopdar', () => ({ all: al() })); T('gotong', () => ({ all: al() }), () => COINS.gush(10, 50, { wait: 0.5 }));
+  T('nekat', (e) => ({ win: e.p.win ? 1 : 0 }), (e) => dice3(e.p.dice, 1)); T('barter', (e) => ({ to: e.p.to, card: e.p.card })); T('pajak', to); T('arisan', () => ({ all: al() })); T('rent', (e) => ({ to: e.p.to, city: e.p.city })); T('akuisisi', (e) => ({ to: e.p.to, prop: e.p.prop })); T('blocked', (e) => ({ boss: e.p.pl, to: e.p.to, card: e.p.card })); T('jamu', (e) => ({ to: e.p.to, lv: lvl() }));
+  T('prize', (e) => ({ v: e.p.v })); T('local', (e) => ({ city: e.p.city, up: e.p.amt >= 0 ? 1 : 0 })); T('forcedSale', (e) => ({ prop: e.p.prop, n: e.p.n || 1 })); T('buy', (e) => ({ city: e.p.city }), () => `<div class="festT">${LETTER.title('mono', 'red', L1() === 'ja' ? 190 : 250, { d: 0.35, step: 0.12, arc: 5 })}</div>`, 'mono');
+  T('upgrade', (e) => ({ prop: e.p.prop, lv: e.p.lv || 1, many: (e.p.lv || 1) > 1 || PCS.has(propKey(e.p.prop)) ? 1 : 0 }), () => `<div class="festT late1">${LETTER.title('built', 'blue', 190, { d: 1.2 })}</div>`);
+  T('heliDebt'); T('celOn'); T('warisan'); T('diskon'); T('fotokopi', card); T('ganti'); T('putih'); T('lastBonus', card); T('handFull'); T('passEnd', card);
+  const d0 = SC._dest; SC._dest = (e) => (SHOW.has('dest') ? ['show', SHOW.html('dest', { city: e.city })] : d0(e));
+}

@@ -50,7 +50,7 @@ void main(){vec3 tgt=rt*v.x*half_.x+up*v.y*half_.y,rd=normalize(tgt-eye);
   const axes = () => { const r = () => (Math.random() < 0.5 ? -1 : 1), q = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); }, m = Math.random; // three slanted axes, different speeds, each swinging to and fro as well
     return [[q([1, 0.3 * r(), 0.4 * r() * m()]), r() * (15 + m() * 6), 11 + m() * 5, 0.9], [q([0.3 * r(), 1, 0.3 * r() * m()]), r() * (8 + m() * 6), 8 + m() * 6, 1.1], [q([0.2 * r(), 0.3 * r(), 1]), r() * (12 + m() * 7), 13 + m() * 5, 0.7]]; };
   function layout(vals) { // up to three in a row
-    const rows = []; for (let i = 0; i < vals.length;) { const left = vals.length - i, k = left === 4 ? 2 : Math.min(3, left); rows.push(vals.slice(i, i + k)); i += k; }
+    const rows = []; for (let i = 0; i < vals.length;) { const left = vals.length - i, k = vals.length > 6 ? Math.min(Math.ceil(vals.length / 2), left) : left === 4 ? 2 : Math.min(3, left); rows.push(vals.slice(i, i + k)); i += k; }
     const D = []; rows.forEach((r, j) => r.forEach((n, i) => D.push({ n, x: (i - (r.length - 1) / 2) * 3.15 + (Math.random() - 0.5) * 0.3, z: (j - (rows.length - 1) / 2) * 3.4 + (Math.random() - 0.5) * 0.4, yaw: (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.3), len: SPIN + D.length * Math.min(0.17, 0.7 / Math.max(1, vals.length - 1)), ax: axes(), at: 0 })));
     return { D, wide: Math.max(...rows.map((r) => r.length)), rows: rows.length };
   }

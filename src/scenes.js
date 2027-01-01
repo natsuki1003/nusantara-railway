@@ -24,7 +24,7 @@ const coinFly = (x0, x1, n = 12, o) => COINS.pass(x0, x1, n, o), coinRain = (n =
 const confetti = (n = 34) => many(n, (i, a, b) => `<i class="cf" style="left:${a * 100}%;background:${['#e2503f', '#f0b52c', '#3f7fe0', '#3fb08c', '#e0659a'][i % 5]};animation-delay:${(b * 1.6).toFixed(2)}s;animation-duration:${(1.5 + a).toFixed(2)}s"></i>`);
 const fire = (x, y, c, d = 0) => `<div class="fw" style="left:${x}%;top:${y}%;--c:${c};animation-delay:${d}s"></div>`;
 const RAIL = '<div class="rail"></div>';
-const dice3 = (d, mid) => `<div class="dgbox ${mid ? 'mid' : ''}" data-dice="${d.join()}"></div>`; // filled by stage(): the same solid dice as on the map
+const dice3 = (d, mid) => `<div class="dgbox ${mid === 1 ? 'mid' : mid || ''}" data-dice="${d.join()}"></div>`; // filled by stage(): the same solid dice as on the map
 const diceRow = (d, y = 40, w = 40) => d.map((n, i) => `<div class="sp" style="left:${d.length > 6 ? 14 + (i % 5) * 18 : 50 + (i - (d.length - 1) / 2) * 17}%;bottom:${d.length > 6 ? (i < 5 ? 54 : 26) : y}%;width:${w}px;margin-left:${-w / 2}px"><div style="animation:dicedrop .5s ${(i * 0.12).toFixed(2)}s both">${I.die(n)}</div></div>`).join('');
 const item = (pi, ic, extra = '') => ['day', RAIL + vsp(pi, 26, 14, 112, 'hop .6s 2') + pr(ic, 68, 14, 130, 'pop .5s .2s both') + many(7, (i, a, b) => big('✦', 48 + a * 38, 20 + b * 60, 20 + b * 16, `twinkle 1s ${(a).toFixed(2)}s infinite`, 'color:#ffd23f;')) + extra];
 // one soft cloud of smoke (a single shape, not a heap of balls)

@@ -282,7 +282,7 @@ function draw(now) {
     if (cur && S.phase !== 'over') { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(t.x, t.y + 14, (30 + pulse * 4) * s, (13 + pulse * 2) * s, 0, 0, 7); g.stroke(); }
     drawVeh(g, t, o, now, s, cur, far);
     if (S && S.players[o] && S.players[o].slow) put(g, sprite('snail', () => [Art.prop.snail(), -36, -62, 72, 78]), t.x - 36 * s, t.y + 18, 0.62 * s);
-    if (S && S.tuyul.holder === o && !redRun) { const bob = reduced() ? 0 : Math.abs(Math.sin(now / 260)) * 4; const lv = S.tuyul.level; put(g, sprite('tuyul_' + lv, () => [Art.tuyul(lv), ...Art.TU_BOX[lv]]), t.x + (lv === 2 ? 50 : 38) * s, t.y + 16 - bob, (lv === 2 ? 0.72 : 0.78) * s); }
+    if (S && S.tuyul.holder === o && !redRun) { const lv = S.tuyul.level; TUY.mini(g, lv, t.x + (lv === 4 ? 62 : lv === 2 ? 58 : 50) * s, t.y + 18, s, reduced() ? 0.4 : now / 1000); }
     });
   if (redRun) drawRedRun(g, now);
   if (!far) lifeOver(g, now, V);

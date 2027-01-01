@@ -4,7 +4,7 @@ Object.assign(TX.id, { cCard: 'Kartu', cDice: 'Dadu', cMore: 'Lainnya', cFly: 'N
 const t2 = (k, a) => `<span>${tx(k, a)}</span>`;
 function txt(k, a = [], l = L1()) { const v = k.split('.').reduce((o, q) => o && o[q], TX[l]); return typeof v === 'function' ? v(...a) : v; }
 const pic = (svg, box = '-60 -98 120 122', w = 120) => { const b = box.split(' ').map(Number); return pimg(svg, b, w, Math.round(w * b[3] / b[2]), '', 'pi'); };
-const tuyulPic = (lv) => pic(Art.tuyul(lv), Art.TU_BOX[lv].join(' '));
+const tuyulPic = (lv) => `<img class="pi tuy" alt="" src="${(tuyulPic[lv] = tuyulPic[lv] || TUY.icon(lv).url())}">`;
 const vehPic = (v, c) => pic(Art.vehicle(v, c), '-46 -52 92 70');
 let talkLock = false;
 const I = { // small line icons

@@ -1,0 +1,3 @@
+// ===== Where the new scenes are shown =====
+const festShow = (c) => { const m = S.month; let i = E.FESTIVALS.findIndex((f) => f.city === c && f.m === m); if (i < 0) i = E.FESTIVALS.findIndex((f) => f.city === c); return i < 0 || !SHOW.has('f' + i) ? null : 'f' + i; };
+for (const k of ['festMonth', 'festLand']) { const old = SC[k]; SC[k] = (e) => { const id = festShow(e.p.city); if (!id) return old(e); return ['show', SHOW.html(id, k === 'festLand' ? { boss: e.p.pl === undefined ? S.cur : e.p.pl } : {}) + (k === 'festMonth' ? `<div class="festT">${LETTER.title('fest', 'gold', L1() === 'ja' ? 170 : 200, { d: 0.1 })}</div>` : COINS.gush(10, 50))]; }; }

@@ -14,5 +14,12 @@ const hiBub = (s) => `<div class="bub sbub${s.length > 16 ? ' lg' : ''}">${esc(s
     pics: (s) => { const r = {}; s.o.ids.forEach((id, i) => { const p = SHOW.DEF[id].pics(); for (const k in p) r[i + k] = p[k]; }); return r; }, pat: () => ({}),
     figs: (s) => { const r = {}; s.pp = {}; s.o.ids.forEach((id, i) => { const d = SHOW.DEF[id], F = d.figs(), k = Object.keys(F)[0], f = { ...F[k], head: i + F[k].head, body: i + F[k].body }; if (f.hb) f.hb = i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['f' + i] = f; }); return r; },
     draw(s, g, t) { const n = s.o.ids.length; KIT.fireworks(s, [[-90, 50, 44, '#ffd23f', 0], [80, 40, 40, '#8ae0ff', 1.1], [0, 66, 36, '#ff9ab8', 2.1]]); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 70, w = Math.sin(t * 5 + i), h = SHOW.K.hop(t * 1.5 + i * 0.23); s.fig('f' + i, x, 242 - (i % 2) * 12, 1.06 - (i % 2) * 0.1, { up: h * 16, l: [120 + w * 24, 12], r: [120 - w * 24, 12], a: [-9, h * 6], z: [9, h * 6], e: 'happy', m: 'yell', tilt: w * 6 }); } KIT.confetti(s, 30); } });
-  SC.meetBonus = (e) => { const ids = (S.met[e.p.pl] || []).slice(-5).map((i) => 'p' + i).filter((i) => SHOW.has(i)); return ids.length ? ['show', SHOW.html('bonus', { ids }) + `<div class="festT arrT">${LETTER.title('bonus', 'gold', 220, { d: 0.1 })}</div>` + COINS.gush(14, 50, { wait: 0.6 })] : b0(e); };
+  SC.meetBonus = (e) => { const ids = (S.met[e.p.pl] || []).slice(-5).map((i) => 'p' + i).filter((i) => SHOW.has(i)); return ids.length ? ['show', SHOW.html('bonus', { ids }) + `<div class="festT arrT">${LETTER.title('fest', 'gold', L1() === 'ja' ? 170 : 200, { d: 0.1 })}</div>` + COINS.gush(14, 50, { wait: 0.6 })] : b0(e); };
+}
+
+// the "?" squares, the news of the month and the seasons: each has its own stage
+{ const old = {}; for (const k of ['event', 'month', 'rainy', 'dry', 'nyepi']) old[k] = SC[k];
+  SC.event = (e) => (SHOW.has('e' + e.p.ev) ? ['show', SHOW.html('e' + e.p.ev, { boss: bossOf(e) }) + (e.p.amt > 0 ? COINS.gush(10, 50, { wait: 1 }) : '')] : old.event(e));
+  SC.month = (e) => (SHOW.has(e.p.ev) ? ['show', SHOW.html(e.p.ev, { boss: S.cur, city: e.p.city })] : old.month(e));
+  for (const k of ['rainy', 'dry', 'nyepi']) SC[k] = (e) => ['show', SHOW.html(k, { boss: S.cur })];
 }

@@ -1,11 +1,20 @@
 // ===== Life on the map: ferries, planes, birds, dolphins, smoke, clouds, sparkles (drawn on top of the still picture) =====
 let LIFE = null; const puffs = [];
+// the longest part of a boat's way where the boat itself (beside the line) is on open water
+function atSea(w, path, off) {
+  const dry = (x, y) => w.isl.some((L) => x > L.box[0] && x < L.box[2] && y > L.box[1] && y < L.box[3] && [[-30, 0], [30, 0], [0, -26], [0, 20]].some(([a, b]) => inside(x + a, y + b, L.pts)));
+  let run = [], best = [], bl = 0, l = 0; const end = () => { if (l > bl) { bl = l; best = run; } run = []; l = 0; };
+  for (let k = 1; k < path.length; k++) { const [ax, ay] = path[k - 1], dx = path[k][0] - ax, dy = path[k][1] - ay, d = Math.hypot(dx, dy) || 1, n = Math.ceil(d / 14);
+    for (let i = k > 1 ? 1 : 0; i <= n; i++) { const x = ax + dx * i / n, y = ay + dy * i / n; if (dry(x - dy / d * off, y + dx / d * off * 0.7)) end(); else { if (run.length) l += d / n; run.push([x, y]); } } } end();
+  const o = best.filter((p, i) => !i || i === best.length - 1 || Math.abs((p[0] - best[i - 1][0]) * (best[i + 1][1] - p[1]) - (p[1] - best[i - 1][1]) * (best[i + 1][0] - p[0])) > 1e-3); // corners only
+  return bl > 190 ? o : [];
+}
 function lifeWorld() {
   if (LIFE) return LIFE; const w = world(), B = w.B, adjS = {}, R = rndAt;
   B.edges.forEach((e) => { if (e.mode === 'sea') { (adjS[e.a] = adjS[e.a] || []).push(e.b); (adjS[e.b] = adjS[e.b] || []).push(e.a); } });
   const starts = Object.keys(adjS), boats = [], n = Math.min(90, Math.round(starts.length / 7));
   for (let i = 0; i < n; i++) { let at = starts[Math.floor(R(i + 1, 5) * starts.length)], prev = null; const path = [w.P[at]]; for (let k = 0; k < 9; k++) { const o = (adjS[at] || []).filter((x) => x !== prev); if (!o.length) break; prev = at; at = o[Math.floor(R(i, k + 3) * o.length)]; path.push(w.P[at]); }
-    if (path.length < 3) continue; const L = [0]; for (let k = 1; k < path.length; k++) L.push(L[k - 1] + Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1])); const off = 26 + R(i, 9) * 26, xs = path.map((p) => p[0]), ys = path.map((p) => p[1]);
+    if (path.length < 3) continue; const off0 = 26 + R(i, 9) * 26; path.splice(0, path.length, ...atSea(w, path, off0)); if (path.length < 2) continue; const L = [0]; for (let k = 1; k < path.length; k++) L.push(L[k - 1] + Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1])); const off = 26 + R(i, 9) * 26, xs = path.map((p) => p[0]), ys = path.map((p) => p[1]);
     boats.push({ path, L, len: L[L.length - 1], sp: 20 + R(i, 7) * 16, ph: R(i, 11) * 2, off, kind: i % 4 === 0 ? 'ferry' : i % 4 === 1 ? 'pin' : 'jk', box: [Math.min(...xs) - 90, Math.min(...ys) - 90, Math.max(...xs) + 90, Math.max(...ys) + 90] }); }
   const airs = []; for (const id of Object.keys(B.nodes)) if (B.nodes[id].type === 'airport') for (const f of B.adj[id]) if (B.nodes[f].air) { let prev = id, at = f; const path = [w.P[id], w.P[f]]; while (B.nodes[at].air) { const n = B.adj[at].find((x) => x !== prev); prev = at; at = n; path.push(w.P[at]); } if (id < at) airs.push(path); }
   const planes = airs.map((path, i) => { const L = [0]; for (let k = 1; k < path.length; k++) L.push(L[k - 1] + Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1])); const xs = path.map((p) => p[0]), ys = path.map((p) => p[1]); return { path, L, len: L[L.length - 1], sp: 95, ph: R(i, 21) * 2, box: [Math.min(...xs) - 90, Math.min(...ys) - 200, Math.max(...xs) + 90, Math.max(...ys) + 90] }; });

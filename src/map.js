@@ -106,6 +106,11 @@ function world() {
   }
   const b = Object.values(P), all = [Math.min(...b.map((p) => p[0])) - 160, Math.min(...b.map((p) => p[1])) - 160, Math.max(...b.map((p) => p[0])) + 160, Math.max(...b.map((p) => p[1])) + 200];
   const ports = Object.keys(B.nodes).filter((id) => B.nodes[id].type === 'airport').map((id) => { const l = B.adj[id].find((x) => !B.nodes[x].air), dx = P[l][0] - P[id][0], dy = P[l][1] - P[id][1]; return { id, x: P[id][0], y: P[id][1], side: Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd' }; });
+  if (!window.__rawMap) { // nothing stands on a sign, a square, the rails or another picture
+    for (const q of TIDY.s.split(';')) { const [c, x, y, k] = q.split(','); if (spot[c]) spot[c] = [+x, +y, +k]; }
+    const T = {}; for (const q of TIDY.d.split(';')) { const [x, y, a, b] = q.split(','); T[x + ',' + y] = a ? [+a, +b] : 0; }
+    for (let i = decor.length - 1; i >= 0; i--) { const d = decor[i], t = d.z < 0 ? undefined : T[Math.round(d.x) + ',' + Math.round(d.y)]; if (t === 0) decor.splice(i, 1); else if (t) { d.x = Math.round(d.x) + t[0]; d.y = Math.round(d.y) + t[1]; } }
+  }
   return (W3 = { ports, B, P, seaN, spot, isl, seg, decor, all, water });
 }
 // a small group of a rare people with their house, drawn as one picture

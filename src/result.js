@@ -7,7 +7,7 @@ function countUp() { // every [data-num] runs from 0 to its number
 }
 const MED = ['#f6c93f', '#c9d2d8', '#d9925a', '#8fa3a8'];
 // the president on top of his column: glad, or in tears when last
-const bossOn = (i, mood, w, crown) => `<div style="position:relative;width:${w}px;height:${Math.round(w * 0.98)}px">${man({ ...boss(i), ...(crown ? { over: Art._.G(0, -129, 0.62, Art.prop.crown()) } : {}) }, mood, 50, 0, w)}</div>`;
+const bossOn = (i, mood, w, crown) => `<div style="position:relative;width:${w}px;height:${Math.round(w * 0.98)}px">${SHOW.html('solo', { boss: i, m: mood, crown: crown ? 1 : 0 })}</div>`;
 function columns(vals, order) { // order = players from first to last; the last one rises first
   const max = Math.max(1, ...vals), n = order.length, seat = n < 3 ? order : [order[1], order[0], ...order.slice(2)];
   return `<div class="cols">${seat.map((i) => { const k = order.indexOf(i), h = Math.max(34, Math.max(0, vals[i]) / max * 100), d = (n - 1 - k) * 260;

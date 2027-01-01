@@ -42,3 +42,5 @@ SHOW.propSvg = (id) => { try { return propKey(id) === 'bhouse' ? housePic(id) : 
   T('heliDebt'); T('celOn'); T('warisan'); T('diskon'); T('fotokopi', card); T('ganti'); T('putih'); T('lastBonus', card); T('handFull'); T('passEnd', card);
   const d0 = SC._dest; SC._dest = (e) => (SHOW.has('dest') ? ['show', SHOW.html('dest', { city: e.city })] : d0(e));
 }
+
+SC._over = () => ['show', SHOW.html('over', { rank: E.ranking(S).map((x) => x.i) }) + LETTER.title('champ', 'gold', 190, { d: 1.2, step: 0.14, y: 3, arc: 5, left: 1 })];

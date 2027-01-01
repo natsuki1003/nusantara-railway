@@ -165,7 +165,7 @@ const SHOW = (() => {
     if (d.sky) { const k = g.createLinearGradient(0, 0, 0, d.hz || 170); d.sky.forEach((q, i) => k.addColorStop(i / (d.sky.length - 1), q)); g.fillStyle = k; g.fillRect(-s.X - 1, 0, s.W + 2, 250); } if (d.back) paint(g, d.back(s), d.flatBack ? 1 : 0); if (d.mid) { const m = lay(d.mid(s), 1); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(m, 0, 0); m.width = 0; } s.bg = c; if (d.front) s.fg = lay(d.front(s), 1); if (d.init) d.init(s);
   }
   function frame(s, dt) {
-    if (!s.bg) { size(s); s.t = 0; dt = 0.001; } s.dt = dt; s.t += dt; s.n++; const g = s.g, d = s.d; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(s.bg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); g.lineCap = g.lineJoin = 'round'; g.imageSmoothingQuality = 'medium';
+    if (!s.bg) { size(s); s.t = 0; dt = 0.001; } s.dt = dt; s.t += dt; s.n++; const g = s.g, d = s.d; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (d.clear) g.clearRect(0, 0, s.cv.width, s.cv.height); g.drawImage(s.bg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); g.lineCap = g.lineJoin = 'round'; g.imageSmoothingQuality = 'medium';
     if (s.shake) { const a = s.shake; g.translate(sin(s.t * 61) * a, cos(s.t * 53) * a * 0.7); s.shake = a < 0.1 ? 0 : a * (1 - min(0.9, dt * 6)); }
     d.draw(s, g, s.t); if (s.fg) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(s.fg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); } if (d.over) d.over(s, g, s.t); if (s.o.boss !== undefined && d.boss) { const [x, y, w, act, fl] = d.boss; s.boss('pl', boss(s.o.boss), act || 'dance', x < 0 ? max(-s.X + 34, x) : min(s.X - 34, x), y, (w || 104) * 1.3, { fl }); }
   }

@@ -203,5 +203,3 @@ function showChange(e) {
   $('chg').onclick = () => { if (talkLock && film && ctrlMe()) film.jump(); };
 }
 
-let warmed = false;
-function warmPoses() { if (warmed || reduced()) return; warmed = true; const list = [[1, 130], [0, 130], [2, 176], [1, 140, 'take'], [1, 150, 'sleep']]; const d = document.createElement('div'); let i = 0; const go = () => { if (i < list.length) { const [lv, w, how] = list[i++]; d.innerHTML = tsp(lv, 0, 0, w, '', '', how || lv); setTimeout(go, 900); } }; setTimeout(go, 5000); }

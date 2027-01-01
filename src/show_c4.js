@@ -11,6 +11,10 @@
     else if (m === 'cry1' || m === 'cry') p = { l: { lo: [-16, -82 + q * 2], b: 1 }, r: { lo: [16, -82 - q * 2], b: 1 }, e: 'x', m: 'yell', b: -5, tilt: q * 5, sq: 0.16 };
     else if (m === 'cry2') p = { l: { lo: [-27, -27], b: 1 }, r: { lo: [27, -27], b: 1 }, ol: 0, or: 0, e: 'calm', m: 'sad', b: -5, tilt: 7 + q, lean: 4, over: (w) => { for (const d of [-1, 1]) ink(w, `M${d * 11} -32L${d * 27} -28L${d * 30} -14L${d * 20} -13L${d * 12} -24Z`, '#fffaf0', 1.8); } };
     else if (m === 'cry3') p = { sq: 0.74, a: [-17, 0], z: [15, 0], lean: 22 + q * 2, l: { lo: [4, -24], b: 1 }, r: { lo: [36, -18], b: 1 }, e: 'shut', m: 'sad', b: -5, tilt: 14, hdy: 2 };
+    else if (m === 'go1') { const u = Math.min(1, t * 4); p = { l: { lo: [-19, -38], b: 1 }, ol: 0, r: [60 + u * 84 + q * 16 * u, 8], up: hop(t * 2.2) * 6, e: 'happy', m: 'yell', tilt: q * 5, lean: -3 }; }
+    else if (m === 'go2') { const u = hop(t * 1.9); p = { l: { lo: [-16, -50], b: 1 }, ol: 0, r: { lo: [24 + u * 2, -62 - u * 44], b: 1, st: 1.2 }, or: 0, up: u * 14, a: [-9, u * 8], z: [9, 0], e: 'fierce', m: 'yell', tilt: -5 + u * 4 }; }
+    else if (m === 'go3') { const w = t > 0.55 ? 1 : 0, c = sin(t * 11); p = { l: [14, 10], r: w ? [136 + c * 18, 8] : { lo: [17, -85], b: 1 }, up: w ? Math.abs(c) * 3 : 0, a: [-7, 0], z: [7, 0], e: w ? 'happy' : 'open', m: w ? 'yell' : 'flat', tilt: w ? c * 4 : 0 }; }
+    else if (m === 'use') { const u = back(Math.min(1, t * 4.5)); p = { turn: 0.6, l: { lo: [-19, -38], b: 1 }, ol: 0, r: [40 + u * 62, 2], or: 1, a: [-14, 0], z: [16 * u, 0], lean: -6 + u * 15, sq: 0.1 * u, e: 'fierce', m: 'yell', tilt: u * 6, hdx: u * 2 }; }
     else if (m === 'card') p = { l: [150, 8], r: { lo: [22, -92], b: 1 }, up: hop(t * 2) * 9, e: 'heart', m: 'yell', tilt: q * 4 };
     else p = { l: { lo: [-6 - abs(sin(t * 6)) * 9, -56], b: 1 }, r: { lo: [6 + abs(sin(t * 6)) * 9, -56], b: 1 }, e: 'happy', m: 'grin', tilt: q * 3 };
     const H = s.fig('h', x, y, k, p); if (s.o.crown) { g.save(); g.translate(H.hd[0] + (p.tilt || 0) * 0.5, H.hd[1] - 25 * k); g.rotate(((p.tilt || 0) + (p.lean || 0) * 0.5) * D); crown(g, k * 0.86); g.restore(); }

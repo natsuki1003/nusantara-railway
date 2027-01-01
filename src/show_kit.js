@@ -90,7 +90,7 @@ Object.assign(KIT, (() => {
 // borrow the people of other scenes: ids = ['paceh', …] gives figures q0, q1 … in their own clothes
 KIT.borrow = (ids) => ({
   pics: (s) => { const r = {}; ids.forEach((id, i) => { const p = SHOW.DEF[id].pics(s); for (const k in p) r['q' + i + k] = p[k]; }); return r; },
-  figs: (s) => { const r = {}; ids.forEach((id, i) => { const F = SHOW.DEF[id].figs(s), ks = Object.keys(F).filter((q) => !/^(hero|riv|gst)/.test(F[q].head || '')), k = ks[i % 2 && ids[i - 1] === id && ks[1] ? 1 : 0] || ks[0], f = { ...F[k], head: 'q' + i + F[k].head, body: 'q' + i + F[k].body }; if (f.hb) f.hb = 'q' + i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['q' + i] = f; }); return r; },
+  figs: (s) => { const r = {}; ids.forEach((id, i) => { const F = SHOW.DEF[id].figs(s), ks = Object.keys(F).filter((q) => !/^(hero|riv|gst)/.test(F[q].head || '')), k = ks[i % 2 && ids[i - 1] === id && ks[1] ? 1 : 0] || ks[0] || 'h', f = { ...F[k], head: 'q' + i + F[k].head, body: 'q' + i + F[k].body }; if (f.hb) f.hb = 'q' + i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['q' + i] = f; }); return r; },
 });
 
 // the president as a guest of a festival or a people: one way of moving for every occasion

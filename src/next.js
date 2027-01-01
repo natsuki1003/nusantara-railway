@@ -4,7 +4,7 @@ Object.assign(TX.id, { cCard: 'Kartu', cDice: 'Dadu', cMore: 'Lainnya', cFly: 'N
 const t2 = (k, a) => `<span>${tx(k, a)}</span>`;
 function txt(k, a = [], l = L1()) { const v = k.split('.').reduce((o, q) => o && o[q], TX[l]); return typeof v === 'function' ? v(...a) : v; }
 const pic = (svg, box = '-60 -98 120 122', w = 120) => { const b = box.split(' ').map(Number); return pimg(svg, b, w, Math.round(w * b[3] / b[2]), '', 'pi'); };
-const tuyulPic = (lv) => `<img class="pi tuy" alt="" src="${(tuyulPic[lv] = tuyulPic[lv] || TUY.icon(lv).url())}">`;
+const tuyulPic = (lv) => `<img class="pi tuy" width="110" height="110" alt="" src="${(tuyulPic[lv] = tuyulPic[lv] || TUY.icon(lv).url())}">`;
 const vehPic = (v, c) => pic(Art.vehicle(v, c), '-46 -52 92 70');
 let talkLock = false;
 const I = { // small line icons
@@ -265,7 +265,7 @@ function renderSetup() {
 ['nYears', 'oYears'].forEach((id) => { const el = $(id); el.innerHTML = Array.from({ length: E.YEARS_MAX }, (_, i) => `<option${i === 1 ? ' selected' : ''}>${i + 1}</option>`).join(''); el.addEventListener('change', yearTime); });
 function yearTime() { const t = (n, y) => tx('hm', [n * y * 6]), n = +$('nPlayers').value, a = +$('nYears').value, b = +$('oYears').value; const [x, y] = document.querySelectorAll('.yrT'); x.innerHTML = tx('yrT', [t(n, a)]) + (a > 5 ? '<br>' + tx('yrKeep') : ''); y.innerHTML = tx('yrTo', [t(2, b), t(4, b)]) + (b > 5 ? '<br>' + tx('yrKeepO') : ''); }
 $('nPlayers').addEventListener('change', renderSetup); $('tutBtn').addEventListener('click', () => startTutorial());
-function begin() { warmPoses(); warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
+function begin() { warmVehicles(); $('setup').hidden = true; $('game').hidden = false; cam = null; tokens = []; queue.length = 0; busy = false; anim = null; resize(); render(); requestAnimationFrame(() => { view.top = $('hud').offsetHeight; view.bottom = $('act').offsetHeight; fitAll(); if ($('modal').hidden) setTimeout(() => S && $('modal').hidden && follow(S.players[S.cur].pos), 600); }); }
 $('startBtn').addEventListener('click', () => (savedGame() ? sure(tx('freshQ'), tx('freshW'), tx('freshY'), startNew) : startNew()));
 function startNew() { newOpen = false;
   S = E.newGame({ map: 'nusantara', names: Array.from({ length: +$('nPlayers').value }, (_, i) => $('name' + i).value.trim() || 'P' + (i + 1)), years: +$('nYears').value, dice: +$('nDice').value, looks: looks.slice(0, +$('nPlayers').value), adult: $('nAdult').value === '1', tuyul: $('nTuyul').value === '1', area: $('nArea').value, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
@@ -276,7 +276,7 @@ $('resumeBtn').addEventListener('click', () => { S = store.get('game'); if (S.r 
 
 // ---------- effects ----------
 let turnT = 0;
-function turnFx() { SND.play('turn'); fxOff(); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
+function turnFx() { SND.play('turn'); fxOff(); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${SHOW.html('solo', { boss: S.cur, m: 'go' + (1 + (S.seq + S.cur) % 3) })}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
 
 // ---------- windows & messages ----------
 // Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.

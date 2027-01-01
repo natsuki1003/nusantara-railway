@@ -13,7 +13,7 @@ function rollFx(wait = 0) {
 let cutT = 0;
 function cutin(k, who, pi = S.cur) {
   if (reduced() || !k || (ON && (ON.replaying || ON.late > 2))) return 0; const el = $('cutFx'); clearTimeout(cutT);
-  el.classList.remove('bye'); el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div><div class="cutw">${man(boss(pi), 'point', 50, 0, 150)}</div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
+  el.classList.remove('bye'); el.innerHTML = `<div class="cutb g2-${CARD_GROUP[k]}"></div><div class="cuts">${esc(txt('usedCard', [who]))}</div><div class="cutc g-${CARD_GROUP[k]}"><span>${cardPic(k, 124)}</span><b>${esc(cardName(k))}</b></div><div class="cutw">${SHOW.html('solo', { boss: pi, m: 'use' })}</div>`; el.hidden = false; cutT = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 980); return 860;
 }
 // a property was bought: its picture pops up with a red stamp (does not stop the game)
 let buyT = 0, buyN = 0, buyAt = 0;

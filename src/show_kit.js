@@ -90,3 +90,20 @@ KIT.borrow = (ids) => ({
   pics: (s) => { const r = {}; ids.forEach((id, i) => { const p = SHOW.DEF[id].pics(s); for (const k in p) r['q' + i + k] = p[k]; }); return r; },
   figs: (s) => { const r = {}; ids.forEach((id, i) => { const F = SHOW.DEF[id].figs(s), ks = Object.keys(F).filter((q) => !/^(h\d?|o)$/.test(q)), k = ks[i % 2 && ids[i - 1] === id && ks[1] ? 1 : 0] || ks[0], f = { ...F[k], head: 'q' + i + F[k].head, body: 'q' + i + F[k].body }; if (f.hb) f.hb = 'q' + i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['q' + i] = f; }); return r; },
 });
+
+// the president as a guest of a festival or a people: one way of moving for every occasion
+KIT.guest = (s, act, x, y, k, fl) => {
+  const K = SHOW.K, { sin, cos, abs, PI, hop, io, clamp } = K, t = s.t, q = sin(t * 6), g = s.g, A = {
+    dance: () => { const b = t * 2, v = sin(b * PI), u = abs(cos(b * PI)); return { hx: v * 6, lean: v * 7, tilt: -v * 9, up: u * 5, l: [90 + v * 50, 50 - v * 40], r: [90 - v * 50, 50 + v * 40], a: [-9, v > 0 ? v * 9 : 0], z: [9, v < 0 ? -v * 9 : 0], e: 'happy', m: 'grin' }; },
+    cheer: () => { const h = hop(t * 1.8); return { up: h * 15, l: [148 + q * 8, 8], r: [148 - q * 8, 8], a: [-9 - h * 4, h * 7], z: [9 + h * 4, h * 7], e: 'happy', m: 'yell', tilt: q * 4 }; },
+    joy: () => { const d = Math.floor(t * 2.2) % 2 ? 1 : -1, v = sin((t * 2.2 % 1) * PI); return { up: v * 9, hx: d * v * 7, lean: d * v * 8, tilt: -d * v * 8, l: d > 0 ? [152, 8] : [64, 96], r: d > 0 ? [64, 96] : [152, 8], a: [-10, d > 0 ? v * 13 : 0], z: [10, d < 0 ? v * 13 : 0], e: 'happy', m: 'yell' }; },
+    clap: () => { const c = abs(sin(t * 7)) * 9; return { l: { lo: [-4 - c, -56], b: 1 }, r: { lo: [4 + c, -56], b: 1 }, e: 'happy', m: 'grin', tilt: sin(t * 3.5) * 5, up: abs(sin(t * 3.5)) * 3 }; },
+    ears: () => ({ l: { lo: [-20, -84], b: 1 }, r: { lo: [20, -84], b: 1 }, e: 'x', m: 'grit', sq: 0.18, tilt: sin(t * 24) * 1.6, lean: sin(t * 3) * 3 }),
+    model: () => { const n = Math.floor(t / 1.3) % 3, v = io(clamp((t % 1.3) / 0.25)); return n === 0 ? { l: { lo: [-19, -36], b: 1 }, r: { lo: [17, -96], b: 1 }, hx: v * 6, lean: -v * 7, tilt: v * 9, e: 'happy', m: 'grin' } : n === 1 ? { l: { lo: [-15, -66], b: 1 }, r: [110, 40], turn: -0.5 * v, lean: v * 6, tilt: -v * 7, e: 'open', m: 'smile', z: [13, v * 12] } : { l: [140, 20], r: [140, 20], sq: 0.3 * v, a: [-15, 0], z: [15, 0], e: 'happy', m: 'yell' }; },
+    wave: () => ({ l: [22, 20], r: [146 + sin(t * 8) * 16, 8], e: 'happy', m: 'yell', tilt: sin(t * 4) * 4, up: abs(sin(t * 4)) * 2 }),
+    bow: () => { const c = (t * 0.5) % 1, b = c < 0.2 ? io(c / 0.2) : c < 0.5 ? 1 : c < 0.7 ? 1 - io((c - 0.5) / 0.2) : 0; return { lean: b * 36, tilt: b * 12, turn: 0.4, l: { lo: [-2 + b * 12, -52 + b * 6], b: 1 }, r: { lo: [6 + b * 12, -52 + b * 6], b: 1 }, e: b > 0.4 ? 'shut' : 'happy', m: 'smile' }; },
+    point: () => ({ turn: 0.5, l: { lo: [-20, -40], b: 1 }, r: [96 + q * 5, 0], e: 'wide', m: 'o', lean: 5, up: abs(sin(t * 5)) * 4 }), pray: () => ({ l: { lo: [-3, -54], b: 1 }, r: { lo: [3, -54], b: 1 }, e: 'shut', m: 'smile', tilt: 5 + sin(t * 1.6) * 3, lean: 5 }),
+    cry: () => ({ l: { lo: [-15, -82 + q], b: 1 }, r: { lo: [15, -82 - q], b: 1 }, e: 'x', m: 'yell', b: -4, tilt: q * 4, sq: 0.2 }), look: () => ({ l: [20, 20], r: { lo: [15, -84], b: 1 }, turn: sin(t * 1.3) * 0.8, tilt: sin(t * 1.3) * 5, e: 'wide', m: 'o' }), yell: () => ({ l: { lo: [-13, -62], b: 1 }, r: { lo: [13, -62], b: 1 }, e: 'shut', m: 'yell', lean: -4 + q * 3, tilt: -7 }),
+    swim: () => ({ l: [120 + sin(t * 4) * 60, 12], r: [120 - sin(t * 4) * 60, 12], e: 'happy', m: 'yell', tilt: sin(t * 4) * 7, lean: sin(t * 4) * 5 }), carry: () => ({ l: [158, 4], r: [158, 4], sq: 0.2 + 0.06 * abs(q), a: [-10 + q * 3, q > 0 ? q * 6 : 0], z: [10 + q * 3, q < 0 ? -q * 6 : 0], e: 'x', m: 'grit' }), captain: () => ({ l: [18, 14], r: { lo: [15, -84], b: 1 }, e: 'fierce', m: 'grin', lean: sin(t * 2) * 4 }) };
+  s.fig('gst', x, y, k, { ...(A[act] || A.dance)(), fl }); g.globalAlpha = 1;
+};

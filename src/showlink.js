@@ -38,9 +38,11 @@ SHOW.propSvg = (id) => { try { return propKey(id) === 'bhouse' ? housePic(id) : 
   T('airGift', card); T('warp'); T('lampu'); T('kambing'); T('petasan'); T('macet', to); T('siput', to); T('pindah', to); T('angin', to); T('tukar', to); T('dompet', to); T('kopdar', () => ({ all: al() })); T('gotong', () => ({ all: al() }), () => COINS.gush(10, 50, { wait: 0.5 }));
   T('nekat', (e) => ({ win: e.p.win ? 1 : 0 }), (e) => dice3(e.p.dice, 'hi')); T('barter', (e) => ({ to: e.p.to, card: e.p.card })); T('pajak', to); T('arisan', () => ({ all: al() })); T('rent', (e) => ({ to: e.p.to, city: e.p.city })); T('akuisisi', (e) => ({ to: e.p.to, prop: e.p.prop })); T('blocked', (e) => ({ boss: e.p.pl, to: e.p.to, card: e.p.card })); T('jamu', (e) => ({ to: e.p.to, lv: lvl() }));
   T('prize', (e) => ({ v: e.p.v })); T('local', (e) => ({ city: e.p.city, up: e.p.amt >= 0 ? 1 : 0 })); T('forcedSale', (e) => ({ prop: e.p.prop, n: e.p.n || 1 })); T('buy', (e) => ({ city: e.p.city }), () => `<div class="festT">${LETTER.title('mono', 'red', L1() === 'ja' ? 190 : 250, { d: 0.35, step: 0.12, arc: 5 })}</div>`, 'mono');
-  T('upgrade', (e) => ({ prop: e.p.prop, lv: e.p.lv || 1, many: (e.p.lv || 1) > 1 || PCS.has(propKey(e.p.prop)) ? 1 : 0 }), () => `<div class="festT late1">${LETTER.title('built', 'blue', 190, { d: 1.2 })}</div>`);
+  T('upgrade', (e) => ({ prop: e.p.prop, lv: e.p.lv || 1, many: (e.p.lv || 1) > 1 || PCS.has(propKey(e.p.prop)) ? 1 : 0 }), () => `<div class="festT late1">${LETTER.title('built', 'blue', 190, { d: 1.9 })}</div>`);
   T('heliDebt'); T('celOn'); T('warisan'); T('diskon'); T('fotokopi', card); T('ganti'); T('putih'); T('lastBonus', card); T('handFull'); T('passEnd', card);
   const d0 = SC._dest; SC._dest = (e) => (SHOW.has('dest') ? ['show', SHOW.html('dest', { city: e.city })] : d0(e));
 }
 
 SC._over = () => ['show', SHOW.html('over', { rank: E.ranking(S).map((x) => x.i) }) + LETTER.title('champ', 'gold', 190, { d: 1.2, step: 0.14, y: 3, arc: 5, left: 1 })];
+
+{ const a1 = SC.arrive; SC.arrive = (e) => (folkShow(E.PEOPLE_AT[e.p.city]) || !SHOW.has('arr') ? a1(e) : ['show', SHOW.html('arr', { boss: bossOf(e), city: e.p.city }) + `<div class="festT arrT">${LETTER.title('arrive', 'gold', L1() === 'ja' ? 300 : 250, { d: 0.2 })}</div>` + COINS.gush(14, 26, { wait: 1.7 })]); }

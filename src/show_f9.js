@@ -71,7 +71,7 @@
       const fig = (p) => { const k = 0.620 + (p.y - cy + RY) / (RY * 2) * 0.480, fr = sin(p.a) > 0; s.fig(p.i % 2 ? 'w' : 'm', p.x, p.y + 10, k, { up: st * 7, a: [-8, b % 2 ? st * 8 : 0], z: [8, b % 2 ? 0 : st * 8], l: [66 + st * 10, 34], r: [66 + st * 10, 34], lean: -cos(p.a) * 6, tilt: sin(t * 1.700 * PI + p.i) * 4, turn: -cos(p.a) * 0.700, e: p.i % 3 ? 'open' : 'happy', m: 'sing' }); if (u > 0.480 && u < 0.700) Q.puff(g, p.x, p.y + 10, 8 * k, '#d8b890', (u - 0.480) * 4, 0.600); };
       for (const p of A) fig(p); Q.light(g, () => Q.glow(g, 0, 184, 120, '255,160,70', 0.450)); for (let i = 0; i < 5; i++) Q.flame(g, -12 + i * 6, 196, 0.900 + (i % 2) * 0.400, t, i); for (const [mx, my, mk, o] of [[-62, 232, 1.240, 0], [62, 232, 1.240, 1], [0, 246, 1.560, 2]]) s.put('mk', mx, my, { k: mk, ky: 1 - 0.040 * hop(clamp(((t * 3.400 + o * 0.330) % 1) * 2)) }); for (let i = 0; i < 16; i++) { const v = (t * (0.300 + rnd(i) * 0.200) + rnd(i * 3)) % 1; Q.light(g, () => ell(g, (rnd(i * 5) - 0.500) * 50 + sin(t * 2 + i) * 10, 196 - v * 150, 1.700 * (1 - v) + 0.300, 1.700 * (1 - v) + 0.300, '#ffc06a')); }
     },
-    boss: [0, 256, 64, 'clap'],
+    boss: [-104, 254, 66, 'clap'],
   });
 
   // ---------- Tenggarong: the dragon on the river, and water for everyone ----------

@@ -1,3 +1,18 @@
 // ===== Where the new scenes are shown =====
 const festShow = (c) => { const m = S.month; let i = E.FESTIVALS.findIndex((f) => f.city === c && f.m === m); if (i < 0) i = E.FESTIVALS.findIndex((f) => f.city === c); return i < 0 || !SHOW.has('f' + i) ? null : 'f' + i; };
 for (const k of ['festMonth', 'festLand']) { const old = SC[k]; SC[k] = (e) => { const id = festShow(e.p.city); if (!id) return old(e); return ['show', SHOW.html(id, k === 'festLand' ? { boss: e.p.pl === undefined ? S.cur : e.p.pl } : {}) + (k === 'festMonth' ? `<div class="festT">${LETTER.title('fest', 'gold', L1() === 'ja' ? 170 : 200, { d: 0.1 })}</div>` : COINS.gush(10, 50))]; }; }
+// meeting a people: their own landscape, their own clothes, the thing only they do
+const folkShow = (g) => { const G = g === undefined ? null : E.PEOPLE[g]; return G && SHOW.has('p' + G.id) ? 'p' + G.id : null; };
+const hiBub = (s) => `<div class="bub sbub${s.length > 16 ? ' lg' : ''}">${esc(s)}</div>`, bossOf = (e) => (e.p.pl === undefined ? S.cur : e.p.pl);
+{ const m0 = SC.meet, m1 = SC.meetAgain, a0 = SC.arrive, b0 = SC.meetBonus;
+  SC.meet = (e) => { const id = folkShow(e.p.g); return id ? ['show', SHOW.html(id, { boss: bossOf(e) }) + hiBub(E.PEOPLE[e.p.g].hi)] : m0(e); };
+  SC.meetAgain = (e) => { const id = folkShow(e.p.g), G = E.PEOPLE[e.p.g], t = THANKS[G.id]; return id ? ['show', SHOW.html(id, { boss: bossOf(e) }) + hiBub(t ? t + '!' : G.hi) + COINS.gush(8, 50, { wait: 1 })] : m1(e); };
+  SC.arrive = (e) => { const id = folkShow(E.PEOPLE_AT[e.p.city]); return id ? ['show', SHOW.html(id, { boss: bossOf(e) }) + `<div class="late1">${confetti()}</div><div class="festT arrT">${LETTER.title('arrive', 'gold', L1() === 'ja' ? 300 : 250, { d: 0.2 })}</div>` + COINS.gush(14, 50, { wait: 1.7 })] : a0(e); };
+  // five friends, each in their own clothes, celebrate together
+  SHOW.def('bonus', { shadow: '#2a1f3a', sky: ['#2a2460', '#6a3f8a', '#e0708a'], hz: 190,
+    back: () => [KIT.stars(60, 90, 3), SHOW.R(-290, 196, 580, 60, ['#8a4a6a', '#5f2f50']), SHOW.N(13, (i) => SHOW.E(-280 + i * 46, 40 + 12 * Math.sin(i * 0.5), 6, 7, { r: [-282 + i * 46, 38, 9], s: ['#fffbe0', ['#ffd06a', '#ff9ab0', '#8ad0ff'][i % 3], ['#e8902c', '#d04a6a', '#3a7ac0'][i % 3]] }))],
+    pics: (s) => { const r = {}; s.o.ids.forEach((id, i) => { const p = SHOW.DEF[id].pics(); for (const k in p) r[i + k] = p[k]; }); return r; }, pat: () => ({}),
+    figs: (s) => { const r = {}; s.pp = {}; s.o.ids.forEach((id, i) => { const d = SHOW.DEF[id], F = d.figs(), k = Object.keys(F)[0], f = { ...F[k], head: i + F[k].head, body: i + F[k].body }; if (f.hb) f.hb = i + f.hb; if (f.sk && f.sk.pat) f.sk = { ...f.sk, pat: 0 }; r['f' + i] = f; }); return r; },
+    draw(s, g, t) { const n = s.o.ids.length; KIT.fireworks(s, [[-90, 50, 44, '#ffd23f', 0], [80, 40, 40, '#8ae0ff', 1.1], [0, 66, 36, '#ff9ab8', 2.1]]); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 70, w = Math.sin(t * 5 + i), h = SHOW.K.hop(t * 1.5 + i * 0.23); s.fig('f' + i, x, 242 - (i % 2) * 12, 1.06 - (i % 2) * 0.1, { up: h * 16, l: [120 + w * 24, 12], r: [120 - w * 24, 12], a: [-9, h * 6], z: [9, h * 6], e: 'happy', m: 'yell', tilt: w * 6 }); } KIT.confetti(s, 30); } });
+  SC.meetBonus = (e) => { const ids = (S.met[e.p.pl] || []).slice(-5).map((i) => 'p' + i).filter((i) => SHOW.has(i)); return ids.length ? ['show', SHOW.html('bonus', { ids }) + `<div class="festT arrT">${LETTER.title('bonus', 'gold', 220, { d: 0.1 })}</div>` + COINS.gush(14, 50, { wait: 0.6 })] : b0(e); };
+}

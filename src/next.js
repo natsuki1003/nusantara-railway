@@ -335,7 +335,9 @@ function showNews() {
 }
 const giftLine = (e) => { const G = E.PEOPLE[e.p.g], q = lang === 'id' ? 1 : 0; return `<div class="gift"><b>🎁 ${G.g.t && !e.p.calm ? tx('charm') : esc(G.gt[q])}</b>${e.p.amt ? `<span>+${money(e.p.amt)}</span>` : ''}${e.p.card ? `<span class="gc">${cardPic(e.p.card, 26, 33)} ${esc(cardName(e.p.card))}</span>` : ''}${e.p.calm ? `<span>${tx('calmed')}</span>` : ''}</div>`; };
 // friends book: everyone this player has met
-const folkPic = (G, h = 112) => `<div class="fkb">${FOLK.still(G.lk, 0, h)}${FOLK.still(G.lk, 1, h)}${pimg(Art.propArt(G.lk[7]), [-46, -70, 92, 78], 46, 39, 'display:block')}</div>`;
+const folkPic = (G) => `<button class="fkb" data-folk="${G.id}" aria-label="${esc(lang === 'id' ? G.idn : G.ja)}">${SHOW.still('p' + G.id, 132, 91, 1.3)}</button>`;
+// tap a card: the same picture, large and moving
+const folkBig = (G) => { const q = lang === 'id'; return `<h2>${esc(q ? G.idn : G.ja)} <span class="sub">${esc(G.hi)}</span></h2><div class="cut fbig">${SHOW.html('p' + G.id)}</div><p style="margin:10px 2px">${esc(G.f[q ? 1 : 0])}</p><p class="sub" style="margin:0 2px 10px">📍 ${G.at.slice(0, 6).map((c) => esc(cityName(c))).join('・')}</p><button class="main" data-folk="" style="width:100%">${tx('bookT')}</button>`; };
 function friendsBook() {
   const me = ON ? Math.max(0, S.players.findIndex((_, i) => ON.order && ON.order[i] === myCid)) : S.cur, met = S.met[me], P = E.PEOPLE.filter((g) => E.RARE[g.id]), got = P.filter((g) => met.includes(g.id)), q = lang === 'id';
   return `<h2>${tx('bookT')} <span class="sub">${esc(S.players[me].name)}・${tx('bookN', [got.length, P.length])}</span></h2><p class="sub" style="margin:0 0 8px">${tx('bookSub')}</p><div class="bookbar"><i style="width:${got.length / P.length * 100}%"></i></div><div class="list">` +
@@ -410,6 +412,7 @@ $('modal').addEventListener('click', (e) => {
   if (nowId && !ctrlMe()) return;
   if (mirror && performance.now() - mirAt < 20000) return; // it is the other player's sheet: only they close it
   if (e.target.closest('#mOk') || (e.target.id === 'modal' && $('modal').classList.contains('bottom'))) return closeModal();
+  const fk = e.target.closest('[data-folk]'); if (fk) { const G = E.PEOPLE.find((g) => g.id === fk.dataset.folk); openModal(G ? folkBig(G) : friendsBook(), 'bottom'); return; }
   const s = e.target.closest('[data-st]'); if (s) { follow(s.dataset.st); openView('st:' + s.dataset.st); }
 });
 if (document.fonts) document.fonts.ready.then(redraw);

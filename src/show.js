@@ -167,16 +167,18 @@ const SHOW = (() => {
   function frame(s, dt) {
     if (!s.bg) { size(s); s.t = 0; dt = 0.001; } s.dt = dt; s.t += dt; s.n++; const g = s.g, d = s.d; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(s.bg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); g.lineCap = g.lineJoin = 'round'; g.imageSmoothingQuality = 'medium';
     if (s.shake) { const a = s.shake; g.translate(sin(s.t * 61) * a, cos(s.t * 53) * a * 0.7); s.shake = a < 0.1 ? 0 : a * (1 - min(0.9, dt * 6)); }
-    d.draw(s, g, s.t); if (s.fg) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(s.fg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); } if (d.over) d.over(s, g, s.t); if (s.o.boss !== undefined && d.boss) { const [x, y, w, act, fl] = d.boss; s.boss('pl', boss(s.o.boss), act || 'dance', x < 0 ? max(-s.X + 34, x) : min(s.X - 34, x), y, w || 104, { fl }); }
+    d.draw(s, g, s.t); if (s.fg) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(s.fg, 0, 0); g.setTransform(s.q, 0, 0, s.q, s.X * s.q, 0); } if (d.over) d.over(s, g, s.t); if (s.o.boss !== undefined && d.boss) { const [x, y, w, act, fl] = d.boss; s.boss('pl', boss(s.o.boss), act || 'dance', x < 0 ? max(-s.X + 34, x) : min(s.X - 34, x), y, (w || 104) * 1.3, { fl }); }
   }
   const free = (s) => { [s.bg, s.fg, s.cv].forEach((c) => { if (c) c.width = c.height = 0; }); for (const k in s.baked) s.baked[k].c.width = 0; for (const k in s.mem) if (k.startsWith('fr')) s.mem[k].forEach((c) => { c.width = 0; }); };
-  function tick(dt) {
-    for (const [id, a] of reg) { const cv = document.getElementById(id); if (!cv) { if (performance.now() - a.born > 4000) reg.delete(id); continue; } reg.delete(id); live.push(make(a.id, cv, a.o)); }
+  function tick(dt) { let one = 0;
+    for (const [id, a] of reg) { const cv = document.getElementById(id); if (a.still && cv) { if (one) continue; const b = cv.getBoundingClientRect(); if (b.bottom < -300 || b.top > innerHeight + 500) continue; one = 1; reg.delete(id); try { const c = snap(a.id, a.w, a.h, a.still, { dpr: 2 }); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); } catch (e) { console.warn('still ' + a.id + ' ' + e.message); } continue; } if (!cv) { if (performance.now() - a.born > 4000) reg.delete(id); continue; } reg.delete(id); live.push(make(a.id, cv, a.o)); }
     for (let i = live.length - 1; i >= 0; i--) { const s = live[i]; if (!s.cv.isConnected) { live.splice(i, 1); free(s); continue; } if (s.still) continue; try { frame(s, dt); if (reduced()) { for (let k = 0; k < 40; k++) { s.t += 0.05; } frame(s, 0.016); s.still = 1; } } catch (e) { console.warn('show ' + s.id + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); live.splice(i, 1); } }
     return live.length || reg.size ? undefined : false;
   }
-  function html(id, o) { const h = 'sw' + ++seq; reg.set(h, { id, o: o || {}, born: performance.now() }); if (!on) { on = 1; ACTS.also((dt) => { const r = tick(dt); if (r === false) on = 0; return r; }); } return `<canvas id="${h}" class="shw" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>`; }
+  const wake = () => { if (!on) { on = 1; ACTS.also((dt) => { const r = tick(dt); if (r === false) on = 0; return r; }); } };
+  function html(id, o) { const h = 'sw' + ++seq; reg.set(h, { id, o: o || {}, born: performance.now() }); wake(); return `<canvas id="${h}" class="shw" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>`; }
+  const still = (id, w, h, t = 1.3, css = '') => { const k = 'sw' + ++seq; reg.set(k, { id, still: t, w, h, born: performance.now() }); wake(); return `<canvas id="${k}" style="width:${w}px;height:${h}px;display:block;${css}"></canvas>`; };
   // a still picture of a scene (for lists)
   function snap(id, w, h, t = 1.6, o = {}) { const cv = cvs(1, 1), s = make(id, cv, { w, h, dpr: 2, ...o }); size(s); s.t = t - 0.02; for (let k = 0; k < 2; k++) frame(s, 0.01); const c = cvs(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0); free(s); return c; }
-  return { P, L, E, R, G, C, B, T, V, N, rnd, def, has, html, snap, DEF, K: { sin, cos, abs, min, max, PI, TAU, D, DK, sh, line, curve, limb, ell, poly, pa, hand, face, clamp, seg, io, out, inn, back, mix, osc, tri, hop, paint, hypot, atan2, floor }, live };
+  return { P, L, E, R, G, C, B, T, V, N, rnd, def, has, html, snap, still, DEF, K: { sin, cos, abs, min, max, PI, TAU, D, DK, sh, line, curve, limb, ell, poly, pa, hand, face, clamp, seg, io, out, inn, back, mix, osc, tri, hop, paint, hypot, atan2, floor }, live };
 })();

@@ -119,7 +119,7 @@
         const x = -d * 176 + d * cl * 330 - d * 10, ph = t * 11 + o, b = sin(ph) * 4, th = seg(c, 0.700 + o * 0.100, 1.100 + o * 0.100), pull = 1 - th; Q.dust(g, t, x - d * 46, y, 8, { vx: -d * 60, r: 13 * k, c: '#e0c88a', f: 1.300 }); s.ground(x, y, 50 * k, 6 * k, 0.300); g.save(); g.translate(x, y - 34 * k + b * k); g.scale(d * k, k); g.rotate(sin(ph + 1) * 0.060); for (const [lx, q] of [[-32, 1.100], [24, 3.500]]) Q.runLeg(g, lx, 0, ph + q, { c: n === 'h1' ? '#63321a' : '#c0b098', w: 8.600, l1: 16, l2: 18, sw: 0.950 }); const has = c < 0.950 + o * 0.100; const H = s.fig(f1, -6, 6, 0.960, { ns: 1, sq: 0.900, side: 1, a: [6, 6], z: [10, 4], turn: 0.700, lean: has ? -12 * pull : 14, l: [20, 60], r: has ? [150 * pull + 60, 20 * pull] : [84, 4], e: 'fierce', m: 'yell', tilt: 4, pr: has ? { fix: 1, r: 78, f: (q) => { limb(q, [[0, 30], [0, -36]], 3.400, '#c9964c'); line(q, [[0, 30], [0, 22]], 4.600, '#e2342a'); } } : 0 }); s.raw(n, 0, 0); for (const [lx, q] of [[-38, 0.500], [18, 2.900]]) Q.runLeg(g, lx, 0, ph + q, { c: n === 'h1' ? '#8a4a2a' : '#e8dcc8', w: 9, l1: 16, l2: 18, sw: 0.950, cap: 1 }); g.restore(); const q = seg(c, 0.950 + o * 0.100, 2.350 + o * 0.100); if (q > 0 && q < 1) { const sx = -d * 70, ex = d * 168, xx = mix(sx, ex, q), yy = y - 96 * k - 4 * q * (1 - q) * 76 + q * 74; spear(xx, yy, atan2((-(1 - 2 * q) * 4 * 76 + 74), ex - sx), 1); } else if (q >= 1) spear(d * 168, y - 18, (d > 0 ? 1 : 2.100), 0.900); };
       side(1, 'h1', 'a', 214, 0.920, 0); side(-1, 'h2', 'b', 244, 1.100, 1);
     },
-    boss: [0, 250, 78, 'cheer'],
+    boss: [152, 252, 74, 'cheer'],
   });
 
   // ---------- Larantuka: candles over the quiet water ----------

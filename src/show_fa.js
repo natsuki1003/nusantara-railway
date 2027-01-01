@@ -106,7 +106,7 @@
       for (const [f0, bd, x0, o, k] of [['a', 'b1', -108, 0, 1.060], ['b', 'b2', 8, 1.700, 1.120], ['c', 'b3', 120, 3.100, 1.040]]) { const w = sin(t * 1.500 + o), x = x0 + w * 14, y = tp(x) + 20 + 7 * sin(t * 1.900 + o), an = w * 11 - 4; for (let i = 0; i < 12; i++) { const u = (t * 1.900 + i / 12 + o) % 1, d = i % 2 ? 1 : -1; ell(g, x + d * (30 + u * 42) * k, y + 8 - 4 * u * (1 - u) * 24, 5 * (1 - u) + 1, 4 * (1 - u) + 1, '#fffaf0'); } g.save(); g.translate(x, y); g.rotate(an * D); s.raw(bd, 0, 4); s.fig(f0, 0, 2, k, { ns: 1, side: 1, sq: 0.500 + w * 0.100, a: [-20, 0], z: [18, 0], lean: 8 + w * 9, turn: 0.400, l: [96 - w * 20, 14], r: [88 + w * 22, 14], e: o === 1.700 ? 'happy' : 'open', m: o === 3.100 ? 'yell' : 'grin', tilt: -w * 7 }); g.restore(); }
       swell(g, t, 232, 4, '#8a6a34', 1, 2.300, 'rgba(255,246,214,.6)'); for (let i = 0; i < 40; i++) { const x = -290 + i * 15, r = 5 + rnd(i) * 7; ell(g, x + sin(t * 5 + i) * 3, 233 + sin(t * 6 + i * 2) * 3, r, r * 0.700, i % 3 ? '#fffaf0' : '#f0dcb0'); }
     },
-    boss: [-54, 178, 52, 'cheer'],
+    boss: [-170, 236, 60, 'cheer'],
   });
 
   // ---------- Toraja: music between the boat-roofed houses ----------

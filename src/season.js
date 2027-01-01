@@ -8,9 +8,6 @@ function lifeSeason(g, now, V) {
   g.lineCap = 'round';
   for (const id of w.B.cities) {
     const [x, y] = w.P[id]; if (!see(x, y)) continue; const r = rndAt(x | 0, y | 0);
-    if (FESTA.has(id)) { // the dancers of the festival, in front of the town
-      const sp = w.spot[id], X = x + sp[0], Y = y + sp[1], lk = E.PEOPLE[E.PEOPLE_AT[id] === undefined ? 16 : E.PEOPLE_AT[id]].lk;
-      [[-25, 18, 0], [2, 24, 1], [29, 19, 0]].forEach(([a, b, k], i) => { const h = Math.abs(Math.sin(T * 3.4 + i * 1.05)) * 5, s = 0.3; g.fillStyle = 'rgba(31,77,58,.28)'; g.beginPath(); g.ellipse(X + a + 3, Y + b + 1, 11 - h * 0.5, 3.6, 0, 0, 7); g.fill(); g.save(); g.translate(X + a, Y + b - h); g.rotate(Math.sin(T * 3.4 + i * 1.05) * 0.07); put(g, sprite('fd_' + id + k, () => [Art.folk(lk, k), -46, -142, 92, 152]), 0, 0, s); g.restore(); }); }
     if ((m === 12 || m === 1) && BIG.has(id) && r > 0.35) for (let i = 0; i < 2; i++) { const cy = 2100, n = Math.floor((now + r * 9000 + i * 1050) / cy), t = ((now + r * 9000 + i * 1050) % cy) / cy; if (t > 0.6) continue; const q = t / 0.6, a = rndAt(n, i + 3), px = x + (a - 0.5) * 130, py = y - 95 - rndAt(n, i + 8) * 46; g.globalAlpha = 1 - q; g.fillStyle = KITE[Math.floor(a * 6)]; for (let k = 0; k < 12; k++) { const h = k * Math.PI / 6; g.beginPath(); g.arc(px + Math.cos(h) * q * 34, py + Math.sin(h) * q * 34 + q * q * 12, 2.8 * (1.2 - q), 0, 7); g.fill(); } g.globalAlpha = 1; }
     if (m >= 7 && m <= 9 && y > KY() && r < (m === 8 ? 0.1 : 0.2) && !FESTA.has(id)) { // a child flies a kite in the southern islands
       const c = KITE[Math.floor(r * 100) % 6], c2 = KITE[Math.floor(r * 100 + 2) % 6], bx = x + 40, by = y + 20, kx = x + 74 + Math.sin(T * 0.9 + r * 20) * 13, ky = y - 74 + Math.sin(T * 1.4 + r * 11) * 8, hx = bx + 6, hy = by - 19;

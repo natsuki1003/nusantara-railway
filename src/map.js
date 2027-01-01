@@ -218,7 +218,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
   }
   // standing things, back to front
   const items = [];
-  if (!far) for (const d of w.decor) if (d.z === 0 && see(d.x, d.y)) items.push([d.y, 0, d]);
+  if (!far) for (const d of w.decor) if (d.z === 0 && see(d.x, d.y) && !FESTBOX.hides(d.x, d.y)) items.push([d.y, 0, d]);
   for (const id of w.B.cities) { const p = w.P[id]; if (see(p[0], p[1])) items.push([p[1], 1, id]); }
   if (S) for (const id in E.goats(S)) items.push([w.P[id][1] + 10, 3, id]);
   items.sort((a, b) => a[0] - b[0]);
@@ -228,7 +228,7 @@ function paintStill(g, c, W, H, k, cut) { // cut = only this part of the picture
       const [x, y] = w.P[o], dest = S && o === S.dest, own = S && E.isMonopoly(S, o) ? S.players[E.owner(S, o + ':0')] : null, col = own ? pcol(S.players.indexOf(own)) : null;
       if (far) { const r = dest ? Math.max(34, 4 / z) : Math.max(24, 1.35 / z); g.fillStyle = dest ? '#e2503f' : '#22413c'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); g.fillStyle = col || (dest ? '#ffe27a' : '#fffdf8'); g.beginPath(); g.ellipse(x, y, r * 0.7, r * 0.55, 0, 0, 7); g.fill(); if (z > 0.3) put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x, y - 6, 0.8); }
       else {
-        const sp = w.spot[o], town = () => { FESTA.back(g, o, x + sp[0], y + sp[1]); put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], sp[2] || 0.86); FESTA.front(g, o, x + sp[0], y + sp[1]); }; if (sp[1] < 10) town();
+        const sp = w.spot[o], town = () => { if (FESTBOX.on(o) && FESTBOX.at(o).own) return; FESTA.back(g, o, x + sp[0], y + sp[1]); put(g, sprite('st_' + o, () => [Art.station(o), -60, -100, 122, 124]), x + sp[0], y + sp[1], sp[2] || 0.86); FESTA.front(g, o, x + sp[0], y + sp[1]); }; if (sp[1] < 10) town();
         g.fillStyle = 'rgba(31,77,58,.2)'; g.beginPath(); g.ellipse(x + 4, y + 9, 27, 15, 0, 0, 7); g.fill();
         g.fillStyle = col ? Art.sh(col, 0.7) : dest ? '#8f2417' : '#0f3f66'; g.beginPath(); g.roundRect(x - 25, y - 13, 50, 31, 12); g.fill();
         g.fillStyle = col || (dest ? '#e2503f' : '#1f6fa8'); g.beginPath(); g.roundRect(x - 25, y - 16, 50, 28, 12); g.fill();
@@ -277,7 +277,7 @@ function draw(now) {
   g.setTransform(k * z, 0, 0, k * z, (view.w / 2 - cam.x * z) * k, (view.h / 2 - cam.y * z) * k); g.lineCap = 'round'; g.lineJoin = 'round';
   if (!far) { g.strokeStyle = sc[2]; g.lineWidth = 2.2; g.beginPath(); const s = 64, sh = reduced() ? 0 : Math.sin(now / 1600) * 5; for (let y = Math.floor(y0 / s) * s; y < y1; y += s) for (let x = Math.floor(x0 / s) * s; x < x1; x += s) { const v = waveAt(x, y, s); if (v) { g.moveTo(v[0] + sh, v[1]); g.lineTo(v[0] + v[2] + sh, v[1]); } } g.stroke(); }
   if (hot.path && hot.path.length > 1) { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = Math.max(8, 5 / z); g.beginPath(); hot.path.forEach((id, i) => { const p = w.P[id]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.stroke(); }
-  const V = [x0, y0, x1, y1]; if (!far) { lifeUnder(g, now, V); lifeSeason(g, now, V); }
+  const V = [x0, y0, x1, y1]; if (!far) { lifeUnder(g, now, V); lifeSeason(g, now, V); FESTBOX.draw(g, now, see); }
   const pulse = reduced() ? 0.5 : (Math.sin(now / 190) + 1) / 2;
   const rk = Math.max(1, 0.5 / z); // rings keep their size on the screen
   for (const id of hot.ring || []) { const p = w.P[id], c = nodes[id].type === 'city', q = far ? rk : 1, rx = (c ? 40 : 24) * (far ? 0.86 : 1) * q, ry = (c ? 24 : 16) * (far ? 1.16 : 1) * q; if (z < 0.2) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(p[0], p[1], 15 * q, 12.5 * q, 0, 0, 7); g.fill(); g.fillStyle = c ? (id === S.dest ? '#e2503f' : '#1f6fa8') : SQ[E.isRedX(S, id) ? 'redx' : nodes[id].type]; if (nodes[id].type === 'heli') g.fillStyle = '#1f7a4a'; g.beginPath(); g.ellipse(p[0], p[1], 11.5 * q, 9.4 * q, 0, 0, 7); g.fill(); } g.strokeStyle = 'rgba(90,50,0,.45)'; g.lineWidth = (far ? 7.5 : 7) * q; g.beginPath(); g.ellipse(p[0], p[1], rx + pulse * 4 * q, ry + pulse * 3 * q, 0, 0, 7); g.stroke(); g.strokeStyle = `rgba(255,${206 + pulse * 40 | 0},50,${0.8 + pulse * 0.2})`; g.lineWidth = (far ? 5 : 5) * q; g.stroke(); }

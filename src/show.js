@@ -183,5 +183,5 @@ const SHOW = (() => {
   const still = (id, w, h, t = 1.3, css = '') => { const k = 'sw' + ++seq; reg.set(k, { id, still: t, w, h, born: performance.now() }); wake(); return `<canvas id="${k}" style="width:${w}px;height:${h}px;display:block;${css}"></canvas>`; };
   // a still picture of a scene (for lists)
   function snap(id, w, h, t = 1.6, o = {}) { const cv = cvs(1, 1), s = make(id, cv, { w, h, dpr: 2, ...o }); size(s); s.t = t - 0.02; for (let k = 0; k < 2; k++) frame(s, 0.01); const c = cvs(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0); free(s); return c; }
-  return { P, L, E, R, G, C, B, T, V, N, rnd, def, has, html, snap, still, DEF, bake, K: { sin, cos, abs, min, max, PI, TAU, D, DK, sh, line, curve, limb, ell, poly, pa, hand, face, clamp, seg, io, out, inn, back, mix, osc, tri, hop, paint, hypot, atan2, floor }, live };
+  return { P, L, E, R, G, C, B, T, V, N, rnd, def, has, html, snap, still, DEF, bake, open: make, step: frame, close: free, K: { sin, cos, abs, min, max, PI, TAU, D, DK, sh, line, curve, limb, ell, poly, pa, hand, face, clamp, seg, io, out, inn, back, mix, osc, tri, hop, paint, hypot, atan2, floor }, live };
 })();

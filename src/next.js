@@ -37,6 +37,7 @@ function applyLocal(a) {
   if (['MOVE', 'STOP'].includes(a.type) && S.last && ['plus', 'minus'].includes(S.last.kind) && S.players[pc].cash !== old.players[pc].cash) { const d = S.players[pc].cash - old.players[pc].cash; cashFx(pc, d > 0 ? 'plus' : 'minus', d); }
   if (['MOVE', 'STOP'].includes(a.type) && S.last && S.last.kind === 'card' && S.last.card) cashFx(pc, 'card', 0, S.last.card);
   S.players.forEach((p, i) => { const d = p.cash - old.players[i].cash; if (d && a.type !== 'BUY' && a.type !== 'BUY_CARD' && !(i === pc && $('cashFx') && !$('cashFx').hidden)) floatText(i, (d > 0 ? '+' : '−') + money(Math.abs(d)).replace('Rp ', ''), d > 0 ? '#2d66c4' : '#cf4231'); });
+  if (S.cur !== pc || a.type === 'END_TURN') fxOff('cashFx');
   const q = S.news.map((e) => ({ ...e }));
   if (S.settleSeq > shownSettle) { shownSettle = S.settleSeq; q.push({ k: '_settle' }); }
   if (S.dest !== pd && S.phase !== 'over') q.push({ k: '_dest', city: S.dest });
@@ -275,14 +276,14 @@ $('resumeBtn').addEventListener('click', () => { S = store.get('game'); if (S.r 
 
 // ---------- effects ----------
 let turnT = 0;
-function turnFx() { SND.play('turn'); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
+function turnFx() { SND.play('turn'); fxOff(); const el = $('turnFx'); const c = pcol(S.cur); el.innerHTML = `<div class="tb" style="--c:${c};--d:${Art.sh(c, 0.62)};--l:${Art.sh(c, 1.25)}"><i></i><i></i><i></i><i></i><i></i><span class="tv">${pimg(Art.vehicle(pveh(S.cur), c), [-46, -52, 92, 70], 124, 94, 'display:block')}</span><span class="tw2">${man(boss(S.cur), 'wave', 50, 0, 96)}</span><b>${ON && canAct() ? tx('yourTurn', [], true) : tx('boss', [nameOf(S.cur)], true)}</b></div>`; el.hidden = false; clearTimeout(turnT); turnT = setTimeout(() => { el.hidden = true; }, reduced() ? 700 : 1330); }
 
 // ---------- windows & messages ----------
 // Online, everybody looks at the screen of the player who is acting: that player's taps move the messages on for all.
 const ctrlMe = () => !ON || !ON.ctrl || ON.ctrl === myCid;
 const uiSend = (u) => { if (ON && ON.started && !ON.replaying && typeof sendUi === 'function') sendUi(u); };
 let nowId = 0, autoT = 0, helpT = 0;
-function openModal(html, cls = '') { $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
+function openModal(html, cls = '') { fxOff(); $('modal').className = 'overlay ' + cls; $('act').style.visibility = cls === 'talk' || cls === 'change' ? 'hidden' : ''; $('modalBody').innerHTML = html; $('modalBody').scrollTop = 0; $('modal').hidden = false; }
 function closeModal() { mineOpen = false; $('modal').classList.remove('mir'); const was = nowId; nowId = 0; clearTimeout(autoT); clearTimeout(helpT); chgT.forEach(clearTimeout); if (film) { film.stop(); film = null; } talkLock = false; $('modal').hidden = true; if (!$('stage').hidden || was) { SND.hush(); SND.calm(0); } $('stage').hidden = true; $('stage').innerHTML = ''; $('act').style.visibility = ''; if (was && ctrlMe()) uiSend({ k: 'adv', id: was }); if (mirror) { mirror = null; } else if (myView) { myView = null; uiSend({ k: 'view', v: null }); } showNews(); if (ON) pump(); }
 function autoClose(ms) { clearTimeout(autoT); autoT = setTimeout(() => { if (nowId && !talkLock) closeModal(); }, ms); }
 // sheets the acting player opens are mirrored to the others
@@ -323,6 +324,7 @@ function showNews() {
   if (!$('modal').hidden || !S || fxHold) return;
   if (!newsQ.length) { setTimeout(planEnd, 0); if (S.phase === 'done' && canAct() && !busy && !(ON && (ON.sending || ON.replaying))) act({ type: 'NEXT' }); return; } // the tuyul has finished: on to the next player
   if (newsQ[0].k === 'mRed' && newsQ[0].p.sq && !newsQ[0].ran && !reduced() && !(ON && ON.late > 2)) { newsQ[0].ran = 1; fxHold = true; $('act').style.visibility = 'hidden'; startRedRun(newsQ[0].p.from, newsQ[0].p.sq, () => { fxHold = false; $('act').style.visibility = ''; redraw(); showNews(); }); return; }
+  { const w = ON && ON.late > 2 ? 0 : fxWait(); if (w > 0) { $('act').style.visibility = 'hidden'; return void setTimeout(() => { $('act').style.visibility = ''; fxOff('cashFx'); showNews(); }, w); } } // first see the amount, then hear the news
   const e = newsQ.shift();
   if (e.k === '_turn') { follow(S.players[S.cur].pos); turnFx(); return showNews(); }
   if (e.k === '_over') { const r = E.ranking(S); return talk(e, '', `🏆 ${esc(txt('champ', [r[0].name]))}`, esc(txt('champSub', [money(r[0].assets)]))); }

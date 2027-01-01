@@ -32,6 +32,9 @@ Permainan papan ala "Momotetsu" bertema Indonesia (bahasa Jepang & Indonesia).
 - `src/title.js` … タイトル画面 ／ `src/result.js` … 決算と結果発表の画面 ／ `src/scenes.js` / `src/places.js` … できごとの場面
 - `src/life.js` … 地図の上の動き（船・飛行機・鳥・イルカ・雲・火山の煙）／ `src/fx.js` … サイコロ・カード・コインなどの演出／ `src/paint.js` … 絵の仕上げ（陰影・輪郭・質感）／ `src/scenes.js` … できごとの場面と変身の演出
 - **場面の絵（1枚のキャンバスに、背景・人・動きまで場面ごとに専用で描く）**：`src/show.js` … 描く仕組み（形・人の体・表情・読み込みの遅い端末では自動で軽くする）／ `src/show_kit.js` … 筆と小道具（木・花火・社長の体など）／ `src/show_f*.js` … お祭り56 ／ `src/show_p*.js` … 土地の人たち89 ／ `src/show_e*.js` … 「?」マスのできごと28・毎月のニュース14・季節 ／ `src/show_z.js` … お祭りや出会いで、社長がいっしょにする動き ／ `src/show_t*.js` … トゥユルの6つの姿と、いたずらの場面 ／ `src/show_c*.js` … カード・物件・到着・表彰式・タイトルの絵 ／ `src/showlink.js` … どのできごとで、どの場面を出すか
+- `src/show_l1.js`・`show_l2.js`・`show_l3.js`：町のできごと（場所・さかなや道具・動き）。どの町で何を見せるかは `src/data_localact.js` の1行ずつ
+- `src/festmap.js`：地図の上の、その月のお祭りの小さな舞台（お祭りの場面をそのまま動かす）
+- `src/data_tidy.js`：地図の飾りが重ならないように動かす量。`tools/tidy_map.py` が作る
 - `src/tutorial.js` … 2〜3分の遊び方体験
 - `src/text.js` / `src/text2.js` / `src/text3.js` / `src/data_feat_id.js` … 日本語・インドネシア語の文章
 - テスト用URL：`?net=local`（サーバーなしで2画面対戦）、`?as=2`（同じブラウザーで2人目として参加）

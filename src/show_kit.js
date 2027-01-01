@@ -92,7 +92,7 @@ KIT.borrow = (ids) => ({
 });
 
 // the president as a guest of a festival or a people: one way of moving for every occasion
-KIT.guest = (s, act, x, y, k, fl) => {
+KIT.guest = (s, act, x, y, k, fl, clip) => {
   const K = SHOW.K, { sin, cos, abs, PI, hop, io, clamp } = K, t = s.t, q = sin(t * 6), g = s.g, A = {
     dance: () => { const b = t * 2, v = sin(b * PI), u = abs(cos(b * PI)); return { hx: v * 6, lean: v * 7, tilt: -v * 9, up: u * 5, l: [90 + v * 50, 50 - v * 40], r: [90 - v * 50, 50 + v * 40], a: [-9, v > 0 ? v * 9 : 0], z: [9, v < 0 ? -v * 9 : 0], e: 'happy', m: 'grin' }; },
     cheer: () => { const h = hop(t * 1.8); return { up: h * 15, l: [148 + q * 8, 8], r: [148 - q * 8, 8], a: [-9 - h * 4, h * 7], z: [9 + h * 4, h * 7], e: 'happy', m: 'yell', tilt: q * 4 }; },
@@ -105,5 +105,6 @@ KIT.guest = (s, act, x, y, k, fl) => {
     point: () => ({ turn: 0.5, l: { lo: [-20, -40], b: 1 }, r: [96 + q * 5, 0], e: 'wide', m: 'o', lean: 5, up: abs(sin(t * 5)) * 4 }), pray: () => ({ l: { lo: [-3, -54], b: 1 }, r: { lo: [3, -54], b: 1 }, e: 'shut', m: 'smile', tilt: 5 + sin(t * 1.6) * 3, lean: 5 }),
     cry: () => ({ l: { lo: [-15, -82 + q], b: 1 }, r: { lo: [15, -82 - q], b: 1 }, e: 'x', m: 'yell', b: -4, tilt: q * 4, sq: 0.2 }), look: () => ({ l: [20, 20], r: { lo: [15, -84], b: 1 }, turn: sin(t * 1.3) * 0.8, tilt: sin(t * 1.3) * 5, e: 'wide', m: 'o' }), yell: () => ({ l: { lo: [-13, -62], b: 1 }, r: { lo: [13, -62], b: 1 }, e: 'shut', m: 'yell', lean: -4 + q * 3, tilt: -7 }),
     swim: () => ({ l: [120 + sin(t * 4) * 60, 12], r: [120 - sin(t * 4) * 60, 12], e: 'happy', m: 'yell', tilt: sin(t * 4) * 7, lean: sin(t * 4) * 5 }), carry: () => ({ l: [158, 4], r: [158, 4], sq: 0.2 + 0.06 * abs(q), a: [-10 + q * 3, q > 0 ? q * 6 : 0], z: [10 + q * 3, q < 0 ? -q * 6 : 0], e: 'x', m: 'grit' }), captain: () => ({ l: [18, 14], r: { lo: [15, -84], b: 1 }, e: 'fierce', m: 'grin', lean: sin(t * 2) * 4 }) };
-  s.fig('gst', x, y, k, { ...(A[act] || A.dance)(), fl }); g.globalAlpha = 1;
+  const own = typeof act === 'function', p = own ? act(t) : (A[act] || A.dance)(); if (clip) { g.save(); g.beginPath(); g.rect(-s.X - 5, -30, s.W + 10, clip + 30 + sin(t * 2) * 1.2); g.clip(); p.ns = 1; }
+  s.fig('gst', x, y, k, { ...p, fl }); if (clip) g.restore(); g.globalAlpha = 1;
 };
